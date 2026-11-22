@@ -1,7 +1,7 @@
 // Gece Kaçağı — oyun akışı: kayıt, kariyer, garaj, menüler, hikâye, ödüller
 (function () {
   'use strict';
-  const VER = '17.0';
+  const VER = '18.0';
   const KEY = 'gece-kacagi-v1';
   const V = window.VERI, Y = window.YARIS, SES = window.SES;
   const $ = id => document.getElementById(id);
@@ -274,7 +274,7 @@
     const tr = idx === 0 ? zoneTracks.find(t => t.tip === 'acik') : zoneTracks.find(t => t.tip === 'dongu');
     const c = CAR(r.araba), d = DIFF[S.set.zorluk] || DIFF[1];
     const parca = {}; for (const p of V.PARTS) parca[p.id] = Math.min(4, Math.floor((10 - no) / 2.2) + 1);
-    const rival = { ad: r.lakap, rival: true, renk: r.renk, zor: r.zor * d.z, stats: Y.statsOf(c, parca),
+    const rival = { ad: r.lakap, rival: true, renk: r.renk, bas: r.bas, zor: r.zor * d.z, stats: Y.statsOf(c, parca),
       vis: rivalVis(no) };
     const lines = idx === 0 ? [['rakip', r.soz[0]]] : [['bora', 'Bir yarış kaldı kanka. ' + r.lakap + ' köpürmüş, dikkat!']];
     story(lines, () => {
@@ -681,7 +681,21 @@
   function cityCareer(spawn) {
     const no = S.kar.rakip, r = no > 0 ? RIV(no) : null;
     const saat = 'aksam';
-    cityStart({ etkinlik: cityEvents(), spawn: spawn && spawn.x != null ? spawn : null, saat, hava: Math.random() < 0.25 ? 'yagmur' : 'acik', onEvent: cityEvent });
+    cityStart({ etkinlik: cityEvents(), spawn: spawn && spawn.x != null ? spawn : null, saat, hava: Math.random() < 0.25 ? 'yagmur' : 'acik', onEvent: cityEvent, mesajlar: boraMesaj(!!(spawn && spawn.x != null)) });
+  }
+  // v18: şehre girince Bora sıradaki hedefi söyler (eksik şartı öne alır)
+  function boraMesaj(donus) {
+    const k = S.kar, out = [];
+    if (k.rakip <= 0) { out.push(k.son ? 'Şehir senin kanka. İstediğin yarışı tekrar koş, polisle oyna.' : 'Kobra düştü! Şimdi Sert bütün şehri kapatacak. Kırmızı noktaya git, son kaçış!'); return out; }
+    const r = RIV(k.rakip), rq = rivalReq(k.rakip), eksik = rq.reqs.filter(x => !x.ok);
+    if (!eksik.length) { out.push(`Hazırsın! ${r.lakap} seni bekliyor. Haritadaki ${r.lakap} noktasına git.`); return out; }
+    const evs = rivalEvents(k.rakip), kalan = evs.filter(e => !S.kar.bitti[e.id]).length;
+    if (kalan) out.push(donus ? `Güzel. ${V.ZONES[r.bolge].ad} bölgesinde ${kalan} yarış kaldı, devam.` : `${r.lakap}'a meydan okumak için önce ${V.ZONES[r.bolge].ad} yarışlarını bitirmen lazım: ${kalan} yarış kaldı.`);
+    const pol = eksik.find(x => x.ad.indexOf('🚨') === 0);
+    if (pol) out.push('Bir de polis dosyan zayıf. Bir devriyenin önünden hızla geç, kovalamacayı uzat. Şart: ' + pol.ad.replace('🚨 ', ''));
+    const un = eksik.find(x => x.ad.indexOf('Ün') === 0);
+    if (un && out.length < 2) out.push('Ünün yetmiyor. Yarış kazan, polisten kaç, radarlara hızla gir.');
+    return out;
   }
   function cityEvent(ev, at) {
     Y.pause(true);

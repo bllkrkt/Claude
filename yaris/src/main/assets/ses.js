@@ -200,6 +200,7 @@
       case 'crash': burst(0.6, 900, 'lowpass', 0.5 * k, t, null, 0.4); tone(65, 0.4, 'sine', 0.45 * k, t, 28); burst(0.3, 4000, 'highpass', 0.12 * k, t + 0.03); metal(t + 0.01, k); if (k > 0.6) glass(t + 0.05, k); break;
       case 'bump': burst(0.18, 600, 'lowpass', 0.3 * k); tone(90, 0.15, 'sine', 0.25 * k, t, 50); metal(t, k * 0.4); break;
       case 'scrape': burst(0.25, 3200, 'bandpass', 0.14 * k, t, 3); burst(0.2, 6500, 'bandpass', 0.06 * k, t + 0.03, 6); break;
+      case 'korna': { k = k == null ? 1 : k; const tt = t + 0.02; tone(415, 0.42, 'square', 0.05 * k, tt, null, 0.5); tone(523, 0.42, 'square', 0.04 * k, tt, null, 0.5); tone(415, 0.2, 'square', 0.04 * k, tt + 0.5, null, 0.5); tone(523, 0.2, 'square', 0.03 * k, tt + 0.5, null, 0.5); break; }
       case 'whoosh': { const f = burst(0.4, 500, 'bandpass', 0.2, t, 1.2); f.frequency.exponentialRampToValueAtTime(2800, t + 0.32); break; }
       case 'cam': tone(2400, 0.06, 'square', 0.08); burst(0.08, 6000, 'highpass', 0.12, t + 0.02); tone(1800, 0.15, 'sine', 0.1, t + 0.08); break;
       case 'foto': burst(0.05, 5000, 'highpass', 0.2); burst(0.09, 2200, 'bandpass', 0.16, t + 0.07); break;

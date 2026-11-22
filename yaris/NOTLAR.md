@@ -187,3 +187,12 @@ localStorage `gece-kacagi-v1` (nesne `S`, `S.v=1`). Alan eklerken `fresh()` içi
 - Test: e2e'de "kariyer şehri", "şehir yarışı 1/2" (nokta → pencere → yarış → bitir → şehre dönüş, `bitti:true`), "çivili şerit". Ana testin bitiş beklemesi 150 sn (yavaş bilgisayarda oyun zamanı çok yavaş akar).
 - Windows'ta derleme: Gradle 8.14 Java 25'i tanımaz → `JAVA_HOME=~/.jdks/jdk-21.0.13.1+2`; proje yolunda "Masaüstü" (ASCII dışı) olduğu için Android eklentisi durur → klasörü `subst K: <yol>` ile sürücü yapıp `K:` içinden derle, sonra `MSYS2_ARG_CONV_EXCL='*' subst K: /D`.
 - Sonraki fikirler: şehirde rakip yapay zekâsıyla sokak yarışı (kavşaklı rota), gece için bina yan yüzü dokusu, şehirde gizli parçalar, kovalamaca sonrası "sicil" (aranma kalıcılığı).
+
+## v18 — kullanıcı: "yeni özellik yerine oynanış, sürüş, trafik/rakip etkileşimi, ses, hikâye"
+- Rakip (`aiRacer`): ileri bakış hızla uzar (`28 + v·0,7` m, trafiğe geç tepki veriyordu). Savunma: oyuncu 4–32 m arkadaysa çizgisini oyuncunun `d`'sine kaydırır (Liste rakibi 0,7, diğerleri beceriye göre ≤0,45; Kolay'da ×0,4). Liste rakibi yan yanayken arada bir 0,55 sn omuz atar (`c.ai.shoveT`).
+- Rakip trafiğe sert çarparsa (imp>6) trafik savrulur, rakip 2 sn sendeler (`recT`), yakındaysa "… trafiğe çarptı!".
+- Trafik (`trafficAI`): oyuncu aynı şeritte hızla gelirse korna (`SES.sfx('korna', k)`) ve şeridin içinde kenara kaçar (`c.dodge`); şeridine yumuşak döner.
+- Rakip konuşmaları: `VERI.RAKIP_SOZ` (gecildi/gecti/savrul/kaza) → `rivalSay(c, tür)` `#hud-radio`'da, rakibin yüzü/rengiyle (Liste rakibine `bas` geçer), 6 sn'de en çok bir.
+- Ters yön / sıkışma: 1,2 sn ters giderse "TERS YÖN!", gaz basılıyken 3 sn takılı kalırsan (ya da 4 sn ters) `recoverPlayer()` yola düz koyar.
+- Şehir: `cfg.mesajlar` → Bora telefonda sıradaki hedefi söyler (`boraMesaj`: eksik şartı öne alır; yarıştan dönüşte kısa).
+- Denge (0.9): 34/50 (v17 öncesi 36/51; fark rastgelelik sınırında).

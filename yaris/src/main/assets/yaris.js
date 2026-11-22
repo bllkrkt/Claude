@@ -291,7 +291,7 @@
     R.racers.push(pl);
     rk.forEach((o, i) => {
       const c = mkCar('racer', o.vis, o.stats);
-      c.ad = o.ad; c.renk = o.renk || '#ff2e63'; c.zor = o.zor || 0.9; c.rival = !!o.rival;
+      c.ad = o.ad; c.renk = o.renk || '#ff2e63'; c.zor = o.zor || 0.9; c.rival = !!o.rival; c.bas = o.bas;
       const gpos = isDrag ? grid[i >= 1 ? i + 1 : 0] : grid[i];
       place(c, gpos.s, gpos.d);
       c.ai = { lineBias: (Math.random() - 0.5) * 3, nitroT: 2 + Math.random() * 6, lane: Math.round((gpos.d + T.W / 2) / (T.W / nl) - 0.5) };
@@ -598,6 +598,23 @@
       r.stats.enHiz = Math.max(r.stats.enHiz, pl.v * KMH);
       r.radioT -= dt;
       if (r.radioT < 0 && r.cfg.tip !== 'serbest') { r.radioT = 14 + Math.random() * 10; if (r.racers.length > 1) radio(position(pl) === 1 ? 'onde' : 'geride'); }
+      // v18: rakiplerle sollama anları → rakip konuşur
+      for (const c of r.racers) {
+        if (c === pl || c.done || c.out) continue;
+        const g = ds(pl, c), side = g > 0 ? 1 : -1;
+        if (c.ai && c.ai.side != null && side !== c.ai.side && Math.abs(g) < 25 && r.t - (r.goT || 0) > 4) rivalSay(c, side < 0 ? 'gecildi' : 'gecti');
+        if (c.ai) c.ai.side = side;
+      }
+      // v18: ters yön ve sıkışma — 3 sn takılı kalırsan yola geri konursun
+      if (!pl.done && !pl.air && r.cfg.tip !== 'drag') {
+        const ang = pl.ba != null ? pl.ba : pl.a, wrong = Math.cos(ang) < -0.2 && Math.abs(pl.v) > 2;
+        r.wrongT = wrong ? (r.wrongT || 0) + dt : 0;
+        if (r.wrongT > 1.2 && !r.wrongMsg) { r.wrongMsg = 1; popup('TERS YÖN!', 'Arabayı çevir', 1.4, 'kotu'); }
+        if (!wrong) r.wrongMsg = 0;
+        const stuck = (Math.abs(pl.v) < 2.5 && (input.gas || input.nitro || opt.autoGas)) || r.wrongT > 4;
+        r.stuckT = stuck ? (r.stuckT || 0) + dt : 0;
+        if (r.stuckT > 3) { r.stuckT = 0; r.wrongT = 0; recoverPlayer(); }
+      }
     }
   }
 
@@ -940,7 +957,7 @@
       }
     }
     // önündekinden kaç
-    const ahead = nearestAhead(c, 28);
+    const ahead = nearestAhead(c, 28 + Math.max(0, c.v) * 0.7); // v18: hızlıyken trafiği daha erken görür
     if (ahead) {
       const left = ahead.d - (ahead.W + c.W) / 2 - 0.8, right = ahead.d + (ahead.W + c.W) / 2 + 0.8;
       const lim = Tl.W / 2 - c.W / 2 - 0.3;
@@ -951,7 +968,18 @@
       dT = goL ? clamp(left, -lim, lim) : clamp(right, -lim, lim);
       if (Math.abs(ahead.d - c.d) < (ahead.W + c.W) / 2 && ahead.v < c.v) c.v = Math.max(ahead.v * 0.98, c.v - 9 * dt);
     }
-    moveLateral(c, dT, dt, 5.5);
+    // v18: savunma — oyuncu hemen arkadaysa çizgisini kapatır; Liste rakibi yan yanayken omuz atar
+    if (!autopilot && !ahead && r.phase === 'yaris' && !c.done && c.sc === pl.sc && !(c.recT > 0)) {
+      const gx = ds(pl, c); // rakip oyuncunun ne kadar önünde
+      let agg = c.rival ? 0.7 : clamp((skill - 0.8) * 3, 0, 0.45);
+      if ((r.cfg.bant || 1) >= 1.3) agg *= 0.4; // Kolay
+      const lim = Tl.W / 2 - c.W / 2 - 0.3;
+      if (agg > 0 && gx > 4 && gx < 32 && pl.v > c.v - 3) dT = clamp(dT + (pl.d - dT) * agg * (1 - gx / 40), -lim, lim);
+      c.ai.shoveT = (c.ai.shoveT || 0) - dt;
+      if (c.rival && Math.abs(gx) < c.L * 0.9 && Math.abs(pl.d - c.d) < c.W + 1.6 && c.ai.shoveT < -4 && Math.random() < dt * 0.8) c.ai.shoveT = 0.55;
+      if (c.ai.shoveT > 0) dT = clamp(pl.d, -lim, lim);
+    }
+    moveLateral(c, dT, dt, c.ai.shoveT > 0 ? 7 : 5.5);
     advance(c, dt);
   }
   function aiDrag(c, dt, skill) {
@@ -1049,6 +1077,15 @@
     const pl = R.player;
     const x = ds(c, pl) * c.dir;
     if (x > 0 && x < 18 && Math.abs(pl.d - c.d) < 2.2 && Math.abs(pl.v) < c.vT) vT = Math.max(0, Math.abs(pl.v) - 2);
+    // v18: oyuncu aynı şeritte hızla gelirse korna çalar ve şerit içinde kenara kaçar
+    const T0 = R.T, lane0 = -T0.W / 2 + (c.lane + 0.5) * T0.W / R.nl, room = Math.max(0, T0.W / R.nl / 2 - c.W / 2 - 0.15);
+    const close = c.dir > 0 ? (x < 0 && x > -50 && pl.v - c.v > 12) : (x > 0 && x < 95 && pl.v > 12);
+    if (close && Math.abs(pl.d - c.d) < 2.4) {
+      if (!c.honk && R.phase === 'yaris') { c.honk = 1; const dd = Math.abs(ds(pl, c)); SES().sfx('korna', clamp(1 - dd / 110, 0.25, 1)); }
+      c.dodge = (pl.d > c.d ? -1 : 1) * room;
+    } else if (!close) { c.dodge = 0; if (Math.abs(ds(pl, c)) > 120) c.honk = 0; }
+    const want = lane0 + (c.dodge || 0);
+    c.d += clamp(want - c.d, -dt * 2.2, dt * 2.2);
     const sp = Math.abs(c.v);
     c.v = c.dir * (sp + clamp(vT - sp, -8 * dt, 3 * dt));
     advanceRaw(c, dt);
@@ -1159,11 +1196,20 @@
         ot.spinOut = 2.4; ot.spinV = (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random() * 2.5);
         R.stats.savurma = (R.stats.savurma || 0) + 1;
         pl0.nitro = Math.min(1, pl0.nitro + 0.25);
-        popup('SAVURDUN!', (ot.ad || 'Rakip') + ' döndü · +NİTRO', 1.3, 'iyi');
+        popup('SAVURDUN!', (ot.ad || 'Rakip') + ' döndü · +NİTRO', 1.3, 'iyi'); rivalSay(ot, 'savrul');
         R.slowHit = 0.55; R.shake = Math.min(1, R.shake + 0.5); SES().sfx('crash', 1); vib(90);
       }
     }
     const pl = R.player;
+    // v18: rakip trafiğe sert çarparsa trafik savrulur, rakip sendeler (yakındaysa haber)
+    if (imp > 6 && a !== pl && b !== pl) {
+      const rc = a.kind === 'racer' ? a : b.kind === 'racer' ? b : null, tf = rc === a ? b : a;
+      if (rc && tf.kind === 'traffic' && tf.knock <= 0 && !rc.out) {
+        tf.knock = 3; tf.spinV = (Math.random() - 0.5) * 6; tf.dv = (tf.d - rc.d > 0 ? 1 : -1) * imp * 0.25;
+        rc.recT = 2; rc.v *= 0.8;
+        if (Math.abs(ds(pl, rc)) < 140 && R.phase === 'yaris') { popup((rc.ad || 'Rakip') + ' trafiğe çarptı!', '', 1.1, 'iyi'); if (rc.rival) rivalSay(rc, 'kaza'); }
+      }
+    }
     const involvesPl = a === pl || b === pl;
     const other = a === pl ? b : a;
     if (imp > 2) {
@@ -2044,6 +2090,22 @@
     while (el.children.length > 3) el.removeChild(el.firstChild);
     setTimeout(() => d.classList.add('out'), (dur || 1.2) * 1000);
     setTimeout(() => d.remove(), (dur || 1.2) * 1000 + 400);
+  }
+  function recoverPlayer() {
+    const pl = R.player, lim = trk(pl).W / 2 - pl.W / 2 - 1;
+    pl.d = clamp(pl.d, -lim, lim) * 0.5; pl.a = 0; pl.ba = 0; pl._a = 0; pl.slip = 0; pl.yaw = 0; pl.vy = 0; pl.steer = 0; pl.v = 6; pl.dTs = null; pl.lv = null;
+    if (R.drift && R.drift.on) endDrift(false);
+    popup('YOLA DÖNDÜN', '', 1.1, ''); SES().sfx('swoosh'); snapCam();
+  }
+  // v18: rakip konuşmaları (sollama, savrulma, kaza) — Liste rakibi kendi ağzıyla, diğerleri adıyla
+  function rivalSay(c, kind) {
+    const L = V().RAKIP_SOZ && V().RAKIP_SOZ[kind]; if (!L || !R) return;
+    if ((R.sayT || 0) > R.t) return; R.sayT = R.t + 6;
+    const el = $('hud-radio'); if (!el) return;
+    const yuz = c.rival && c.bas ? c.bas : '🏎';
+    el.innerHTML = `<b style="color:${c.renk || '#fff'}">${yuz} ${c.ad || 'Rakip'}:</b> ${L[Math.floor(Math.random() * L.length)]}`;
+    el.className = 'on'; SES().sfx('radio');
+    clearTimeout(el._t); el._t = setTimeout(() => { el.className = ''; }, 3000);
   }
   function radio(kind) {
     const lines = V().RADIO[kind]; if (!lines) return;

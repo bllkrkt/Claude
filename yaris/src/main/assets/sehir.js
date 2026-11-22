@@ -1069,6 +1069,7 @@
       </div>
       <div id="hud-pops"></div>
       <div id="hud-scan"></div>
+      <div id="hud-radio"></div>
       <div id="hud-gps" style="display:none"><i id="h-gpsok"></i><span id="h-gps"></span></div>
       <div id="hud-speedo">
         <svg viewBox="0 0 120 120" id="h-rpm"><circle cx="60" cy="60" r="52" class="rbg"/><circle cx="60" cy="60" r="52" class="rfg" id="h-rpmarc"/></svg>
@@ -1092,6 +1093,12 @@
     $('hud-goal').textContent = C.cfg.etkinlik ? '🏁 Haritadaki renkli noktalara sür, yavaşlayıp halkaya gir: yarış başlar · Polis seni kovalarsa önce atlat' : '🎯 Şehirde dolaş · 115 km/s üstünde devriyenin önünden geçersen kovalamaca başlar';
     setTimeout(() => { const g = $('hud-goal'); if (g) g.textContent = ''; }, 9000);
     if (C.cfg.etkinlik) $('hud-gps').style.display = '';
+    // v18: Bora'nın telefonu — sıradaki hedef
+    (C.cfg.mesajlar || []).forEach((m, i) => setTimeout(() => {
+      const el = $('hud-radio'); if (!el || !C || C.purs) return;
+      el.innerHTML = `<b>🧢 Bora:</b> ${m}`; el.className = 'on'; K.SES.sfx('radio');
+      clearTimeout(el._t); el._t = setTimeout(() => { el.className = ''; }, 4600);
+    }, 3200 + i * 5200));
     C.hud = { spd: $('h-spd'), gear: $('h-gear'), nit: $('h-nit'), odak: $('h-odak'), rpm: $('h-rpmarc'), heat: $('h-heat'), bust: $('h-bust'), evade: $('h-evade'), evl: $('h-evl'), pinfo: $('h-purinfo'), vign: $('hud-vign'), un: $('h-un'), km: $('h-km'), map: $('hud-map').getContext('2d') };
     C.hudT = 0;
   }

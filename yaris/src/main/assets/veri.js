@@ -224,6 +224,13 @@
     etkisiz: ['Araç hasarlı, takibi bırakıyorum!', 'Birim düştü, birim düştü!', 'Lanet olsun, motorum gitti!'],
   };
 
+  // v18: yarışta rakiplerin ağzından (sollama, savrulma, kaza)
+  const RAKIP_SOZ = {
+    gecildi: ['Hey! Nereden çıktın sen?', 'Şans eseri geçtin, düzlükte görüşürüz.', 'Aynamda kal dedim, önüme değil!', 'Bu kadar kolay değil, bekle sen.', 'Tamam, biraz hızlısın. Biraz.'],
+    gecti: ['Arkamdan bakmaya alış!', 'Hoşça kal, egzozumu kokla.', 'Bu viraj benim evim.', 'Nitron bitti mi yoksa?', 'Yavaşsın, çok yavaş.'],
+    savrul: ['Ne yapıyorsun be!', 'Bunu ödeyeceksin!', 'Kirli oynuyorsun ha? Peki.', 'Kaportamı çizdin!'],
+    kaza: ['Lanet trafik!', 'Bu kamyon nereden çıktı?!', 'Hesapta yoktu bu...'],
+  };
   // Yarış sırasında Bora'nın telsiz cümleleri
   const RADIO = {
     basla: ['Göster kendini kanka!', 'Nitroyu erken harcama.', 'Bu pisti ezbere biliyorsun, rahat ol.', 'Gaz!'],
@@ -342,6 +349,6 @@
   ];
 
   G.VERI = { CARS, CLASS_ORDER, PARTS, PART_LV, PART_COST, CLASS_MUL, PAINTS, FINISH, RIMS, RIM_COLORS, KITS, SPOILERS, NEONS, VINYLS, TINTS,
-    NEON_PRICE, PAINT_PRICE, RIMCOL_PRICE, TINT_PRICE, ZONES, TRACKS, TYPES, CHARS, RIVALS, STORY, SCANNER, RADIO, careerEvents, rivalUn,
+    NEON_PRICE, PAINT_PRICE, RIMCOL_PRICE, TINT_PRICE, ZONES, TRACKS, TYPES, CHARS, RIVALS, STORY, SCANNER, RADIO, RAKIP_SOZ, careerEvents, rivalUn,
     CHALLENGES, ACHS, TRAFFIC, COPS, HEAT };
 })(typeof window !== 'undefined' ? window : globalThis);
