@@ -11,4 +11,4 @@ kovala3.ogg "The Price of Freedom" (döngü) Tomasz Kucza (Magnesus) CC BY 4.0 h
 hikaye.ogg  "Assembly Not Required"     AndyGun11           CC BY 4.0   https://opengameart.org/content/assembly-not-required-dark-synthwave-electronic-body-music
 motor.ogg   "Car Engine Loop 96kHz, 4s" qubodup             CC BY 3.0   https://opengameart.org/content/car-engine-loop-96khz-4s
 
-Değişiklik: hepsi Ogg Vorbis'e dönüştürüldü (müzik q3 stereo, motor q5 mono); içerik değiştirilmedi.
+Değişiklik: hepsi Ogg Vorbis'e dönüştürüldü (müzik q1 stereo, motor q5 mono); içerik değiştirilmedi.
