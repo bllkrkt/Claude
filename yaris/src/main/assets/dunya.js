@@ -353,9 +353,9 @@
       // küre döndürüldüğü için güneş yönü de döner (ölçek -1: x ters)
       sunDir.set(-(sx * Math.cos(a) + sz * Math.sin(a)), Math.max(0.18, SKP.sun[1]), -(-sx * Math.sin(a) + sz * Math.cos(a))).normalize();
       hemiSky = new THREE.Color().setRGB(SKP.top[0], SKP.top[1], SKP.top[2]).convertSRGBToLinear().lerp(col('#ffffff'), 0.35);
-      const P = { gunduz: [0.75, 1.7, '#fff3dc'], aksam: [0.6, 1.5, '#ffc08a'], gece: [0.3, 0.12, '#8fa8ff'], kapali: [0.95, 0.45, '#e8eef5'], dag: [0.75, 1.7, '#fff6e6'] }[skN];
+      const P = { gunduz: [0.75, 1.7, '#fff3dc'], aksam: [0.6, 1.5, '#ffc08a'], gece: [0.6, 0.3, '#8fa8ff'], kapali: [0.95, 0.45, '#e8eef5'], dag: [0.75, 1.7, '#fff6e6'] }[skN];
       hemiI = P[0]; sunI = P[1]; sunC = col(P[2]);
-      if (skyDark) { hemiI = 0.28; sunI = 0.35; sunC = col('#9ab0ff'); hemiSky = col('#4a5a90'); }
+      if (skyDark) { hemiI = 0.62; sunI = 0.42; sunC = col('#9ab0ff'); hemiSky = col('#6070b0'); } // v19: gece daha okunur (binalar kapkara kalıyordu)
     }
     const hemi = add(new THREE.HemisphereLight(hemiSky, col(zone.zemin), hemiI));
     const sun = new THREE.DirectionalLight(sunC, sunI);
@@ -738,11 +738,12 @@
         g.setIndex(buf.i); g.computeBoundingSphere();
         const mh = new THREE.Mesh(g, mat); mh.userData.cast = true; add(mh);
       };
-      const ei = night ? 0.6 : opts.saat === 'aksam' ? 0.2 : 0;
-      const shade = night ? col('#6a6a78') : col('#ffffff');
+      // v19: gece pencereler daha sıcak ve kısık, duvarlar daha aydınlık (eskiden beyaz-siyah bloklar gibi görünüyordu)
+      const ei = night ? 0.34 : opts.saat === 'aksam' ? 0.18 : 0;
+      const shade = night ? col('#9a98a8') : col('#ffffff');
       F.forEach((f, i) => {
-        mkMesh(bk[i].up, new THREE.MeshStandardMaterial({ map: f.map, emissiveMap: f.emi, emissive: col('#ffffff'), emissiveIntensity: ei, roughness: 0.82, color: shade }));
-        mkMesh(bk[i].sh, new THREE.MeshStandardMaterial({ map: f.shop, emissiveMap: f.shopEmi, emissive: col('#ffffff'), emissiveIntensity: night ? 0.55 : opts.saat === 'aksam' ? 0.35 : 0.05, roughness: 0.7, color: shade }));
+        mkMesh(bk[i].up, new THREE.MeshStandardMaterial({ map: f.map, emissiveMap: f.emi, emissive: col(night ? '#ffc890' : '#ffffff'), emissiveIntensity: ei, roughness: 0.82, color: shade }));
+        mkMesh(bk[i].sh, new THREE.MeshStandardMaterial({ map: f.shop, emissiveMap: f.shopEmi, emissive: col('#ffffff'), emissiveIntensity: night ? 0.38 : opts.saat === 'aksam' ? 0.3 : 0.05, roughness: 0.7, color: shade }));
       });
       const rt2 = G.VARLIK.tex('beton_diff', 1, 1); disposables.push(rt2);
       mkMesh(roof, new THREE.MeshLambertMaterial({ map: rt2, color: col('#77777a') }));

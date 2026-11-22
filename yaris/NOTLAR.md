@@ -196,3 +196,11 @@ localStorage `gece-kacagi-v1` (nesne `S`, `S.v=1`). Alan eklerken `fresh()` içi
 - Ters yön / sıkışma: 1,2 sn ters giderse "TERS YÖN!", gaz basılıyken 3 sn takılı kalırsan (ya da 4 sn ters) `recoverPlayer()` yola düz koyar.
 - Şehir: `cfg.mesajlar` → Bora telefonda sıradaki hedefi söyler (`boraMesaj`: eksik şartı öne alır; yarıştan dönüşte kısa).
 - Denge (0.9): 34/50 (v17 öncesi 36/51; fark rastgelelik sınırında).
+
+## v19 — kullanıcı: "her şey basit, tarayıcı oyunu gibi; ses = müzik ve araç sesleri"
+- GERÇEK SES (kullanıcı indirme izni verdi): `assets/ses/` — müzik Ogg Vorbis q3 (menu, yaris, yaris2, sehir, sehir2, kovala1-3, hikaye), motor.ogg (gerçek motor döngüsü, temel ateşleme ~43,5 Hz). Künye `ses/LISANS.txt` + Ayarlar alt yazısı (CC BY: Bogart VGM, Tomasz Kucza, AndyGun11, qubodup; hepsi OpenGameArt). Toplam ~13 MB.
+- ses.js: `music(mod)` önce `filePlay` (HTMLAudio → `createMediaElementSource` → `musG`; çapraz geçiş, aynı parça art arda gelmez, `FILEK` seviye); dosya hata verirse `fileFail` → eski koddan üretilen müzik. Yeni mod `sehir` (şehirde serbest dolaşma). Bağlam askıya alınınca (arka plan) parça da durur (`ctx.onstatechange`). Motor: `motor.ogg` iki katman (alçak geçiren + bant geçiren), `playbackRate = f/43,5`, sentez gövde ×0,55. Test kancaları `SES._muzik`, `SES._motor`.
+- Gece binaları: pencere ışığı 0,6 → 0,34 (sıcak renk), duvar tonu açıldı, gece ortam ışığı 0,3 → 0,6 (fotoğraf gökyüzünde), karartılmış gökyüzünde 0,28 → 0,62; dükkân ışığı 0,55 → 0,38. Önceden beyaz-siyah bloklar gibi görünüyordu.
+- Kamera (`updateCamera`): hızla alçalıp geri çekilir, ivmede geride kalır / frende yaklaşır (`r.camAcc`), nitroda +0,5 m, 180 km/s üstü ince titreşim, virajda en çok 0,045 rad yatış (`r.camRoll`).
+- Hikâye: `EK` ile rakip sonrası sahneler genişledi (Kobra telefonda tehdit eder, fren ipucu, rapor, Sert'in dağ takibi).
+- Telsiz/Bora yazısı artık satır kırar (kesilmiyordu).

@@ -893,7 +893,7 @@
     for (const sp of C.spikes) C.scene.remove(sp.g); C.spikes = []; C.blocks = [];
     C.cops = []; C.purs = null;
     $('hud-purs').style.display = 'none';
-    K.SES.siren(0); K.SES.music('yaris');
+    K.SES.siren(0); K.SES.music('sehir');
     if (!ok) { C.player.v = 0; C.player.vy = 0; C.player.yaw = 0; }
     setTimeout(() => { if (C) spawnPatrols(); }, 8000);
     if (G.onFreePursuit) G.onFreePursuit(res);
@@ -1248,7 +1248,7 @@
     K.camera.clearViewOffset();
     camStep(0, true);
     G.YARIS.setCity(api);
-    K.SES.music('yaris');
+    K.SES.music('sehir');
     popup('AÇIK ŞEHİR', 'Karaliman · ' + (cfg.saat === 'gece' ? 'gece' : cfg.saat === 'aksam' ? 'akşam' : 'gündüz'), 2.2);
   }
   function stop(silent) {

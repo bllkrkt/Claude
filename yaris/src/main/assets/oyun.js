@@ -1,7 +1,7 @@
 // Gece Kaçağı — oyun akışı: kayıt, kariyer, garaj, menüler, hikâye, ödüller
 (function () {
   'use strict';
-  const VER = '18.0';
+  const VER = '19.0';
   const KEY = 'gece-kacagi-v1';
   const V = window.VERI, Y = window.YARIS, SES = window.SES;
   const $ = id => document.getElementById(id);
@@ -1079,7 +1079,7 @@ ${Object.keys(S.imza).length ? `<h3>İmza boyaları <span class="price">bedava</
       <h3 class="grp">💾 Diğer</h3>
       <h3>Sürücü adı</h3><div class="row"><span>${S.isim || '(yok)'}</span><button class="btn alt sm" onclick="A.askName()">Değiştir</button></div>
       <h3>Kayıt</h3><div class="row"><button class="btn alt sm" onclick="A.backup()">Yedek dosyası kaydet</button><button class="btn alt sm" onclick="A.resetAll()" style="color:var(--red)">Kariyeri sıfırla</button></div>
-      <p class="mut" style="font-size:12px;margin-top:14px">Gece Kaçağı v${VER} · Tüm arabalar, karakterler ve şehir kurgusaldır. Three.js (MIT) kullanır. Dokular, gökyüzü fotoğrafları ve sokak modelleri: Poly Haven (CC0). Araba modelleri: Daniel Zhabotinsky ve Khronos (CC BY 4.0).</p></div>`;
+      <p class="mut" style="font-size:12px;margin-top:14px">Gece Kaçağı v${VER} · Tüm arabalar, karakterler ve şehir kurgusaldır. Müzik: Bogart VGM ("Retroracing Menu", "Maximum Overdrive", "Dreamstate", "The Cruise", "Into the Night"; CC BY), Tomasz Kucza / Magnesus (yarış döngüleri; CC BY 4.0), AndyGun11 ("Assembly Not Required"; CC BY 4.0). Motor kaydı: qubodup ("Car Engine Loop"; CC BY 3.0). Hepsi OpenGameArt.org. Three.js (MIT) kullanır. Dokular, gökyüzü fotoğrafları ve sokak modelleri: Poly Haven (CC0). Araba modelleri: Daniel Zhabotinsky ve Khronos (CC BY 4.0).</p></div>`;
   }
   let ayarAcik = false;
   function raceSettings() {

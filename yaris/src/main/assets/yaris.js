@@ -1789,14 +1789,27 @@
     const r = R, pl = r.player;
     if (r.camH != null && r.camMode !== 2) { P().sample(trk(pl), loc(pl), pl.d, tmp); const h0 = tmp.h - pl.a - pl.slip * 0.55; r.camH += (h0 - r.camH) * Math.min(1, dt * 7); }
     camTarget(_t, _l);
+    // v19: hız hissi — hızlandıkça kamera alçalıp geri çekilir, sert ivmede geride kalır, frende yaklaşır
+    if (r.camMode !== 2) {
+      const acc = (pl.v - (r.camPv == null ? pl.v : r.camPv)) / Math.max(dt, 1e-3); r.camPv = pl.v;
+      r.camAcc = lerp(r.camAcc || 0, clamp(acc, -18, 14), Math.min(1, dt * 2.5));
+      const vr0 = clamp(pl.v / 80, 0, 1.2), pull = vr0 * 0.9 + clamp(r.camAcc, -10, 12) * 0.045 + (pl.nitroOn ? 0.5 : 0);
+      const hx = _t.x - _l.x, hz = _t.z - _l.z, hl = Math.hypot(hx, hz) || 1;
+      _t.x += hx / hl * pull; _t.z += hz / hl * pull; _t.y -= vr0 * 0.22;
+    }
     const k = r.camMode === 2 ? 1 : 1 - Math.pow(0.0008, dt);
     camPos.x = lerp(camPos.x, _t.x, k); camPos.y = lerp(camPos.y, _t.y, k * 0.9); camPos.z = lerp(camPos.z, _t.z, k);
     camLook.x = lerp(camLook.x, _l.x, Math.min(1, k * 1.6)); camLook.y = lerp(camLook.y, _l.y, Math.min(1, k * 1.6)); camLook.z = lerp(camLook.z, _l.z, Math.min(1, k * 1.6));
     let sx = 0, sy = 0;
     if (r.shake > 0) { sx = (Math.random() - 0.5) * r.shake * 0.5 * opt.shake; sy = (Math.random() - 0.5) * r.shake * 0.35 * opt.shake; r.shake = Math.max(0, r.shake - dt * 2.2); }
     if (pl.nitroOn) { sx += (Math.random() - 0.5) * 0.05; sy += (Math.random() - 0.5) * 0.05; }
+    const vh = clamp((pl.v - 50) / 30, 0, 1) * 0.018 * (opt.shake == null ? 1 : opt.shake); // yüksek hızda ince titreşim
+    if (vh) { sx += (Math.random() - 0.5) * vh; sy += (Math.random() - 0.5) * vh; }
     camera.position.set(camPos.x + sx, camPos.y + sy, camPos.z);
     camera.lookAt(camLook.x, camLook.y, camLook.z);
+    // v19: virajda kamera hafifçe yatar
+    r.camRoll = lerp(r.camRoll || 0, r.camMode === 2 ? 0 : clamp(-(pl.yaw || 0) * Math.min(1, pl.v / 40) * 0.03, -0.045, 0.045), Math.min(1, dt * 4));
+    if (r.camRoll) camera.rotateZ(r.camRoll);
     const vr = Math.max(0, pl.v) / 90;
     const fovT = 55 + vr * 11 + (pl.nitroOn ? 6 : 0) - (r.odakT > 0 ? 5 : 0);
     camFov = lerp(camFov, fovT, Math.min(1, dt * 3));

@@ -1,4 +1,4 @@
-// Gece Kaçağı — ses: motor, lastik, siren, efektler ve koddan üretilen müzik (WebAudio, hiç ses dosyası yok)
+// Gece Kaçağı — ses: motor, lastik, siren, efektler ve müzik (v19: gerçek müzik parçaları + gerçek motor kaydı katmanı, yoksa koddan üretilir)
 // v15: baştan yazıldı — silindir vuruşlu motor (harmonik dalga + emme gürültüsü + turbo + egzoz patlaması),
 // yankı (konvolüsyon), çok parçalı müzik (melodi üretici, davul geçişleri, filtre açılması, pad nefesi).
 (function (G) {
@@ -28,6 +28,8 @@
       duck = ctx.createGain(); duck.gain.value = 1; duck.connect(musG); // pad/bas "nefes" (bas davulda kısılır)
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
       const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      loadEngineSample();
+      ctx.onstatechange = () => { if (!fileCur) return; if (ctx.state === 'running') fileCur.el.play().catch(() => { }); else fileCur.el.pause(); };
       if (musMode) { const m = musMode; musMode = null; music(m); }
     }
     if (ctx.state === 'suspended') ctx.resume();
@@ -46,6 +48,25 @@
     const n = 32, re = new Float32Array(n), im = new Float32Array(n);
     for (let k = 1; k < n; k++) im[k] = (k === 1 ? 1 : k === 2 ? 0.75 : k === 4 ? 0.55 : k === 3 ? 0.35 : 0.5 / Math.pow(k, 0.9)) * (k % 2 ? 1 : 1.15);
     return ctx.createPeriodicWave(re, im);
+  }
+  // v19: gerçek motor kaydı (qubodup, CC-BY 3.0; temel ateşleme ~43,5 Hz) devirle hızlandırılır; sentez gövdeyi destekler
+  let engBuf = null;
+  function loadEngineSample() {
+    try {
+      fetch('ses/motor.ogg').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => ctx.decodeAudioData(a)).then(b => { engBuf = b; }).catch(() => { });
+    } catch (e) { }
+  }
+  function engSample(e) {
+    if (e.smp || !engBuf) return;
+    const mk = (type, f, q, gain) => {
+      const s = ctx.createBufferSource(); s.buffer = engBuf; s.loop = true;
+      const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+      const g = ctx.createGain(); g.gain.value = 0;
+      s.connect(fl); fl.connect(g); g.connect(sfxG);
+      s.start(ctx.currentTime, Math.random() * 3); return { s, fl, g };
+    };
+    e.smp = { lo: mk('lowpass', 900, 0.7), hi: mk('bandpass', 1400, 0.6) };
+    e.g.gain.value *= 0.55;
   }
   function engine(rpm, thr, nitro, speed) {
     if (!ok() || vol.sfx <= 0) return;
@@ -83,12 +104,22 @@
     }
     const e = eng;
     const f = 34 + rpm * 118;                          // ateşleme frekansı
+    engSample(e);
+    if (e.smp) {
+      const r = f / 43.5;
+      e.smp.lo.s.playbackRate.setTargetAtTime(Math.min(2.6, r * 0.8), t, 0.03);
+      e.smp.hi.s.playbackRate.setTargetAtTime(Math.min(3, r * 0.9), t, 0.03);
+      e.smp.lo.fl.frequency.setTargetAtTime(500 + rpm * 1400 + thr * 900, t, 0.05);
+      e.smp.hi.fl.frequency.setTargetAtTime(900 + rpm * 2600, t, 0.05);
+      e.smp.lo.g.gain.setTargetAtTime((0.34 + thr * 0.26) * (1 - rpm * 0.45), t, 0.05);
+      e.smp.hi.g.gain.setTargetAtTime(thr * rpm * 0.22 + rpm * 0.05, t, 0.05);
+    }
     e.o1.frequency.setTargetAtTime(f, t, 0.025);
     e.o2.frequency.setTargetAtTime(f * 2.01, t, 0.025);
     e.sub.frequency.setTargetAtTime(f * 0.5, t, 0.03);
     e.am.frequency.setTargetAtTime(f * 0.25, t, 0.03);
     e.lp.frequency.setTargetAtTime(260 + rpm * 1500 + thr * 1300, t, 0.05);
-    e.g.gain.setTargetAtTime(0.1 + thr * 0.1 + rpm * 0.05, t, 0.04);
+    e.g.gain.setTargetAtTime((0.1 + thr * 0.1 + rpm * 0.05) * (e.smp ? 0.55 : 1), t, 0.04);
     e.nbp.frequency.setTargetAtTime(500 + rpm * 1800, t, 0.05);
     e.nig.gain.setTargetAtTime(thr * (0.02 + rpm * 0.05), t, 0.05);
     // turbo: gazda basınç birikir, ıslık yükselir; gaz bırakılınca "pıssst"
@@ -118,7 +149,8 @@
     if (!eng) return;
     const t = ctx.currentTime, e = eng; eng = null;
     for (const gn of [e.g, e.ng, e.wg, e.nig, e.tug]) gn.gain.setTargetAtTime(0, t, 0.05);
-    setTimeout(() => { for (const o of [e.o1, e.o2, e.sub, e.am, e.tu]) try { o.stop(); } catch (x) { } }, 400);
+    if (e.smp) for (const k of ['lo', 'hi']) e.smp[k].g.gain.setTargetAtTime(0, t, 0.05);
+    setTimeout(() => { for (const o of [e.o1, e.o2, e.sub, e.am, e.tu]) try { o.stop(); } catch (x) { } if (e.smp) for (const k of ['lo', 'hi']) try { e.smp[k].s.stop(); } catch (x) { } }, 400);
   }
   function skid(level) {
     if (!ok()) return;
@@ -247,13 +279,40 @@
     ],
   };
   const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+  // v19: gerçek müzik parçaları (künye: ses/LISANS.txt); yüklenemezse koddan üretilen müziğe düşer
+  const MFILES = { menu: ['menu'], yaris: ['yaris', 'yaris2'], sehir: ['sehir', 'sehir2'], kovala: ['kovala1', 'kovala2', 'kovala3'], hikaye: ['hikaye'] };
+  const FILEK = 0.42;
+  let fileCur = null, fileFail = false, lastPick = {};
+  function fileStop(fast) {
+    if (!fileCur) return; const o = fileCur; fileCur = null;
+    o.g.gain.cancelScheduledValues(ctx.currentTime); o.g.gain.setTargetAtTime(0.0001, ctx.currentTime, fast ? 0.15 : 0.45);
+    setTimeout(() => { try { o.el.pause(); o.el.removeAttribute('src'); o.el.load(); o.g.disconnect(); } catch (e) { } }, 2200);
+  }
+  function filePlay(mode) {
+    const L = MFILES[mode]; if (fileFail || !L || !ctx.createMediaElementSource) return false;
+    let pick = L[Math.floor(Math.random() * L.length)];
+    if (L.length > 1 && pick === lastPick[mode]) pick = L[(L.indexOf(pick) + 1) % L.length];
+    lastPick[mode] = pick;
+    const el = new Audio(); el.loop = true; el.preload = 'auto'; el.src = 'ses/' + pick + '.ogg';
+    let node; try { node = ctx.createMediaElementSource(el); } catch (e) { return false; }
+    const g = ctx.createGain(); g.gain.value = 0.0001; node.connect(g); g.connect(musG);
+    fileStop(false);
+    const me = { el, g, mode };
+    fileCur = me;
+    g.gain.setTargetAtTime(FILEK, ctx.currentTime + 0.15, 0.6);
+    el.onerror = () => { if (fileCur !== me) return; fileFail = true; fileCur = null; const m = musMode; musMode = null; music(m); };
+    const p = el.play(); if (p && p.catch) p.catch(() => { });
+    return true;
+  }
   function music(mode) {
     if (mode === musMode) return;
     const prev = musMode; musMode = mode;
     if (!ok()) return;
     clearInterval(musTimer);
-    if (!mode) return;
-    const list = SONGS[mode] || []; song = list[Math.floor(Math.random() * list.length)];
+    if (!mode) { fileStop(false); return; }
+    if (filePlay(mode)) return;
+    fileStop(true);
+    const list = SONGS[mode] || SONGS.yaris; song = list[Math.floor(Math.random() * list.length)];
     // geçiş: eski müzik kısa sürede söner, yenisi yükselir
     if (prev) { musG.gain.cancelScheduledValues(ctx.currentTime); musG.gain.setValueAtTime(vol.mus * MUSK * 0.25, ctx.currentTime); musG.gain.setTargetAtTime(vol.mus * MUSK, ctx.currentTime + 0.1, 0.5); }
     nextT = ctx.currentTime + 0.1; step = 0; bar = 0; motif = null;
@@ -364,5 +423,5 @@
     }
   }
 
-  G.SES = { unlock, setVol, engine, stopEngine, skid, siren, sfx, music, get ctx() { return ctx; }, _tap: () => master }; // _tap: test için ana çıkış
+  G.SES = { unlock, setVol, engine, stopEngine, skid, siren, sfx, music, get ctx() { return ctx; }, _tap: () => master, get _muzik() { return fileCur ? { mode: fileCur.mode, src: fileCur.el.src.split('/').pop(), t: fileCur.el.currentTime, hata: fileFail } : { hata: fileFail }; }, get _motor() { return !!(eng && eng.smp); } }; // _tap: test için ana çıkış
 })(window);

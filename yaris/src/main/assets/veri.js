@@ -212,6 +212,19 @@
     ],
   };
 
+  // v19: rakip sonrası sahneler genişletildi (Kobra'nın tehditleri, kazanın ipuçları, Sert'in takibi)
+  const EK = {
+    10: [['kobra', "(Telefonda) Demek Defne'nin kardeşi sensin. Liman çocuklarını yenmek kolay. Merkez başka."], ['bora', 'Kobra seni aradı mı?! Kanka, artık onun radarındasın. İyi haber mi kötü mü, bilmiyorum.']],
+    9: [['bora', 'Gölge... Bu şehirde o isimle yarışan biri var ama kimse yüzünü görmedi. Martı ne biliyor acaba?']],
+    8: [['sen', 'Frenleri... Yani kaza değildi.'], ['bora', "Sakin ol. Kanıt olmadan Kobra'ya dokunamayız. Kazanmaya devam, gerisi gelecek."]],
+    7: [['kobra', "(Telefonda) Volt'u da mı geçtin? Bak çocuk, ablan da böyle başlamıştı. Sonunu biliyorsun."], ['sen', 'Biliyorum. O yüzden geliyorum.']],
+    6: [['sen', "Kobra'nın boyası... ablamın arabasında."], ['bora', "Bu zarfı kimseye gösterme kanka. Sert'e bile. Şehirde kime güvenebileceğimizi bilmiyoruz."]],
+    5: [['kobra', 'Canlı yayında beni rezil ettin. Bu gece sokaklarda polisle değil, benim adamlarımla yarışacaksın.'], ['bora', 'Tehdit ediyor çünkü korkuyor. Sahil yolu açıldı, gaz!']],
+    4: [['sen', 'Ablam... yaşıyor mu?!'], ['bora', 'Kanka... dağ yolu bu şehrin en tehlikeli yeri. Ama gidiyoruz, değil mi?']],
+    3: [['anlatici', 'Fırtına motorun başında durur: "Gölge seni dağ evinin oradaki köprüde bekliyor. Gel ama yalnız gel."'], ['sert', "(Telsizde) Dağ yolunda iz bulduk. Çocuk Gölge'ye gidiyor. Takip edin ama yakalamayın: bizi Kobra'ya götürecek."]],
+  };
+  for (const k in EK) STORY.rakipSonra[k] = (STORY.rakipSonra[k] || []).concat(EK[k]);
+
   // Polis telsizi satırları (kovalamaca sırasında)
   const SCANNER = {
     1: ['Devriye, hız sınırını aşan bir araç var, takibe alıyorum.', 'Plakayı okuyamıyorum, çok hızlı.', 'Merkez, şüpheli araç batıya gidiyor.'],
