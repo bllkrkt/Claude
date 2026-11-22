@@ -204,3 +204,9 @@ localStorage `gece-kacagi-v1` (nesne `S`, `S.v=1`). Alan eklerken `fresh()` içi
 - Kamera (`updateCamera`): hızla alçalıp geri çekilir, ivmede geride kalır / frende yaklaşır (`r.camAcc`), nitroda +0,5 m, 180 km/s üstü ince titreşim, virajda en çok 0,045 rad yatış (`r.camRoll`).
 - Hikâye: `EK` ile rakip sonrası sahneler genişledi (Kobra telefonda tehdit eder, fren ipucu, rapor, Sert'in dağ takibi).
 - Telsiz/Bora yazısı artık satır kırar (kesilmiyordu).
+
+## v20 — kullanıcı: "APK istediği kadar büyüyebilir, yeter ki her yönden profesyonel görünsün"
+- APK boyutu artık sınır değil (kullanıcı bilgisayardan alır; uzaktan gönderim 30 MB'ı aşınca gitmez, bunu söyle).
+- Müzik q5'e döndü ve 6 parça eklendi (Bogart VGM "Retroracing" serisi + "90s Racer Techno" + "Neon City"): `MFILES` yaris 5 parça, sehir 4, kovala 3 döngü + yaris5, yeni mod `sonuc` (sonuç ekranında `SES.music('sonuc')`).
+- Gerçek efekt kayıtları `ses/efekt/` (`EFX`, `loadEfx`, `playEfx(adlar, kazanç, t, hız, yankı)`): lastik döngüsü (Tom Haigh, CC BY 3.0) sentez cıyağının yerini alır (`skid`), çarpma/vuruş/cam/kırılma (rubberduck, CC0) `crash`, `bump`, `boom`, `breaker` sentezinin üstüne çalınır. Yüklenemezse sadece sentez.
+- Dokular yüksek çözünürlük (`varlik-indir/indir_hd.py`, Poly Haven CC0): asfalt 2048 (renk/normal/pürüz), duvarlar/kaldırım/zemin 1024, gökyüzü 4096×2048. Cephe/dükkân/cam tuvalleri `HD`=2 kat (bellek <4 GB ise 1). `indir_hd.py` PIL ister: `python indir_hd.py` (`-I` kullanıcı paketlerini görmez).

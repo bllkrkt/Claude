@@ -28,7 +28,7 @@
       duck = ctx.createGain(); duck.gain.value = 1; duck.connect(musG); // pad/bas "nefes" (bas davulda kısılır)
       noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
       const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      loadEngineSample();
+      loadEngineSample(); loadEfx();
       ctx.onstatechange = () => { if (!fileCur) return; if (ctx.state === 'running') fileCur.el.play().catch(() => { }); else fileCur.el.pause(); };
       if (musMode) { const m = musMode; musMode = null; music(m); }
     }
@@ -163,9 +163,34 @@
       n.start(); n2.start(); lfo.start();
       skidN = { g, bp, bp2 };
     }
-    skidN.g.gain.setTargetAtTime(level * 0.2, ctx.currentTime, 0.06);
-    skidN.bp.frequency.setTargetAtTime(1000 + level * 700, ctx.currentTime, 0.1);
-    skidN.bp2.frequency.setTargetAtTime(2200 + level * 900, ctx.currentTime, 0.1);
+    // v20: gerçek lastik kaydı yüklendiyse sentezin yerini alır
+    const lb = EFX.lastik;
+    if (lb && !skidN.smp) {
+      const s = ctx.createBufferSource(); s.buffer = lb; s.loop = true; const g2 = ctx.createGain(); g2.gain.value = 0;
+      s.connect(g2); g2.connect(sfxG); const r2 = ctx.createGain(); r2.gain.value = 0.12; g2.connect(r2); r2.connect(revIn); s.start(); skidN.smp = { s, g: g2 };
+    }
+    const t = ctx.currentTime;
+    if (skidN.smp) {
+      skidN.g.gain.setTargetAtTime(level * 0.05, t, 0.06);
+      skidN.smp.g.gain.setTargetAtTime(Math.pow(level, 0.8) * 0.5, t, 0.05);
+      skidN.smp.s.playbackRate.setTargetAtTime(0.88 + level * 0.22, t, 0.1);
+    } else skidN.g.gain.setTargetAtTime(level * 0.2, t, 0.06);
+    skidN.bp.frequency.setTargetAtTime(1000 + level * 700, t, 0.1);
+    skidN.bp2.frequency.setTargetAtTime(2200 + level * 900, t, 0.1);
+  }
+  // v20: gerçek efekt kayıtları (ses/efekt; künye ses/LISANS.txt)
+  const EFX = {};
+  const EFX_LIST = ['lastik', 'carpma1', 'carpma2', 'carpma3', 'carpma4', 'carpma5', 'carpma6', 'vurus1', 'vurus2', 'vurus3', 'vurus4', 'vurus5', 'cam1', 'cam2', 'kirilma1', 'tahta1'];
+  function loadEfx() {
+    for (const n of EFX_LIST) try { fetch('ses/efekt/' + n + '.ogg').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => ctx.decodeAudioData(a)).then(b => { EFX[n] = b; }).catch(() => { }); } catch (e) { }
+  }
+  function playEfx(names, gain, t0, rate, rev) {
+    const ok2 = names.filter(n => EFX[n]); if (!ok2.length) return false;
+    const s = ctx.createBufferSource(); s.buffer = EFX[ok2[Math.floor(Math.random() * ok2.length)]];
+    s.playbackRate.value = (rate || 1) * (0.92 + Math.random() * 0.16);
+    const g = ctx.createGain(); g.gain.value = gain; s.connect(g); g.connect(sfxG);
+    if (rev) { const r = ctx.createGain(); r.gain.value = rev; g.connect(r); r.connect(revIn); }
+    s.start(t0 || ctx.currentTime); return true;
   }
   function siren(level) {
     if (!ok()) return;
@@ -229,8 +254,8 @@
         if (eng) { eng.g.gain.cancelScheduledValues(t); eng.g.gain.setTargetAtTime(0.03, t, 0.01); eng.g.gain.setTargetAtTime(0.2, t + 0.09, 0.03); }
         if (Math.random() < 0.5) pop(t + 0.05);
         break;
-      case 'crash': burst(0.6, 900, 'lowpass', 0.5 * k, t, null, 0.4); tone(65, 0.4, 'sine', 0.45 * k, t, 28); burst(0.3, 4000, 'highpass', 0.12 * k, t + 0.03); metal(t + 0.01, k); if (k > 0.6) glass(t + 0.05, k); break;
-      case 'bump': burst(0.18, 600, 'lowpass', 0.3 * k); tone(90, 0.15, 'sine', 0.25 * k, t, 50); metal(t, k * 0.4); break;
+      case 'crash': playEfx(['carpma1', 'carpma2', 'carpma3', 'carpma4', 'carpma5', 'carpma6'], 0.9 * k, t, 1, 0.25); if (k > 0.6) playEfx(['cam1', 'cam2'], 0.4 * k, t + 0.03); burst(0.6, 900, 'lowpass', 0.5 * k, t, null, 0.4); tone(65, 0.4, 'sine', 0.45 * k, t, 28); burst(0.3, 4000, 'highpass', 0.12 * k, t + 0.03); metal(t + 0.01, k); if (k > 0.6) glass(t + 0.05, k); break;
+      case 'bump': playEfx(['vurus1', 'vurus2', 'vurus3', 'vurus4', 'vurus5'], 0.65 * k, t, 1, 0.15); burst(0.18, 600, 'lowpass', 0.3 * k); tone(90, 0.15, 'sine', 0.25 * k, t, 50); metal(t, k * 0.4); break;
       case 'scrape': burst(0.25, 3200, 'bandpass', 0.14 * k, t, 3); burst(0.2, 6500, 'bandpass', 0.06 * k, t + 0.03, 6); break;
       case 'korna': { k = k == null ? 1 : k; const tt = t + 0.02; tone(415, 0.42, 'square', 0.05 * k, tt, null, 0.5); tone(523, 0.42, 'square', 0.04 * k, tt, null, 0.5); tone(415, 0.2, 'square', 0.04 * k, tt + 0.5, null, 0.5); tone(523, 0.2, 'square', 0.03 * k, tt + 0.5, null, 0.5); break; }
       case 'whoosh': { const f = burst(0.4, 500, 'bandpass', 0.2, t, 1.2); f.frequency.exponentialRampToValueAtTime(2800, t + 0.32); break; }
@@ -238,8 +263,8 @@
       case 'foto': burst(0.05, 5000, 'highpass', 0.2); burst(0.09, 2200, 'bandpass', 0.16, t + 0.07); break;
       case 'kart': tone(520, 0.08, 'triangle', 0.1); tone(780, 0.1, 'triangle', 0.1, t + 0.06, null, 0.3); burst(0.12, 3000, 'highpass', 0.06, t); break;
       case 'cp': tone(988, 0.12, 'triangle', 0.14, null, null, 0.3); tone(1319, 0.28, 'triangle', 0.14, t + 0.1, null, 0.3); break;
-      case 'boom': burst(1.0, 400, 'lowpass', 0.55, t, null, 0.5); tone(50, 0.8, 'sine', 0.45, t, 25); metal(t + 0.02, 0.8); break;
-      case 'breaker': burst(1.3, 700, 'lowpass', 0.5, t, null, 0.5); for (let i = 0; i < 6; i++) { metal(t + 0.12 + i * 0.11, 0.5); } glass(t + 0.2, 0.8); break;
+      case 'boom': playEfx(['kirilma1', 'carpma3'], 0.9, t, 0.9, 0.3); burst(1.0, 400, 'lowpass', 0.55, t, null, 0.5); tone(50, 0.8, 'sine', 0.45, t, 25); metal(t + 0.02, 0.8); break;
+      case 'breaker': playEfx(['tahta1', 'kirilma1'], 1, t, 1, 0.3); playEfx(['carpma2', 'carpma5'], 0.7, t + 0.15); burst(1.3, 700, 'lowpass', 0.5, t, null, 0.5); for (let i = 0; i < 6; i++) { metal(t + 0.12 + i * 0.11, 0.5); } glass(t + 0.2, 0.8); break;
       case 'spike': burst(0.12, 2000, 'highpass', 0.4); burst(1.0, 5000, 'highpass', 0.14, t + 0.1); tone(400, 0.9, 'sine', 0.05, t + 0.1, 120); break;
       case 'busted': [523, 440, 349, 262].forEach((f, i) => tone(f, 0.35, 'square', 0.1, t + i * 0.22, null, 0.4)); tone(65, 1.2, 'sawtooth', 0.08, t + 0.8); break;
       case 'escape': [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.25, 'triangle', 0.13, t + i * 0.09, null, 0.4)); break;
@@ -280,7 +305,7 @@
   };
   const mf = m => 440 * Math.pow(2, (m - 69) / 12);
   // v19: gerçek müzik parçaları (künye: ses/LISANS.txt); yüklenemezse koddan üretilen müziğe düşer
-  const MFILES = { menu: ['menu'], yaris: ['yaris', 'yaris2'], sehir: ['sehir', 'sehir2'], kovala: ['kovala1', 'kovala2', 'kovala3'], hikaye: ['hikaye'] };
+  const MFILES = { menu: ['menu'], yaris: ['yaris', 'yaris2', 'yaris3', 'yaris4', 'yaris5'], sehir: ['sehir', 'sehir2', 'sehir3', 'sehir4'], kovala: ['kovala1', 'kovala2', 'kovala3', 'yaris5'], hikaye: ['hikaye'], sonuc: ['sonuc'] };
   const FILEK = 0.42;
   let fileCur = null, fileFail = false, lastPick = {};
   function fileStop(fast) {

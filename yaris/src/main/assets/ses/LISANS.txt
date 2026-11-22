@@ -5,10 +5,20 @@ yaris.ogg   "Maximum Overdrive"         Bogart VGM          CC BY 3.0   https://
 yaris2.ogg  "Dreamstate"                Bogart VGM          CC BY 3.0   https://opengameart.org/content/dreamstate-synthwave
 sehir.ogg   "The Cruise"                Bogart VGM          CC BY 4.0   https://opengameart.org/content/synthwave-to-drive-at-oceanside
 sehir2.ogg  "Into the Night"            Bogart VGM          CC BY 4.0   https://opengameart.org/content/synthwave-to-drive-at-oceanside
+yaris3.ogg  "Retroracing Rival Racers"  Bogart VGM          CC BY 4.0   https://opengameart.org/content/retroracing-rival-racers
+yaris4.ogg  "Retroracing One More Round" Bogart VGM         CC BY 4.0   https://opengameart.org/content/retroracing-one-more-round
+yaris5.ogg  "90s Racer Techno"          Bogart VGM          CC BY 4.0   https://opengameart.org/content/90s-racer-techno
+sehir3.ogg  "Retroracing Nightlife"     Bogart VGM          CC BY 4.0   https://opengameart.org/content/retroracing-nightlife
+sehir4.ogg  "Neon City"                 Bogart VGM          CC BY 4.0   https://opengameart.org/content/neon-city
+sonuc.ogg   "Retroracing Results"       Bogart VGM          CC BY 4.0   https://opengameart.org/content/retroracing-results-score
 kovala1.ogg "Deadly Contracts" (döngü)  Tomasz Kucza (Magnesus) CC BY 4.0 https://opengameart.org/content/retro-synthwave-loops
 kovala2.ogg "Hostile Territory" (döngü) Tomasz Kucza (Magnesus) CC BY 4.0 https://opengameart.org/content/retro-synthwave-loops
 kovala3.ogg "The Price of Freedom" (döngü) Tomasz Kucza (Magnesus) CC BY 4.0 https://opengameart.org/content/retro-synthwave-loops
 hikaye.ogg  "Assembly Not Required"     AndyGun11           CC BY 4.0   https://opengameart.org/content/assembly-not-required-dark-synthwave-electronic-body-music
 motor.ogg   "Car Engine Loop 96kHz, 4s" qubodup             CC BY 3.0   https://opengameart.org/content/car-engine-loop-96khz-4s
 
-Değişiklik: hepsi Ogg Vorbis'e dönüştürüldü (müzik q0–q1 stereo, motor q5 mono); içerik değiştirilmedi.
+Değişiklik: hepsi Ogg Vorbis'e dönüştürüldü (müzik q5 stereo, motor q5 mono); içerik değiştirilmedi.
+
+Efektler (ses/efekt/):
+lastik.ogg              "Car Tire Squeal Skid Loop"  audible-edge (Tom Haigh)  CC BY 3.0  https://opengameart.org/content/car-tire-squeal-skid-loop
+carpma*, vurus*, cam*, kirilma1, tahta1  "75 CC0 breaking/falling/hit sfx"  rubberduck  CC0  https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx

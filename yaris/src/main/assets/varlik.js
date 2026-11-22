@@ -33,12 +33,14 @@
     return { sun: dir, sunL: best / 255, hz, top };
   }
 
+  // v20: cephe tuvalleri zayıf telefonda 1×, diğerlerinde 2× çözünürlük (yeni dokular 1024 px)
+  const HD = (navigator.deviceMemory || 8) >= 4 ? 2 : 1;
   // Gerçek duvar dokusundan pencereli cephe üret (12 m genişlik × 9 m yükseklik = 4 pencere × 3 kat)
   function makeFacade(wall, style) {
-    const S = 512, c = document.createElement('canvas'); c.width = c.height = S;
-    const x = c.getContext('2d');
-    const e = document.createElement('canvas'); e.width = e.height = S;
-    const y = e.getContext('2d');
+    const S = 512, c = document.createElement('canvas'); c.width = c.height = S * HD; // v20: tuval HD kat (çizim 512 ölçeğinde)
+    const x = c.getContext('2d'); x.scale(HD, HD);
+    const e = document.createElement('canvas'); e.width = e.height = S * HD;
+    const y = e.getContext('2d'); y.scale(HD, HD);
     // duvar: gerçek doku iki kez döşenir
     for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) x.drawImage(wall, i * S / 2, j * S / 2, S / 2, S / 2);
     if (style.tint) { x.fillStyle = style.tint; x.globalAlpha = 0.35; x.fillRect(0, 0, S, S); x.globalAlpha = 1; }
@@ -72,9 +74,9 @@
   }
   // zemin kat dükkân cephesi (12 m × 4.5 m)
   function makeShop(wall) {
-    const S = 512, c = document.createElement('canvas'); c.width = S; c.height = 192;
-    const x = c.getContext('2d'), e = document.createElement('canvas'); e.width = S; e.height = 192;
-    const y = e.getContext('2d'); y.fillStyle = '#000'; y.fillRect(0, 0, S, 192);
+    const S = 512, c = document.createElement('canvas'); c.width = S * HD; c.height = 192 * HD;
+    const x = c.getContext('2d'), e = document.createElement('canvas'); e.width = S * HD; e.height = 192 * HD; x.scale(HD, HD);
+    const y = e.getContext('2d'); y.scale(HD, HD); y.fillStyle = '#000'; y.fillRect(0, 0, S, 192);
     x.drawImage(wall, 0, 0, S / 2, 192); x.drawImage(wall, S / 2, 0, S / 2, 192);
     const aw = ['#b22234', '#1f5f8b', '#2e7d32', '#6d4c41', '#37474f', '#c77700'];
     for (let i = 0; i < 2; i++) {
@@ -99,9 +101,9 @@
 
   // cam giydirme cephe (ofis kulesi): 12 m × 9 m modül, ince alüminyum kayıtlar
   function makeGlass(tone) {
-    const S = 512, c = document.createElement('canvas'); c.width = c.height = S;
-    const x = c.getContext('2d'), e = document.createElement('canvas'); e.width = e.height = S;
-    const y = e.getContext('2d'); y.fillStyle = '#000'; y.fillRect(0, 0, S, S);
+    const S = 512, c = document.createElement('canvas'); c.width = c.height = S * HD;
+    const x = c.getContext('2d'), e = document.createElement('canvas'); e.width = e.height = S * HD; x.scale(HD, HD);
+    const y = e.getContext('2d'); y.scale(HD, HD); y.fillStyle = '#000'; y.fillRect(0, 0, S, S);
     const cols = 6, rows = 3, cw = S / cols, rh = S / rows;
     for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
       const g = x.createLinearGradient(0, j * rh, 0, j * rh + rh);
