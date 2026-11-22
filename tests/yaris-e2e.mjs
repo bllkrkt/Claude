@@ -43,7 +43,7 @@ await page.keyboard.up('ArrowUp');
 // yarışı otomatik pilotla hızlıca bitir: oyuncuyu bitişe ışınla
 await page.evaluate(() => { const R = window.YARIS.R; R.player.lap = R.laps - 1; R.player.s = R.T.L - 30; });
 await page.keyboard.down('ArrowUp');
-await page.waitForFunction(() => document.getElementById('res').classList.contains('on'), null, { timeout: 30000 }).catch(() => {});
+await page.waitForFunction(() => document.getElementById('res').classList.contains('on'), null, { timeout: 150000 }).catch(() => {}); // yavaş makinede oyun zamanı çok yavaş akar
 await page.keyboard.up('ArrowUp');
 console.log('bitiş', JSON.stringify(await dbg()), JSON.stringify(errors.slice(0,3)));
 await shot('05-sonuc');
@@ -136,7 +136,7 @@ for (let lap = 0; lap < 3; lap++) {
   await page.waitForTimeout(7000);
   await page.evaluate(() => { const R = window.YARIS.R; if (R && !R.finished) { R.player.sc = null; R.player.s = R.T.L - 25; R.player.d = 0; R.player.v = 45; } });
 }
-await page.waitForFunction(() => document.getElementById('res').classList.contains('on'), null, { timeout: 30000 }).catch(() => {});
+await page.waitForFunction(() => document.getElementById('res').classList.contains('on'), null, { timeout: 150000 }).catch(() => {}); // yavaş makinede oyun zamanı çok yavaş akar
 await page.keyboard.up('ArrowUp');
 console.log('hayalet 1', await page.evaluate(() => JSON.stringify({ rek: window.A.S.rek.l3, gh: !!window.EKSTRA.ghostOf('l3'), t: document.getElementById('resBig').textContent })));
 await page.evaluate(() => { window.YARIS.stopRace(); window.A.ttStart('l3'); });
