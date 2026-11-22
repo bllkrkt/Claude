@@ -1,7 +1,7 @@
 // Gece Kaçağı — oyun akışı: kayıt, kariyer, garaj, menüler, hikâye, ödüller
 (function () {
   'use strict';
-  const VER = '16.0';
+  const VER = '17.0';
   const KEY = 'gece-kacagi-v1';
   const V = window.VERI, Y = window.YARIS, SES = window.SES;
   const $ = id => document.getElementById(id);
@@ -66,7 +66,8 @@
     setTimeout(() => d.remove(), 2600);
   }
   function modal(html) { $('mbox').innerHTML = html; $('modal').classList.add('on'); }
-  function closeModal() { $('modal').classList.remove('on'); ayarAcik = false; }
+  let onModalClose = null; // v17: şehirde etkinlik penceresi kapanınca şehir devam eder
+  function closeModal() { $('modal').classList.remove('on'); ayarAcik = false; if (onModalClose) { const f = onModalClose; onModalClose = null; f(); } }
   $('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
   function confirmBox(text, yes, cb) {
     modal(`<h2>Emin misin?</h2><p>${text}</p><div class="row" style="justify-content:flex-end"><button class="btn alt" onclick="A.closeModal()">Vazgeç</button><button class="btn" id="cfYes">${yes}</button></div>`);
@@ -160,6 +161,10 @@
   function pKariyer() {
     const k = S.kar;
     let h = '';
+    // v17: kariyer şehirde oynanır
+    h += `<div class="pane"><div class="city-card"><div><h2>🌃 KARALİMAN SOKAKLARI <small>kariyer</small></h2>
+      <p>Yarışlar artık şehrin içinde. Haritadaki renkli ışık sütunlarına sür, yavaşlayıp halkaya gir: yarış başlar, bitince kaldığın yere dönersin. Polis peşindeyken yarışa giremezsin, önce atlat. Kovalamacalar Liste rakiplerinin şartlarına sayılır.</p></div>
+      <button class="btn big" onclick="A.cityCareer()">ŞEHRE ÇIK ▶</button></div></div>`;
     // Gece Listesi
     h += `<div class="pane"><h2>📜 Gece Listesi <small>Kobra'ya ulaşmak için hepsini yen</small></h2><div class="bl">`;
     for (let no = 1; no <= 10; no++) {
@@ -234,7 +239,9 @@
     };
   }
   let lastRun = null; // tekrar için
+  let fromCity = null; // v17: şehirdeki etkinlik noktasından başlayan yarış → bitince şehre dön
   function run(meta, cfg) {
+    if (fromCity) { meta.city = fromCity; fromCity = null; }
     lastRun = { meta, cfg };
     SES.unlock();
     applyOpts();
@@ -380,6 +387,7 @@
       if (nextStory === 'ilkYaris') { S.kar.sahne.ilkYaris = 1; save(); story(V.STORY.ilkYaris, () => { goMenu('kariyer'); hint(); }); }
       else if (nextStory === 'rakip') defeatRival(m.no);
       else if (nextStory === 'final') finale();
+      else if (m.city) cityCareer(m.city);
       else goMenu();
     };
     $('resBtns').innerHTML = `<button class="btn big" id="rCont">DEVAM ▶</button>` + (nextStory ? '' : `<button class="btn alt big" id="rAgain">TEKRAR ↻</button>`);
@@ -645,15 +653,64 @@
   }
   function fr(k, v) { FR[k] = v; click(); renderPanel(); }
   // v15: açık şehir
-  function cityStart() {
+  let cityMode = 'serbest';
+  function cityStart(extra) {
     click();
     if (!window.SEHIR) { toast('Şehir yüklenemedi'); return; }
+    cityMode = extra && extra.etkinlik ? 'kariyer' : 'serbest';
     lastRun = { meta: { kind: 'sehir' }, cfg: null };
     SES.unlock(); applyOpts(); show('none');
-    try { SEHIR.start({ saat: FR.saat, hava: FR.hava, seed: 4242, oyuncu: { ad: S.isim || 'Sen', vis: visOf(S.sec), stats: statsFor(S.sec) }, rec: S.sehir || (S.sehir = { radar: {} }) }); }
+    try { SEHIR.start(Object.assign({ saat: FR.saat, hava: FR.hava, seed: 4242, oyuncu: { ad: S.isim || 'Sen', vis: visOf(S.sec), stats: statsFor(S.sec) }, rec: S.sehir || (S.sehir = { radar: {} }) }, extra || {})); }
     catch (e) { console.error(e); toast('Şehir açılamadı'); goMenu(); }
   }
-  function cityEnd() {
+  // v17: KARİYER ŞEHRİ — etkinlikler şehirde ışık sütunu olarak durur
+  const TIP_RENK = { sprint: '#ff9f1a', devre: '#ff2e63', drag: '#ffd600', hiz: '#00e5ff', eleme: '#b56cff', gise: '#2ee59d', drift: '#ff6bd6', kovala: '#4d8bff', kacis: '#4d8bff' };
+  function cityEvents() {
+    const k = S.kar, L = [];
+    if (k.rakip > 0) {
+      for (const e of rivalEvents(k.rakip)) {
+        const T = V.TYPES[e.tip], tr = TRK(e.pist), done = !!S.kar.bitti[e.id];
+        L.push({ id: e.id, tip: 'ev', ad: T.ad.toLocaleUpperCase('tr-TR'), alt: tr.ad + (done ? ' · tekrar' : ''), renk: done ? '#8a93a6' : (TIP_RENK[e.tip] || '#ff2e63') });
+      }
+      const r = RIV(k.rakip), ok = rivalReq(k.rakip).ok;
+      L.push({ id: 'rakip' + k.rakip, tip: 'rakip', ad: '#' + k.rakip + ' ' + r.lakap.toLocaleUpperCase('tr-TR'), alt: ok ? 'MEYDAN OKU' : 'şartlar eksik', renk: ok ? r.renk : '#6b6f7a' });
+    } else if (!k.son) L.push({ id: 'final', tip: 'final', ad: 'SON KAÇIŞ', alt: 'şehirden çık', renk: '#ff2e63' });
+    L.push({ id: 'garaj', tip: 'garaj', ad: 'SIĞINAK', alt: 'garaj ve menü', renk: '#2ee59d' });
+    return L;
+  }
+  function cityCareer(spawn) {
+    const no = S.kar.rakip, r = no > 0 ? RIV(no) : null;
+    const saat = 'aksam';
+    cityStart({ etkinlik: cityEvents(), spawn: spawn && spawn.x != null ? spawn : null, saat, hava: Math.random() < 0.25 ? 'yagmur' : 'acik', onEvent: cityEvent });
+  }
+  function cityEvent(ev, at) {
+    Y.pause(true);
+    const resume = () => { Y.pause(false); };
+    const sp = { x: ev.x, z: ev.z, h: at.h, ax: ev.ax };
+    const go = f => { onModalClose = null; closeModal(); cityEnd(() => { fromCity = sp; f(); }); };
+    const btns = (no, yes) => `<div class="row" style="justify-content:flex-end;gap:8px"><button class="btn alt" onclick="A.closeModal()">${no}</button>${yes ? `<button class="btn big" id="evGo">${yes}</button>` : ''}</div>`;
+    if (ev.tip === 'ev') {
+      const e = EVENTS.find(x => x.id === ev.id), T = V.TYPES[e.tip], tr = TRK(e.pist), done = S.kar.bitti[e.id];
+      const extra = e.tip === 'devre' || e.tip === 'eleme' ? ` · ${e.tur} tur` : e.tip === 'kovala' && e.hedef ? ` · ${Y.goalText(e.hedef)}` : '';
+      modal(`<h2>${T.ik} ${T.ad}</h2><p><b>${tr.ad}</b> · ${V.ZONES[tr.bolge].ad}${extra}${e.polis ? ' <span class="tag cop">🚨 Polis</span>' : ''}</p>
+        ${T.yazi ? `<p class="mut">${T.yazi}</p>` : ''}<p>Ödül: 💰 ${fmt(done ? e.para * 0.4 : e.para)} · 🔥 ${fmt(done ? e.un * 0.3 : e.un)} Ün${done ? ' (tekrar)' : ''}</p>` + btns('Vazgeç', 'YARIŞ ▶'));
+      $('evGo').onclick = () => { click(); go(() => startEv(e.id)); };
+    } else if (ev.tip === 'rakip') {
+      const no = S.kar.rakip, r = RIV(no), rq = rivalReq(no);
+      modal(`<div class="rivhead"><div class="face" style="background:${r.renk}33;color:${r.renk}">${r.bas}</div><div><div class="mut" style="font-weight:800">GECE LİSTESİ #${no}</div><div class="nm">${r.ad}</div></div></div>
+        <div class="req">${rq.reqs.map(x => `<span>${x.ad}</span><span class="${x.ok ? 'ok' : 'no'}">${x.ok ? '✓' : Math.round(x.p * 100) + '%'}</span><div class="prog"><i style="width:${x.p * 100}%"></i></div>`).join('')}</div>
+        <p class="mut">${rq.ok ? 'Hazırsın. İki yarışı da kazanmalısın.' : 'Şartlar eksik: bölgedeki yarışları bitir, Ün topla ve polisle oyna.'}</p>` + btns(rq.ok ? 'Vazgeç' : 'Tamam', rq.ok ? '⚔️ MEYDAN OKU' : ''));
+      if (rq.ok) $('evGo').onclick = () => { click(); go(() => rivalRace()); };
+    } else if (ev.tip === 'final') {
+      modal(`<h2>🏁 SON KAÇIŞ</h2><p>Kobra düştü. Komiser Sert bütün şehri kapattı. Kuzgun GTR seninle — şehirden çık!</p>` + btns('Bekle', 'KAÇ! 🚨'));
+      $('evGo').onclick = () => { click(); go(() => finalEscape()); };
+    } else {
+      modal(`<h2>🔧 Sığınak</h2><p>Garaja girip arabanı geliştirebilir, menüye dönebilirsin. Şehre tekrar Kariyer'den çıkarsın.</p>` + btns('Sürmeye devam', 'GARAJA GİR'));
+      $('evGo').onclick = () => { click(); onModalClose = null; closeModal(); cityEnd(() => goMenu('garaj')); };
+    }
+    onModalClose = resume;
+  }
+  function cityEnd(next) {
     const q = SEHIR.stop();
     if (q) {
       S.ist.km += q.stats.mesafe / 1000; dailyProg('km', q.stats.mesafe / 1000);
@@ -662,7 +719,9 @@
       S.sehir = q.rec;
       checkAch(); saveNow();
     }
-    goMenu('serbest');
+    Y.pause(false);
+    if (typeof next === 'function') next();
+    else goMenu(cityMode === 'kariyer' ? 'kariyer' : 'serbest');
   }
   function frStart() {
     click();
@@ -1063,7 +1122,7 @@ ${Object.keys(S.imza).length ? `<h3>İmza boyaları <span class="price">bedava</
   }
   window.onPauseReq = () => { if (!Y.active || (Y.R && Y.R.finished)) return; paused(!isPaused); };
   $('pResume').onclick = () => { click(); paused(false); };
-  $('pRestart').onclick = () => { click(); paused(false); if (Y.city) { cityEnd(); cityStart(); return; } restart(); };
+  $('pRestart').onclick = () => { click(); paused(false); if (Y.city) { const km = cityMode === 'kariyer'; cityEnd(() => km ? cityCareer() : cityStart()); return; } restart(); };
   $('pSet').onclick = () => raceSettings();
   $('pCam').onclick = () => { click(); if (Y.city) { Y.city.cam(); toast('🎥 Kamera değişti'); return; } const r = Y.R; if (r) { r.camMode = (r.camMode + 1) % 3; S.set.kamera = r.camMode; save(); toast('🎥 ' + ['Yakın', 'Uzak', 'Tampon'][r.camMode]); } };
   $('pQuit').onclick = () => {
@@ -1188,7 +1247,7 @@ ${Object.keys(S.imza).length ? `<h3>İmza boyaları <span class="price">bedava</
     document.addEventListener('pointerdown', () => SES.unlock(), { once: true });
   }
 
-  window.A = { cityStart, gkSec, _ganimet: no => ganimet(no), _hikaye: (no, lines) => story(lines, () => goMenu(), RIV(no)), tab, ttStart, startEv, rivalRace, finalEscape, rivInfo, closeModal, qr, qrStart, fr, frStart, chStart, gt, selCar, sellCar, prevCar, buyCar, buyPart, gs, dr, drApply, drUndo,
+  window.A = { cityStart, cityCareer, _cityEvent: id => { const C = SEHIR.C, e = C && C.events && C.events.find(x => x.id === id); if (e) cityEvent(e, { h: C.player.h }); return !!e; }, gkSec, _ganimet: no => ganimet(no), _hikaye: (no, lines) => story(lines, () => goMenu(), RIV(no)), tab, ttStart, startEv, rivalRace, finalEscape, rivInfo, closeModal, qr, qrStart, fr, frStart, chStart, gt, selCar, sellCar, prevCar, buyCar, buyPart, gs, dr, drApply, drUndo,
     claimDaily, claimTask, set, askName, backup, resetAll, replayStory, get S() { return S; }, goMenu, _events: EVENTS };
   boot();
 })();

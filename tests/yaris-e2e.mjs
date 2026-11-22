@@ -163,6 +163,56 @@ await page.evaluate(() => { window.YARIS.stopRace(); window.A.goMenu(); });
   await page.evaluate(() => window.onPauseReq()); await page.waitForTimeout(200); await page.click('#pQuit'); await page.waitForTimeout(800);
   console.log('şehirden çıkış', await page.evaluate(() => !window.YARIS.active && !window.SEHIR.C));
 }
+// v17: kariyer şehri — etkinlik noktası → yarış → bitir → şehre dön (iki kez), çivili şerit, barikat
+{
+  const W = ms => page.waitForTimeout(ms);
+  await page.evaluate(() => { window.A.goMenu('kariyer'); window.A.cityCareer(); });
+  await W(2500);
+  const bilgi = await page.evaluate(() => { const C = window.SEHIR.C; return C && { n: C.events.length, tipler: C.events.map(e => e.tip).join(','), gps: document.getElementById('hud-gps').style.display !== 'none' }; });
+  console.log('kariyer şehri', JSON.stringify(bilgi));
+  if (!bilgi || !bilgi.n) errors.push('kariyer şehrinde etkinlik yok');
+  for (let tur = 0; tur < 2; tur++) {
+    // bitmemiş bir yarış noktasının içine ışınla, dur → pencere açılmalı
+    const id = await page.evaluate(t => {
+      const C = window.SEHIR.C, evs = C.events.filter(e => e.tip === 'ev' && !['kovala', 'kacis', 'drift', 'gise'].includes((window.VERI.careerEvents().find(x => x.id === e.id) || {}).tip));
+      const e = evs[t % evs.length], pl = C.player; pl.x = e.x; pl.z = e.z; pl.v = 0; return e.id;
+    }, tur);
+    await W(1500);
+    const acik = await page.evaluate(() => document.getElementById('modal').classList.contains('on') && !!document.getElementById('evGo'));
+    if (!acik) { errors.push('etkinlik penceresi açılmadı ' + id); break; }
+    await page.evaluate(() => document.getElementById('evGo').click());
+    await W(1500);
+    for (let i = 0; i < 6; i++) { if (await page.evaluate(() => document.getElementById('dlg').classList.contains('on'))) { await page.evaluate(() => document.getElementById('dlgSkip').click()); await W(600); } }
+    const yaris = await page.evaluate(() => !!window.YARIS.R && !window.SEHIR.C);
+    if (!yaris) { errors.push('şehirden yarış başlamadı ' + id); break; }
+    await page.waitForFunction(() => window.YARIS.R && window.YARIS.R.phase === 'yaris', null, { timeout: 120000 }).catch(() => {});
+    await page.evaluate(() => { const R = window.YARIS.R; R.player.lap = R.laps - 1; R.player.s = R.T.loop ? R.T.L - 30 : R.finishS - 30; window.YARIS._fast && window.YARIS._fast(6, 1); });
+    await page.keyboard.down('ArrowUp');
+    await page.waitForFunction(() => document.getElementById('res').classList.contains('on'), null, { timeout: 150000 }).catch(() => {});
+    await page.keyboard.up('ArrowUp');
+    const son = await page.evaluate(() => document.getElementById('resBig').textContent);
+    await page.evaluate(() => document.getElementById('rCont').click());
+    await W(2500);
+    for (let i = 0; i < 6; i++) { if (await page.evaluate(() => document.getElementById('dlg').classList.contains('on'))) { await page.evaluate(() => document.getElementById('dlgSkip').click()); await W(600); } }
+    const geri = await page.evaluate(i => { const C = window.SEHIR.C, e = C && C.events.find(x => x.id === i); return { sehir: !!C, yakin: e ? Math.round(Math.hypot(C.player.x - e.x, C.player.z - e.z)) : -1, bitti: !!window.A.S.kar.bitti[i] }; }, id);
+    console.log('şehir yarışı ' + (tur + 1), id, son, JSON.stringify(geri));
+    if (!geri.sehir) { errors.push('yarıştan sonra şehre dönülmedi'); break; }
+  }
+  // yüksek aranmada barikat + çivili şerit
+  const civi = await page.evaluate(() => {
+    const SH = window.SEHIR, C = SH.C, D = SH._dbg, I = window.YARIS.input; if (!C) return null;
+    for (const k in I) I[k] = 0;
+    D.startPursuit(4, 'test'); C.purs.blockT = 0; window.VERI.HEAT[4].civi = 1;
+    const pl = C.player; pl.v = 20; let n = 0;
+    for (let i = 0; i < 30 && !C.spikes.length; i++) { C.purs.blockT = 0; SH._fast(0.2); n++; }
+    window.VERI.HEAT[4].civi = 0.6;
+    const sp = C.spikes[0]; if (!sp) return { spikes: 0, tries: n, blocks: (C.blocks || []).length };
+    pl.x = sp.x; pl.z = sp.z; pl.v = 15; SH._fast(0.1);
+    return { spikes: C.spikes.length, patlak: pl.flat > 0, scan: document.getElementById('hud-scan').textContent.slice(0, 40) };
+  });
+  console.log('çivili şerit', JSON.stringify(civi));
+  await page.evaluate(() => window.onPauseReq()); await W(200); await page.click('#pQuit'); await W(800);
+}
 // kayıt geri yükleme
 await page.reload(); await page.waitForFunction(() => document.getElementById('tapStart').textContent.indexOf('DOKUN') >= 0, null, { timeout: 90000 });
 console.log('kayıt', await page.evaluate(() => JSON.stringify({ para: window.A.S.para, bitti: Object.keys(window.A.S.kar.bitti).length, ilk: window.A.S.ilk })));
