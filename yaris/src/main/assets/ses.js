@@ -280,7 +280,7 @@
   };
   const mf = m => 440 * Math.pow(2, (m - 69) / 12);
   // v19: gerçek müzik parçaları (künye: ses/LISANS.txt); yüklenemezse koddan üretilen müziğe düşer
-  const MFILES = { menu: ['menu'], yaris: ['yaris', 'yaris2'], sehir: ['sehir', 'sehir2'], kovala: ['kovala1', 'kovala2', 'kovala3'], hikaye: ['hikaye'] };
+  const MFILES = { menu: ['menu'], yaris: ['yaris', 'sehir'], sehir: ['sehir', 'yaris'], kovala: ['kovala1', 'kovala2', 'kovala3'], hikaye: ['hikaye'] };
   const FILEK = 0.42;
   let fileCur = null, fileFail = false, lastPick = {};
   function fileStop(fast) {

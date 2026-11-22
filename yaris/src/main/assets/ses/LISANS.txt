@@ -2,9 +2,7 @@ Gece Kaçağı — ses dosyaları künyesi (hepsi OpenGameArt.org)
 
 menu.ogg    "Retroracing Menu"          Bogart VGM          CC BY 4.0   https://opengameart.org/content/retroracing-menu-synthwave
 yaris.ogg   "Maximum Overdrive"         Bogart VGM          CC BY 3.0   https://opengameart.org/content/maximum-overdrive
-yaris2.ogg  "Dreamstate"                Bogart VGM          CC BY 3.0   https://opengameart.org/content/dreamstate-synthwave
 sehir.ogg   "The Cruise"                Bogart VGM          CC BY 4.0   https://opengameart.org/content/synthwave-to-drive-at-oceanside
-sehir2.ogg  "Into the Night"            Bogart VGM          CC BY 4.0   https://opengameart.org/content/synthwave-to-drive-at-oceanside
 kovala1.ogg "Deadly Contracts" (döngü)  Tomasz Kucza (Magnesus) CC BY 4.0 https://opengameart.org/content/retro-synthwave-loops
 kovala2.ogg "Hostile Territory" (döngü) Tomasz Kucza (Magnesus) CC BY 4.0 https://opengameart.org/content/retro-synthwave-loops
 kovala3.ogg "The Price of Freedom" (döngü) Tomasz Kucza (Magnesus) CC BY 4.0 https://opengameart.org/content/retro-synthwave-loops
