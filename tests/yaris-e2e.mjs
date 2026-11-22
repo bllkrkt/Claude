@@ -198,6 +198,29 @@ await page.evaluate(() => { window.YARIS.stopRace(); window.A.goMenu(); });
     console.log('şehir yarışı ' + (tur + 1), id, son, JSON.stringify(geri));
     if (!geri.sehir) { errors.push('yarıştan sonra şehre dönülmedi'); break; }
   }
+  // v21: sokak yarışı — noktaya gir, başlat, rakipler sürsün, kontrol noktalarından geç, sonuç kayda geçsin
+  {
+    const sid = await page.evaluate(() => { const C = window.SEHIR.C, e = C.events.find(x => x.tip === 'sokak'); if (!e) return null; const pl = C.player; pl.x = e.x; pl.z = e.z; pl.v = 0; return e.id; });
+    if (!sid) errors.push('sokak yarışı noktası yok');
+    else {
+      await W(1500);
+      await page.evaluate(() => document.getElementById('evGo') && document.getElementById('evGo').click());
+      await W(500);
+      const sr = await page.evaluate(() => {
+        const SH = window.SEHIR, C = SH.C; if (!C.sr) return { basladi: false };
+        const I = window.YARIS.input; for (const k in I) I[k] = 0;
+        SH._fast(4.2); const faz = C.sr.phase;
+        SH._fast(8); const ilerleyen = C.sr.racers.filter(c => c.k > 0 || Math.hypot(c.x - C.sr.sx, c.z - C.sr.sz) > 40).length;
+        const n = C.sr.nodes.length; let guv = 0;
+        while (C.sr && guv++ < 40) { const nd = C.sr.nodes[C.sr.k]; C.player.x = nd.x; C.player.z = nd.z; C.player.v = 10; SH._fast(0.1); }
+        return { basladi: true, faz, rakip: 3, ilerleyen, kontrol: n, bitti: !C.sr };
+      });
+      await W(500);
+      const kayit = await page.evaluate(i => window.A.S.kar.sokak[i], sid);
+      console.log('sokak yarışı', sid, JSON.stringify(sr), 'kayıt', kayit);
+      if (!sr.basladi || !sr.bitti || kayit == null) errors.push('sokak yarışı akışı bozuk');
+    }
+  }
   // yüksek aranmada barikat + çivili şerit
   const civi = await page.evaluate(() => {
     const SH = window.SEHIR, C = SH.C, D = SH._dbg, I = window.YARIS.input; if (!C) return null;

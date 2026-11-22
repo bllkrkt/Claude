@@ -68,7 +68,17 @@
       // denizlik
       x.fillStyle = 'rgba(220,220,215,0.9)'; x.fillRect(wx - 8, wy + wh + 5, ww + 16, 6);
       // gece ışığı
-      if (Math.random() < 0.38) { const lc = ['#ffd890', '#ffe7b8', '#fff2d8', '#ffc070', '#d8ecff'][Math.floor(Math.random() * 5)]; y.fillStyle = lc; y.fillRect(wx, wy, ww, wh); }
+      // v21: gerçekçi gece penceresi — tavan ışığı gradyanı, değişken parlaklık, jaluzi, eşya gölgesi, kayıt çizgisi
+      if (Math.random() < 0.45) {
+        const lc = ['#ffd890', '#ffe7b8', '#fff2d8', '#ffc070', '#d8ecff', '#bfe0ff', '#ffb070'][Math.floor(Math.random() * 7)];
+        const gr2 = y.createLinearGradient(0, wy, 0, wy + wh); gr2.addColorStop(0, lc); gr2.addColorStop(0.55, lc); gr2.addColorStop(1, '#2a1a08');
+        y.globalAlpha = 0.25 + Math.random() * 0.75; y.fillStyle = gr2; y.fillRect(wx, wy, ww, wh);
+        y.globalAlpha = 1; y.fillStyle = 'rgba(0,0,0,0.6)';
+        if (Math.random() < 0.35) for (let b = 2; b < wh; b += 7) y.fillRect(wx, wy + b, ww, 2.5);
+        if (Math.random() < 0.6) { const fw = ww * (0.2 + Math.random() * 0.3); y.fillRect(wx + Math.random() * (ww - fw), wy + wh * (0.5 + Math.random() * 0.2), fw, wh); }
+        if (Math.random() < 0.3) { y.fillStyle = 'rgba(0,0,0,0.75)'; y.fillRect(wx, wy, ww * (0.25 + Math.random() * 0.25), wh); }
+        y.fillStyle = '#000'; y.fillRect(wx + ww / 2 - 2, wy, 4, wh); if (style.h > 0.5) y.fillRect(wx, wy + wh * 0.4, ww, 3);
+      } else if (Math.random() < 0.15) { y.fillStyle = 'rgba(120,150,255,0.18)'; y.fillRect(wx, wy + wh * 0.3, ww, wh * 0.7); } // TV ışığı
     }
     return { c, e };
   }
@@ -93,8 +103,19 @@
       x.fillStyle = '#eee'; x.font = 'bold 16px sans-serif'; x.textAlign = 'center';
       const w = ['KAFE', 'BERBER', 'MARKET', 'OTO YEDEK', 'BÜFE', 'FIRIN', 'ECZANE', 'LOKANTA', 'ELEKTRONİK', 'ÇİÇEKÇİ'][Math.floor(Math.random() * 10)];
       x.fillText(w, sx + sw / 2, 21);
-      y.fillStyle = ['#ffd890', '#fff0d0', '#c8e8ff'][Math.floor(Math.random() * 3)]; y.globalAlpha = 0.7; y.fillRect(sx, 56, sw, 128); y.globalAlpha = 1;
-      y.fillStyle = '#ffffff'; y.fillRect(sx + sw * 0.2, 4, sw * 0.6, 22);
+      // v21: vitrin içi (raflar, gradyan) ya da kapalı kepenk
+      if (Math.random() < 0.3) {
+        x.fillStyle = '#6a6e72'; x.fillRect(sx, 56, sw, 128); x.fillStyle = 'rgba(0,0,0,0.35)'; for (let k = 60; k < 184; k += 7) x.fillRect(sx, k, sw, 2);
+        y.fillStyle = '#ffffff'; y.globalAlpha = 0.35; y.fillRect(sx + sw * 0.2, 4, sw * 0.6, 22); y.globalAlpha = 1;
+      } else {
+        const lc = ['#ffd890', '#fff0d0', '#c8e8ff', '#ffe0b0'][Math.floor(Math.random() * 4)];
+        const g3 = y.createLinearGradient(0, 56, 0, 184); g3.addColorStop(0, lc); g3.addColorStop(1, '#3a2a18');
+        y.globalAlpha = 0.85; y.fillStyle = g3; y.fillRect(sx, 56, sw, 128); y.globalAlpha = 1;
+        y.fillStyle = 'rgba(0,0,0,0.55)'; for (let k = 90; k < 184; k += 30) y.fillRect(sx + 6, k, sw - 12, 4);
+        for (let k = 0; k < 5; k++) y.fillRect(sx + 8 + Math.random() * (sw - 40), 120 + Math.random() * 40, 14 + Math.random() * 20, 30);
+        y.fillStyle = '#000'; y.fillRect(sx + sw / 2 - 2, 56, 4, 128);
+        y.fillStyle = '#ffffff'; y.fillRect(sx + sw * 0.2, 4, sw * 0.6, 22);
+      }
     }
     return { c, e };
   }

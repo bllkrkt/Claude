@@ -115,30 +115,42 @@
     root.classList.add('show');
     startLoop();
   }
-  // gerçekçi stüdyo garaj: beton zemin, nötr ışık, kapalı hava yansımaları
+  // v21: gece garajı — karanlık stüdyo, ıslak parlak beton zemin, tepe spot ışığı, pembe/turkuaz kenar ışıkları, duvarda neon tüpler
   function realShowroom() {
     const S = SHOW, old = S.sc;
     const sc = new THREE.Scene();
-    sc.background = new THREE.Color('#1a1b1e'); sc.fog = new THREE.Fog('#1a1b1e', 16, 42);
-    const env = G.DUNYA.envFromSky(renderer, { tema: 'liman' }, 'gunduz', 'yagmur') || S.env;
+    sc.background = new THREE.Color('#06060a'); sc.fog = new THREE.Fog('#06060a', 14, 36);
+    const env = G.DUNYA.envFromSky(renderer, { tema: 'merkez' }, 'aksam', 'acik') || S.env; // akşam şehri yansıması: boyada gerçekçi parlaklık
     A3().setEnv(env);
-    sc.add(new THREE.HemisphereLight(0xdfe6ef, 0x2a2a2c, 0.75));
-    const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(5, 10, 6); sc.add(key);
-    key.castShadow = Q >= 1; key.shadow.mapSize.set(1024, 1024); const kc = key.shadow.camera; kc.left = kc.bottom = -6; kc.right = kc.top = 6; kc.near = 1; kc.far = 30; key.shadow.bias = -0.0005;
-    const fill = new THREE.DirectionalLight(0xc8d8ff, 0.6); fill.position.set(-7, 4, -3); sc.add(fill);
-    const rim = new THREE.DirectionalLight(0xffe8d0, 0.8); rim.position.set(0, 5, -9); sc.add(rim);
+    sc.add(new THREE.HemisphereLight(0x8a90b8, 0x0a0a10, 0.45));
+    const key = new THREE.SpotLight(0xfff4e8, 9, 30, 0.62, 0.55, 1.4); key.position.set(1.5, 9, 3); key.target.position.set(0, 0, 0); sc.add(key); sc.add(key.target);
+    key.castShadow = Q >= 1; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.camera.near = 2; key.shadow.camera.far = 25;
+    const rimP = new THREE.DirectionalLight(0xff2e63, 1.6); rimP.position.set(-7, 2.5, -4); sc.add(rimP);
+    const rimC = new THREE.DirectionalLight(0x00d5ff, 1.3); rimC.position.set(7, 2, -5); sc.add(rimC);
+    const front = new THREE.DirectionalLight(0xc8d8ff, 0.5); front.position.set(0, 3, 9); sc.add(front);
     const ft = G.VARLIK.tex('beton_diff', 8, 8);
-    const fl = new THREE.Mesh(new THREE.CircleGeometry(30, 48), new THREE.MeshStandardMaterial({ map: ft, color: '#3e3e42', roughness: 0.5, metalness: 0.1, envMap: env, envMapIntensity: 0.5 }));
+    const fl = new THREE.Mesh(new THREE.CircleGeometry(30, 64), new THREE.MeshStandardMaterial({ map: ft, color: '#24242a', roughness: 0.3, metalness: 0.15, envMap: env, envMapIntensity: 0.35 }));
     fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; sc.add(fl);
-    const plat = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.7, 0.12, 64), new THREE.MeshStandardMaterial({ color: '#2a2b2f', roughness: 0.35, metalness: 0.7, envMap: env }));
-    plat.position.y = 0.06; plat.receiveShadow = true; sc.add(plat);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(3.65, 0.03, 6, 96), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-    ring.rotation.x = Math.PI / 2; ring.position.y = 0.12; sc.add(ring);
-    // tavanda şerit ışıklar (yansımalarda görünür)
-    for (let i = -2; i <= 2; i++) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.05, 9), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 3, 3) })); l.position.set(i * 2.2, 7, 0); sc.add(l); }
-    // arka duvar
-    const wall = new THREE.Mesh(new THREE.CylinderGeometry(20, 20, 12, 48, 1, true), new THREE.MeshStandardMaterial({ map: G.VARLIK.tex('beton_diff', 10, 2), color: '#3a3a3e', side: THREE.BackSide, roughness: 0.9 }));
+    const plat = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.75, 0.14, 96), new THREE.MeshStandardMaterial({ color: '#16161b', roughness: 0.25, metalness: 0.6, envMap: env, envMapIntensity: 0.6 }));
+    plat.position.y = 0.07; plat.receiveShadow = true; sc.add(plat);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(3.7, 0.035, 8, 128), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 0.35, 0.9) }));
+    ring.rotation.x = Math.PI / 2; ring.position.y = 0.14; sc.add(ring);
+    // yerde yumuşak ışık halkası (spot altı)
+    const gc = document.createElement('canvas'); gc.width = gc.height = 128; const gx = gc.getContext('2d'); const rg = gx.createRadialGradient(64, 64, 0, 64, 64, 64); rg.addColorStop(0, 'rgba(255,240,220,0.55)'); rg.addColorStop(1, 'rgba(255,240,220,0)'); gx.fillStyle = rg; gx.fillRect(0, 0, 128, 128);
+    const gt = new THREE.CanvasTexture(gc); const pool = new THREE.Mesh(new THREE.PlaneGeometry(13, 13), new THREE.MeshBasicMaterial({ map: gt, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    pool.rotation.x = -Math.PI / 2; pool.position.y = 0.02; sc.add(pool);
+    // tavanda şerit ışıklar
+    for (let i = -2; i <= 2; i++) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.05, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.2, 2.4) })); l.position.set(i * 2.4, 7.5, 0); sc.add(l); }
+    // arka duvar (koyu beton) + neon tüpler
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(18, 18, 12, 64, 1, true), new THREE.MeshStandardMaterial({ map: G.VARLIK.tex('beton_diff', 10, 2), color: '#1c1c22', side: THREE.BackSide, roughness: 0.85 }));
     wall.position.y = 6; sc.add(wall);
+    const neon = [[2.8, 0.25, 0.8], [0.2, 2.2, 2.8]];
+    for (let i = 0; i < 9; i++) {
+      const a = -1.1 + i * 0.275, c = neon[i % 2], h = i % 3 === 1 ? 5.5 : 3.2;
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.09, h, 0.09), new THREE.MeshBasicMaterial({ color: new THREE.Color(c[0], c[1], c[2]) }));
+      b.position.set(Math.sin(a) * 17.6, 1.2 + h / 2, -Math.cos(a) * 17.6); sc.add(b);
+    }
+    for (const sg of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(14, 0.07, 0.07), new THREE.MeshBasicMaterial({ color: new THREE.Color(sg > 0 ? 0.2 : 2.8, sg > 0 ? 2.2 : 0.25, sg > 0 ? 2.8 : 0.8) })); b.position.set(sg * 6, 0.05, -9); b.rotation.y = sg * 0.5; sc.add(b); }
     S.sc = sc; S.env = env; S.plat = plat; S.ring = ring; S.real = true; S.key = key;
     if (S.car) { old.remove(S.car); sc.add(S.car); }
     old.traverse(o => { if (o.geometry) o.geometry.dispose(); });
@@ -1229,6 +1241,7 @@
       if (involvesPl) {
         R.shake = Math.min(1, R.shake + imp / 22);
         if (imp > 4) { sparks(pl, Math.sign(other.d - pl.d), imp); SES().sfx(imp > 12 ? 'crash' : 'bump', Math.min(1, imp / 25)); vib(imp > 12 ? 80 : 30); }
+        if (imp > 9) debris(pl, Math.sign(other.d - pl.d) || 1, imp);
         if (R.drift.on && imp > 5) endDrift(false);
       }
     }
@@ -1820,6 +1833,17 @@
   function initFx() {
     const r = R;
     r.fxObjs = [];
+    // v21: kaza parçaları — kaporta parçaları (koyu, metalik) ve cam kırıkları (parlak), örnekli
+    {
+      const N = 48, pg = new THREE.BoxGeometry(0.22, 0.04, 0.16);
+      const pm = new THREE.MeshStandardMaterial({ color: '#2a2c30', metalness: 0.6, roughness: 0.4 });
+      const gm = new THREE.MeshStandardMaterial({ color: '#cfe8ff', metalness: 0.1, roughness: 0.05, transparent: true, opacity: 0.8 });
+      const parts = new THREE.InstancedMesh(pg, pm, N), glassI = new THREE.InstancedMesh(new THREE.BoxGeometry(0.09, 0.01, 0.07), gm, N);
+      for (const im of [parts, glassI]) { im.frustumCulled = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); r.scene.add(im); r.fxObjs.push(im); }
+      const hide = new THREE.Matrix4().makeTranslation(0, -9999, 0);
+      for (let i = 0; i < N; i++) { parts.setMatrixAt(i, hide); glassI.setMatrixAt(i, hide); }
+      r.debris = { parts, glassI, N, p: [], g: [], i: 0, gi: 0, m: new THREE.Matrix4(), q: new THREE.Quaternion(), e: new THREE.Euler(), v: new THREE.Vector3(), sc: new THREE.Vector3(1, 1, 1), hide };
+    }
     // kıvılcımlar (Points)
     const n = 120;
     const sg = new THREE.BufferGeometry();
@@ -1881,6 +1905,32 @@
       p.life = 0.4 + Math.random() * 0.4;
     }
   }
+  // v21: sert çarpmada parça saçılması
+  function debris(c, side, imp) {
+    const D = R && R.debris; if (!D || opt.fx === 0) return;
+    P().sample(trk(c), loc(c), c.d + side * c.W / 2, tmp); const y0 = (c.wy != null ? c.wy : tmp.y) + 0.5;
+    const n = Math.min(14, 3 + (imp / 3) | 0), ng = Math.min(12, (imp / 4) | 0);
+    const sp = Math.max(0, c.v) * 0.55;
+    const mk = (arr, idx) => ({ x: tmp.x, y: y0, z: tmp.z, vx: Math.sin(tmp.h) * sp + (Math.random() - 0.5) * 7 + side * Math.cos(tmp.h) * -2, vz: Math.cos(tmp.h) * sp + (Math.random() - 0.5) * 7 + side * Math.sin(tmp.h) * 2, vy: 2 + Math.random() * 5, rx: Math.random() * 6, ry: Math.random() * 6, wx: (Math.random() - 0.5) * 18, wy: (Math.random() - 0.5) * 18, life: 2.5 + Math.random() * 2, gy: tmp.y + 0.03, idx });
+    for (let k = 0; k < n; k++) { D.p[D.i] = mk(D.p, D.i); D.i = (D.i + 1) % D.N; }
+    for (let k = 0; k < ng; k++) { D.g[D.gi] = mk(D.g, D.gi); D.gi = (D.gi + 1) % D.N; }
+  }
+  function debrisStep(dt) {
+    const D = R && R.debris; if (!D) return;
+    for (const [arr, im] of [[D.p, D.parts], [D.g, D.glassI]]) {
+      let ch = false;
+      for (let i = 0; i < arr.length; i++) {
+        const q = arr[i]; if (!q) continue; ch = true;
+        q.life -= dt;
+        if (q.life <= 0) { im.setMatrixAt(i, D.hide); arr[i] = null; continue; }
+        q.vy -= 16 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.rx += q.wx * dt; q.ry += q.wy * dt;
+        if (q.y < q.gy) { q.y = q.gy; q.vy *= -0.3; q.vx *= 0.6; q.vz *= 0.6; q.wx *= 0.5; q.wy *= 0.5; }
+        D.e.set(q.rx, q.ry, 0); D.q.setFromEuler(D.e); D.v.set(q.x, q.y, q.z); D.sc.setScalar(Math.min(1, q.life * 2));
+        D.m.compose(D.v, D.q, D.sc); im.setMatrixAt(i, D.m);
+      }
+      if (ch) im.instanceMatrix.needsUpdate = true;
+    }
+  }
   function smokeAt(c, big, side) {
     const r = R; const s = r.smoke.find(q => q.life <= 0); if (!s) return;
     P().sample(trk(c), loc(c) - (side ? c.L * 0.4 : 0), c.d + (side || 0), tmp); if (c.wy != null) tmp.y = c.wy;
@@ -1891,6 +1941,7 @@
   }
   function updateFx(dt) {
     const r = R, pl = r.player;
+    debrisStep(dt);
     // kıvılcım
     const a = r.spark.obj.geometry.attributes.position.array;
     r.spark.p.forEach((p, i) => {

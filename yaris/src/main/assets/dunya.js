@@ -416,7 +416,7 @@
     if (VA) {
       const ad = G.VARLIK.tex('asfalt_diff', W / 7, 1), an = G.VARLIK.tex('asfalt_nor_gl', W / 7, 1), ar = G.VARLIK.tex('asfalt_rough', W / 7, 1);
       disposables.push(ad, an, ar);
-      const rM = new THREE.MeshStandardMaterial({ map: ad, normalMap: an, roughnessMap: ar, roughness: wet ? 0.35 : 1, metalness: wet ? 0.15 : 0, color: wet ? col('#58585c') : col('#8a8a8c'), envMap: opts.env, envMapIntensity: wet ? 1.1 : 0.35, side: THREE.DoubleSide });
+      const rM = new THREE.MeshStandardMaterial({ map: ad, normalMap: an, roughnessMap: ar, roughness: wet ? 0.35 : night ? 0.62 : 1, metalness: wet ? 0.15 : night ? 0.08 : 0, color: wet ? col('#58585c') : night ? col('#6e6e72') : col('#8a8a8c'), envMap: opts.env, envMapIntensity: wet ? 1.1 : night ? 0.8 : 0.35, side: THREE.DoubleSide }); // v21: gece asfalt hafif nemli parlar
       rM.normalScale.set(0.8, 0.8);
       add(new THREE.Mesh(ribbon(T, -W / 2, W / 2, 0, 7), rM));
       // şerit çizgileri
@@ -531,6 +531,15 @@
         if (!lampModel) gp.push(p[0], p[1] + 7.7, p[2]);
       });
       pools.renderOrder = 3; add(pools);
+      // v21: gece/yağmurda lambaların yoldaki uzun yansıma izleri (ıslak asfalt hissi)
+      if (night || wet) {
+        const stG = new THREE.PlaneGeometry(2.2, 22); stG.rotateX(-Math.PI / 2);
+        const stM = new THREE.MeshBasicMaterial({ map: glow, color: lampCol.clone().multiplyScalar((wet ? 0.5 : 0.28) * sky.lamps), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+        const streaks = new THREE.InstancedMesh(stG, stM, lampPos.length);
+        const q4 = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), sc4 = new THREE.Vector3(1, 1, 1), ps4 = new THREE.Vector3();
+        lampPos.forEach((p, i) => { G.PIST.sample(T, p[3], 0, o); const toC = Math.sign(-(p[0] - o.x) * Math.cos(o.h) + (p[2] - o.z) * Math.sin(o.h)) || 1; q4.setFromAxisAngle(up, o.h); ps4.set(p[0] + 0, p[1] + 0.07, p[2]); m4.compose(ps4, q4, sc4); streaks.setMatrixAt(i, m4); });
+        streaks.renderOrder = 3; add(streaks);
+      }
       if (lampModel) for (const m of lampMats) { const e = m.elements; gp.push(e[12], e[13] + 3.45 * lampScale, e[14]); }
       add(glowPoints(gp, lampCol.clone().multiplyScalar(0.8), lampModel ? 2.2 : 3.2));
     }

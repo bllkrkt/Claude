@@ -1,7 +1,7 @@
 // Gece Kaçağı — oyun akışı: kayıt, kariyer, garaj, menüler, hikâye, ödüller
 (function () {
   'use strict';
-  const VER = '20.0';
+  const VER = '21.0';
   const KEY = 'gece-kacagi-v1';
   const V = window.VERI, Y = window.YARIS, SES = window.SES;
   const $ = id => document.getElementById(id);
@@ -22,7 +22,7 @@
   function fresh() {
     return {
       v: 1, para: 2500, un: 0, sec: 'serce', arabalar: { serce: newCar('serce') },
-      kar: { bitti: {}, rakip: 10, rk: {}, sahne: {}, final: false, son: false },
+      kar: { bitti: {}, rakip: 10, rk: {}, sahne: {}, final: false, son: false, sokak: {} }, // v21: sokak yarışları (id → en iyi sıra)
       ar: { sure: 0, etkisiz: 0, engel: 0, barikat: 0, kac: 0 },
       ist: { yaris: 0, gal: 0, polis: 0, engel: 0, barikat: 0, kilpayi: 0, enHiz: 0, km: 0, kazanc: 0, kacis: 0, yakalanma: 0, drift: 0, sure: 0, kestirme: 0, ucus: 0, kirik: 0 },
       kol: {}, rek: {}, imza: {}, gan: 0, sehir: { radar: {} }, // v15: açık şehir radar rekorları
@@ -673,6 +673,8 @@
         const T = V.TYPES[e.tip], tr = TRK(e.pist), done = !!S.kar.bitti[e.id];
         L.push({ id: e.id, tip: 'ev', ad: T.ad.toLocaleUpperCase('tr-TR'), alt: tr.ad + (done ? ' · tekrar' : ''), renk: done ? '#8a93a6' : (TIP_RENK[e.tip] || '#ff2e63') });
       }
+      // v21: bölge başına 2 sokak yarışı (şehrin içinde, kontrol noktalı)
+      for (let n = 0; n < 2; n++) { const id = 'sk' + k.rakip + '_' + n, b = (S.kar.sokak || {})[id]; L.push({ id, tip: 'sokak', ad: 'SOKAK YARIŞI', alt: b === 1 ? 'kazandın · tekrar' : (n ? 'uzun rota' : 'kısa rota'), renk: b === 1 ? '#8a93a6' : '#ffc400' }); }
       const r = RIV(k.rakip), ok = rivalReq(k.rakip).ok;
       L.push({ id: 'rakip' + k.rakip, tip: 'rakip', ad: '#' + k.rakip + ' ' + r.lakap.toLocaleUpperCase('tr-TR'), alt: ok ? 'MEYDAN OKU' : 'şartlar eksik', renk: ok ? r.renk : '#6b6f7a' });
     } else if (!k.son) L.push({ id: 'final', tip: 'final', ad: 'SON KAÇIŞ', alt: 'şehirden çık', renk: '#ff2e63' });
@@ -716,6 +718,18 @@
         <div class="req">${rq.reqs.map(x => `<span>${x.ad}</span><span class="${x.ok ? 'ok' : 'no'}">${x.ok ? '✓' : Math.round(x.p * 100) + '%'}</span><div class="prog"><i style="width:${x.p * 100}%"></i></div>`).join('')}</div>
         <p class="mut">${rq.ok ? 'Hazırsın. İki yarışı da kazanmalısın.' : 'Şartlar eksik: bölgedeki yarışları bitir, Ün topla ve polisle oyna.'}</p>` + btns(rq.ok ? 'Vazgeç' : 'Tamam', rq.ok ? '⚔️ MEYDAN OKU' : ''));
       if (rq.ok) $('evGo').onclick = () => { click(); go(() => rivalRace()); };
+    } else if (ev.tip === 'sokak') {
+      const no = Math.max(1, S.kar.rakip), uzun = ev.id.slice(-1) === '1', done = (S.kar.sokak || {})[ev.id] === 1;
+      const para = 1500 + (10 - no) * 600 + (uzun ? 800 : 0), un = 180 + (10 - no) * 70 + (uzun ? 100 : 0);
+      modal(`<h2>🏁 Sokak Yarışı</h2><p>Şehrin içinde, kavşaktan kavşağa <b>${uzun ? 12 : 8} kontrol noktası</b>. 3 rakip, gerçek trafik; devriye görürse polis de karışır. Sarı kapılardan geç, sıradakini üstteki ok gösterir.</p>
+        <p>Ödül (1. sıra): 💰 ${fmt(done ? para * 0.4 : para)} · 🔥 ${fmt(done ? un * 0.3 : un)} Ün${done ? ' (tekrar)' : ''}</p>` + btns('Vazgeç', 'YARIŞ ▶'));
+      $('evGo').onclick = () => {
+        click(); onModalClose = null; closeModal(); Y.pause(false);
+        const d = DIFF[S.set.zorluk] || DIFF[1];
+        const rk = aiCars(10 - no, 3).map(r => Object.assign(r, { zor: (0.84 + (10 - no) * 0.012) * d.z }));
+        const okk = SEHIR.streetRace(ev, { rakipler: rk, cp: uzun ? 12 : 8, onEnd: res => streetEnd(res, para, un) });
+        if (!okk) toast('Şu an başlayamazsın');
+      };
     } else if (ev.tip === 'final') {
       modal(`<h2>🏁 SON KAÇIŞ</h2><p>Kobra düştü. Komiser Sert bütün şehri kapattı. Kuzgun GTR seninle — şehirden çık!</p>` + btns('Bekle', 'KAÇ! 🚨'));
       $('evGo').onclick = () => { click(); go(() => finalEscape()); };
@@ -724,6 +738,17 @@
       $('evGo').onclick = () => { click(); onModalClose = null; closeModal(); cityEnd(() => goMenu('garaj')); };
     }
     onModalClose = resume;
+  }
+  // v21: sokak yarışı sonucu
+  function streetEnd(res, para, un) {
+    const sk = S.kar.sokak || (S.kar.sokak = {}), first = sk[res.id] !== 1;
+    S.ist.yaris++;
+    if (res.ok && res.pos === 1) {
+      const p = Math.round(first ? para : para * 0.4), u = Math.round(first ? un : un * 0.3);
+      S.para += p; S.un += u; S.ist.gal++; S.ist.kazanc += p; sk[res.id] = 1; dailyProg('kazan', 1);
+      toast(`🏁 Sokak yarışını kazandın! +${fmt(p)} 💰 · +${fmt(u)} 🔥`, 'ach');
+    } else if (res.ok) { const u = Math.round(un * 0.15); S.un += u; if (sk[res.id] !== 1) sk[res.id] = Math.min(sk[res.id] || 9, res.pos); toast(`${res.pos}. oldun. +${fmt(u)} 🔥 · Tekrar dene!`); }
+    checkAch(); saveNow();
   }
   function cityEnd(next) {
     const q = SEHIR.stop();
