@@ -337,8 +337,8 @@
 
   // Trafik araçları
   const TRAFFIC = [
-    { govde: 'sedan', modeller: ['t_sedan1', 't_sedan2', 'kumru'], renkler: ['#bdc3c7', '#7f8c8d', '#2c3e50', '#95a5a6', '#d35400'] },
-    { govde: 'hatch', modeller: ['t_hatch2', 'serce'], renkler: ['#ecf0f1', '#e74c3c', '#3498db', '#16a085'] },
+    { govde: 'sedan', modeller: ['t_sedan1', 't_sedan2', 'kumru', 't_tozzo', 't_carter'], renkler: ['#bdc3c7', '#7f8c8d', '#2c3e50', '#95a5a6', '#d35400'] },
+    { govde: 'hatch', modeller: ['t_hatch2', 'serce', 't_ace', 't_lasley'], renkler: ['#ecf0f1', '#e74c3c', '#3498db', '#16a085'] },
     { govde: 'taksi', modeller: ['taksi'], renkler: ['#f1c40f'] },
     { govde: 'van', modeller: ['van'], renkler: ['#ffffff', '#bdc3c7', '#34495e'] },
     { govde: 'kamyon', modeller: ['kamyon'], renkler: ['#c0392b', '#2980b9', '#27ae60', '#f39c12'] },

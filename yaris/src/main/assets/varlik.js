@@ -220,8 +220,9 @@
   // ── Gerçek araba modelleri (DanielZhabotinsky, CC BY 4.0; rozetler/plakalar çıkarıldı, polis kaplaması değiştirildi) ──
   // varlik-indir/araba_cevir.py ile hazırlanır: her ağın extras'ında tür + doku adları; dokular model/araba/dok/ altında ortak.
   const ARABALAR = ['serce', 'pusula', 'kumru', 'ruzgar', 'sahin', 'bozkurt', 'atmaca', 'volta', 'karakurt', 'yildirim', 'volkan', 'gecekusu',
-    'firtina', 'kuzgun', 'kobra', 'polis', 'polisgt', 'polissuv', 'polissuper', 't_sedan1', 't_sedan2', 't_hatch2', 'taksi', 'van', 'kamyon'];
-  const TAKMA = { ejder: 'konsept', hayalet: 'konsept' };
+    'firtina', 'kuzgun', 'kobra', 'polis', 'polisgt', 'polissuv', 'polissuper', 't_sedan1', 't_sedan2', 't_hatch2', 'taksi', 'van', 'kamyon',
+    'ejder', 'hayalet', 't_ace', 't_tozzo', 't_carter', 't_lasley']; // v22: ejder/hayalet kendi modelleri, 4 yeni trafik aracı
+  const TAKMA = {};
   const CARS = {}, DOK = {};
   let carCb = null, onceki = Promise.resolve();
   function dok(n, srgb) {

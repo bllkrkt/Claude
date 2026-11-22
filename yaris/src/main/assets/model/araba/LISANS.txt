@@ -31,3 +31,11 @@ t_hatch2.glb: "Kiri '10 - Low poly model" — https://sketchfab.com/3d-models/7f
 taksi.glb: "Illinois '90 Taxi #2 - Low poly model" — https://sketchfab.com/3d-models/fa1a26fc2b0848c38efba4ed132b49ad
 van.glb: "Shvan '92 - Low poly model" — https://sketchfab.com/3d-models/09d718c9cf72401b8534d265a06a803f
 kamyon.glb: "LCT 3000 '07- Low poly model" — https://sketchfab.com/3d-models/3be03b6a43aa41898c9ca806b8787052
+
+v22 ekleri (Daniel Zhabotinsky, CC BY 4.0, aynı değişikliklerle):
+ejder.glb: "APX '70 - Low poly model" — https://sketchfab.com/3d-models/28ef95f2c0ef41a697b90c071fd4b25c
+hayalet.glb: "Roadster '00 - Low poly model" — https://sketchfab.com/3d-models/82fd2008ce304df688ec4dfcd42d41ce
+t_ace.glb: "Ace '11 - Low Poly model" — https://sketchfab.com/3d-models/055ff8a21b8d4d279debca089e2fafcd
+t_tozzo.glb: "Tozzo '98 - Low poly model" — https://sketchfab.com/3d-models/d43bb748da364af2b3f0a9348365f0fb
+t_carter.glb: "Carter '98 - Low Poly Model" — https://sketchfab.com/3d-models/3af773617c7f481da2ba5d307412ce35
+t_lasley.glb: "Lasley '67 - Low poly model" — https://sketchfab.com/3d-models/1269720ec7b84c899eac77c1d325141e
