@@ -159,7 +159,7 @@ Kullanıcı "telefona düşen bildirimleri yakalayıp kaydetsin, WhatsApp/Telegr
 - Fikirler: ana ekran widget'ı, yedekten geri yükleme, sesli mesaj/çıkartma türü etiketi, uygulamaya gömülü yazı tipi (Inter, OFL).
 
 ## Kullanıcının telefonunda derleme (Termux + proot Ubuntu, ARM64) — 2026-11-30
-- Kullanıcı Claude Code'u telefonda çalıştırıyor (`cl` betiği → `~/projeler/ilk-apk`). SDK `/root/android-sdk` (platform 34+35, build-tools 35), Java 21, `local.properties` (repoda yok).
+- Kullanıcı Claude Code'u telefonda çalıştırıyor. 2026-11-30'dan beri ASIL ÇALIŞMA KLASÖRÜ `/sdcard/Download/ilk-apk` (telefonun Dosyalar → İndirilenler → ilk-apk; `cl` betiği `/data/data/com.termux/files/usr/bin/cl` önce oraya girer, yoksa `~/projeler/ilk-apk`). Orası FUSE: çalıştırma izni ve sembolik bağ yok → derlemede `bash gradlew ...` kullan, git `core.fileMode=false`, `safe.directory` eklendi. `~/projeler/ilk-apk` artık eski yedek kopya, orada çalışma. SDK `/root/android-sdk` (platform 34+35, build-tools 35), Java 21, `local.properties` (repoda yok).
 - Google'ın aapt2'si x86_64 → Ubuntu paketi `aapt` (`/usr/bin/aapt2`) kullanılır: `~/.gradle/gradle.properties` içinde `android.aapt2FromMavenOverride=/usr/bin/aapt2`. Bu aapt2 SDK 35'in android.jar'ını okuyamıyor → `~/.gradle/init.d/arm-derleme.gradle` `finalizeDsl` ile compileSdk'yi SADECE bu makinede 34 yapar (targetSdk 35 kalır). İkisi de repoda değil.
 - Ekran görüntüsü/test: `/usr/bin/node` (Ubuntu'nun; Termux'unki Playwright'la çalışmaz), `tests/node_modules` (git'te yok). APK'yı kullanıcıya `/sdcard/Download/` içine koy (telefonun Dosyalar uygulamasında İndirilenler).
 
