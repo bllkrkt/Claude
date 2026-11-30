@@ -48,6 +48,18 @@ main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 12px 96px}
 .bdg.r{background:rgba(255,92,106,.15);color:var(--red)}
 .bdg svg{width:13px;height:13px}
 .st{color:var(--yel)}
+.av{position:relative;overflow:visible;border-radius:50%}
+.av>img{border-radius:50%;width:100%;height:100%;object-fit:cover}
+.av .ab{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:6px;overflow:hidden;border:2px solid var(--card);background:var(--card2);display:grid;place-items:center;font-size:9px}
+.av .ab img{width:100%;height:100%}
+.th{display:block;max-width:100%;max-height:200px;border-radius:10px;margin-top:8px;object-fit:cover;background:var(--card2)}
+.msg .th{width:240px;max-width:100%;max-height:300px;margin:2px 0 4px}
+.full img{display:block;max-width:100%;border-radius:10px;margin-bottom:8px}
+.viewer{position:fixed;inset:0;background:#000;z-index:45;display:flex;align-items:center;justify-content:center;animation:fade .15s}
+.viewer img{max-width:100%;max-height:100%;object-fit:contain}
+.viewer .vb{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between}
+.viewer .vb button{background:rgba(0,0,0,.55);color:#fff;height:44px;padding:0 14px;border-radius:12px;display:flex;align-items:center;gap:6px;font-weight:600}
+input.kw{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;height:44px;padding:0 12px;margin-top:8px;outline:0}
 .empty{text-align:center;color:var(--mu);padding:48px 20px}
 .empty svg{width:52px;height:52px;color:var(--line);margin-bottom:10px}
 .more{display:block;margin:12px auto;color:var(--ac);font-weight:600;padding:10px 18px}
@@ -155,7 +167,7 @@ select{background:var(--card2);border:1px solid var(--line);border-radius:10px;h
 </nav>
 <script>
 'use strict';
-const VER='1.0';
+const VER='1.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IC={
@@ -169,6 +181,8 @@ const IC={
  bell:'<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
  ghost:'<svg viewBox="0 0 24 24"><path d="M9 10h.01M15 10h.01M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/></svg>',
  shield:'<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+ dl:'<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>',
+ img:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',
  del:'<svg viewBox="0 0 24 24"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM18 9l-6 6M12 9l6 6"/></svg>',
 };
 
@@ -183,6 +197,20 @@ const ICO={};
 function icon(pkg,app){
   if(ICO[pkg]===undefined){try{ICO[pkg]=BR.icon(pkg)||''}catch(e){ICO[pkg]=''}}
   return ICO[pkg]?`<img src="${ICO[pkg]}" alt="">`:esc((app||pkg||'?').trim()[0]||'?').toUpperCase();
+}
+const BASE='https://appassets.androidplatform.net/';
+const fu=(f,d)=>!f?'':/^(data:|https?:)/.test(f)?f:BASE+d+'/'+encodeURIComponent(f);
+function face(r,cls=''){
+  if(!r.av)return `<div class="ico ${cls}">${icon(r.pkg,r.app)}</div>`;
+  return `<div class="ico av ${cls}"><img src="${fu(r.av,'av')}" alt="" onerror="this.parentNode.classList.remove('av');this.remove()"><span class="ab">${icon(r.pkg,r.app)}</span></div>`;
+}
+const pic=(r,c='th')=>r.img?`<img class="${c}" loading="lazy" src="${fu(r.img,'img')}" alt="Fotoğraf" data-img="${esc(r.img)}" onerror="this.remove()">`:'';
+const txt=r=>r.img&&(r.text==='📷'||!r.text)?'Fotoğraf':r.text;
+function viewer(f){
+  const v=document.createElement('div');v.className='viewer';
+  v.innerHTML=`<img src="${fu(f,'img')}" alt=""><div class="vb"><button data-a="x">✕ Kapat</button><button data-a="sv">${IC.dl}Kaydet</button></div>`;
+  v.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='sv'){const p=BR.saveImg(f);toast(p?'Kaydedildi: '+p:'Kaydedilemedi')}else v.remove()};
+  document.body.appendChild(v);
 }
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
 function vib(){}
@@ -221,7 +249,7 @@ function setTab(t){
 }
 function push(v){ST.stack.push(v);render();$('#main').scrollTop=0}
 function pop(){if($('.sheet')){$('.sheet').remove();return true}if(ST.stack.length){ST.stack.pop();render();return true}if(ST.tab!=='feed'){setTab('feed');return true}return false}
-window.__onBack=()=>{if($('.lock'))return true;if($('.ob')){return false}return pop()};
+window.__onBack=()=>{if($('.lock'))return true;if($('.viewer')){$('.viewer').remove();return true}if($('.ob')){return false}return pop()};
 
 function render(){
   const top=ST.stack[ST.stack.length-1];
@@ -244,6 +272,7 @@ function chips(){
   const apps=ST.apps=J(BR.apps(),[]);
   let h=`<button class="chip ${ST.chip==='all'?'on':''}" data-c="all">Tümü</button>
   <button class="chip ${ST.chip==='msg'?'on':''}" data-c="msg">${IC.chat.replace('<svg','<svg style="width:16px;height:16px"')}Mesajlar</button>
+  <button class="chip ${ST.chip==='img'?'on':''}" data-c="img">${IC.img.replace('<svg','<svg style="width:16px;height:16px"')}Fotoğraflar</button>
   <button class="chip ${ST.chip==='star'?'on':''}" data-c="star">${IC.star.replace('<svg','<svg style="width:16px;height:16px"')}Yıldızlı</button>`;
   for(const a of apps.slice(0,14))h+=`<button class="chip ${ST.chip===a.pkg?'on':''}" data-c="${esc(a.pkg)}"><span class="ico" style="width:20px;height:20px;border-radius:6px;font-size:11px">${icon(a.pkg,a.app)}</span>${esc(a.app)}</button>`;
   $('#chips').innerHTML=h;
@@ -253,6 +282,7 @@ function filt(){
   if(ST.tab==='del')f.flag=1;
   else if(ST.chip==='msg')f.msg=1;
   else if(ST.chip==='star')f.star=1;
+  else if(ST.chip==='img')f.img=1;
   else if(ST.chip!=='all')f.pkg=ST.chip;
   return f;
 }
@@ -263,6 +293,7 @@ function viewFeed(reset,lim){
   const got=J(BR.list(JSON.stringify(f)),[]);
   ST.rows=ST.rows.concat(got);ST.end=got.length<f.limit;
   let h='';
+  if(ST.tab==='del'&&!ST.status.notif)h+=`<div class="box" style="display:flex;gap:12px;align-items:center"><div class="bd"><b>Silinince haber ver</b><div style="font-size:13px;color:var(--mu)">Biri mesaj silince sana bildirim gelsin</div></div><button class="btn" style="height:40px" data-a="asknotif">İzin ver</button></div>`;
   if(ST.tab==='del')h+=`<div class="note">Burada, gönderen tarafından <b>geri çekildiğini tahmin ettiğimiz</b> mesajlar var: bildirim güncellenip içinden bir mesaj kaybolduysa ya da “Bu mesaj silindi” geldiyse işaretlenir. Mesaj sana bildirim olarak hiç düşmediyse (sohbet açıkken gelen, sessize alınmış sohbet) yakalanamaz.</div>`;
   if(!ST.rows.length){
     h+=ST.q?`<div class="empty">${IC.bell}<div>“${esc(ST.q)}” için sonuç yok</div></div>`
@@ -281,9 +312,9 @@ function viewFeed(reset,lim){
 function card(r){
   const who=r.msg&&r.grp&&r.sender?r.sender+' · '+r.conv:(r.title||'');
   return `<button class="it ${r.flag==1?'del':''}" data-id="${r.id}">
-   <div class="ico">${icon(r.pkg,r.app)}</div>
+   ${face(r)}
    <div class="bd"><div class="top"><b>${esc(r.app)}</b>${r.star?`<span class="st">${IC.star.replace('<svg','<svg style="width:13px;height:13px;fill:currentColor"')}</span>`:''}<span class="tm">${hm(r.ts)}</span></div>
-   ${who?`<div class="ti">${esc(who)}</div>`:''}<div class="tx">${esc(r.text)}</div>
+   ${who?`<div class="ti">${esc(who)}</div>`:''}<div class="tx">${r.img?IC.img.replace('<svg','<svg style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"'):''}${esc(txt(r))}</div>${pic(r)}
    ${r.flag==1?`<span class="bdg r">${IC.del}Silinmiş olabilir</span>`:r.flag==3?`<span class="bdg e">Düzenlendi · eski hâli</span>`:''}</div></button>`;
 }
 
@@ -305,9 +336,9 @@ function viewConvs(t){
   const q=ST.q.toLowerCase();if(q)cs=cs.filter(c=>(c.conv+' '+c.lt).toLowerCase().includes(q));
   let h=`<div style="display:flex;gap:8px;margin:8px 0 4px"><button class="btn g" style="flex:1" data-a="openapp">${IC.open}Uygulamayı aç</button><button class="btn g" style="flex:1" data-a="appmenu">Seçenekler</button></div>`;
   if(!cs.length)h+=`<div class="empty">Sonuç yok</div>`;
-  for(const c of cs)h+=`<button class="row" data-conv="${esc(c.conv)}"><div class="ico">${esc((c.conv||'?')[0]).toUpperCase()}</div>
+  for(const c of cs)h+=`<button class="row" data-conv="${esc(c.conv)}">${c.av?`<div class="ico av"><img src="${fu(c.av,'av')}" alt="" onerror="this.remove()"></div>`:`<div class="ico" style="border-radius:50%">${esc((c.conv||'?')[0]).toUpperCase()}</div>`}
    <div class="bd"><div class="top"><b style="color:var(--tx);font-size:15px">${esc(c.conv||'(başlıksız)')}</b><span class="tm">${ago(c.last)}</span></div>
-   <div class="tx" style="-webkit-line-clamp:1">${c.grp&&c.ls?esc(c.ls)+': ':''}${esc(c.lt)}</div></div>
+   <div class="tx" style="-webkit-line-clamp:1">${c.grp&&c.ls?esc(c.ls)+': ':''}${esc(c.lt==='📷'?'Fotoğraf':c.lt)}</div></div>
    <div class="cnt">${c.cnt}${c.del?`<br><span class="r">${c.del} silinmiş</span>`:''}</div></button>`;
   $('#main').innerHTML=h;
 }
@@ -317,7 +348,7 @@ function viewChat(t){
   for(const r of rows){
     const k=dayKey(r.ts);if(k!==last){h+=`<div class="cday"><span>${dayName(r.ts)}</span></div>`;last=k}
     const nm=r.msg?(r.grp?r.sender:''):r.title&&r.title!==t.conv?r.title:'';
-    h+=`<button class="msg ${r.flag==1?'del':''} ${r.flag==2?'mark':''} ${r.flag==3?'ed':''}" data-id="${r.id}">${nm?`<div class="sn">${esc(nm)}</div>`:''}${esc(r.text)}<div class="mt">${r.flag==1?'silinmiş olabilir · ':r.flag==3?'eski hâli (düzenlendi) · ':''}${hm(r.ts)}</div></button>`;
+    h+=`<button class="msg ${r.flag==1?'del':''} ${r.flag==2?'mark':''} ${r.flag==3?'ed':''}" data-id="${r.id}">${nm?`<div class="sn">${esc(nm)}</div>`:''}${pic(r)}${r.img&&r.text==='📷'?'':esc(r.text)}<div class="mt">${r.flag==1?'silinmiş olabilir · ':r.flag==3?'eski hâli (düzenlendi) · ':''}${hm(r.ts)}</div></button>`;
   }
   if(!rows.length)h+=`<div class="empty">Kayıt yok</div>`;
   $('#main').innerHTML=h+'</div>';
@@ -331,10 +362,10 @@ function detail(id){
   if(!r)return;
   const s=document.createElement('div');s.className='sheet';
   s.innerHTML=`<div><div class="grab"></div>
-   <div style="display:flex;gap:12px;align-items:center"><div class="ico">${icon(r.pkg,r.app)}</div><div class="bd"><div class="ti" style="margin:0">${esc(r.title||r.app)}</div><div class="top">${esc(r.app)} · ${full(r.ts)}</div></div></div>
+   <div style="display:flex;gap:12px;align-items:center">${face(r)}<div class="bd"><div class="ti" style="margin:0">${esc(r.title||r.app)}</div><div class="top">${esc(r.app)} · ${full(r.ts)}</div></div></div>
    ${r.flag==1?`<div class="note" style="border-color:var(--red)">Bu mesaj sonradan bildirimden kayboldu: gönderen <b>silmiş</b> olabilir.</div>`:''}
    ${r.flag==3?`<div class="note">Gönderen bu mesajı sonradan <b>düzenledi</b>. Bu, düzenlenmeden önceki hâli.</div>`:''}
-   <div class="full">${esc(r.text)||'<i style="color:var(--mu)">(metin yok)</i>'}</div>
+   <div class="full">${pic(r,'')}${r.img&&r.text==='📷'?'':esc(r.text)||'<i style="color:var(--mu)">(metin yok)</i>'}</div>
    ${r.conv?`<div class="kv">Sohbet<b>${esc(r.conv)}</b></div>`:''}
    ${r.sender?`<div class="kv">Gönderen<b>${esc(r.sender)}</b></div>`:''}
    ${r.sub?`<div class="kv">Ek bilgi<b>${esc(r.sub)}</b></div>`:''}
@@ -343,6 +374,7 @@ function detail(id){
    <div class="acts">
     <button class="btn g" data-a="copy">${IC.copy}Kopyala</button>
     <button class="btn g" data-a="share">${IC.share}Paylaş</button>
+    ${r.img?`<button class="btn g" data-a="saveimg" style="grid-column:1/-1">${IC.dl}Fotoğrafı galeriye kaydet</button>`:''}
     <button class="btn g" data-a="star">${IC.star}${r.star?'Yıldızı kaldır':'Yıldızla'}</button>
     <button class="btn g" data-a="open">${IC.open}Uygulamayı aç</button>
     ${r.conv?`<button class="btn g" data-a="tochat" style="grid-column:1/-1">${IC.chat}Tüm sohbeti göster</button>`:''}
@@ -350,9 +382,11 @@ function detail(id){
    </div></div>`;
   s.onclick=e=>{
     if(e.target===s)return s.remove();
+    if(e.target.dataset.img)return viewer(e.target.dataset.img);
     const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
     const txt=(r.title?r.title+': ':'')+r.text;
     if(a==='copy'){BR.copy(r.text);toast('Kopyalandı')}
+    if(a==='saveimg'){const p=BR.saveImg(r.img);toast(p?'Kaydedildi: '+p:'Kaydedilemedi')}
     if(a==='share')BR.share(txt);
     if(a==='star'){r.star=r.star?0:1;BR.star(r.id,!!r.star);s.remove();toast(r.star?'Yıldızlandı':'Yıldız kaldırıldı');rerenderKeep()}
     if(a==='open'){if(!BR.openApp(r.pkg))toast('Uygulama açılamadı')}
@@ -411,12 +445,17 @@ function viewStat(){
 // ---------- ayarlar ----------
 function viewSet(){
   refreshStatus();
-  const s=ST.status,days=BR.getPref('days','60'),sys=BR.getPref('sysOff','true')==='true',pin=!!BR.getPref('pin','');
+  const s=ST.status,delN=BR.getPref('delNotif','true')==='true',kw=BR.getPref('kw',''),days=BR.getPref('days','60'),sys=BR.getPref('sysOff','true')==='true',pin=!!BR.getPref('pin','');
   const ign=J(BR.apps(),[]).filter(a=>a.ign);
   let h=`<div class="sec">Durum</div><div class="box">
    <div class="opt"><div class="l">Bildirim erişimi<small>${s.enabled?'Açık: bildirimler kaydediliyor':'Kapalı: hiçbir şey kaydedilmiyor'}</small></div><span class="${s.enabled?'ok':'no'}">${s.enabled?'Açık':'Kapalı'}</span></div>
    <div class="opt"><div class="l">Pil kısıtlaması<small>${s.battery?'Kaldırıldı: arka planda kapanmaz':'Telefon arka planda uygulamayı kapatabilir'}</small></div>${s.battery?'<span class="ok">Tamam</span>':'<button class="btn g" style="height:38px" data-a="bat">Kaldır</button>'}</div>
    <button class="btn g w" style="margin-top:8px" data-a="acc">Bildirim erişimi ayarını aç</button></div>
+   <div class="sec">Uyarılar</div><div class="box">
+   <div class="opt"><div class="l">Silinen mesajda haber ver<small>Biri mesajını silince “Ahmet bir mesaj sildi” bildirimi gelir</small></div><button class="sw ${delN?'on':''}" data-a="deln" aria-label="Silinme uyarısı"></button></div>
+   ${s.notif?'':`<div class="opt"><div class="l">Bildirim izni<small class="no" style="font-weight:600">Kapalı: uyarılar gösterilemez</small></div><button class="btn g" style="height:38px" data-a="asknotif">İzin ver</button></div>`}
+   <div class="opt" style="display:block"><div class="l">Anahtar kelimeler<small>Bu kelimelerden biri geçen bildirim gelince uyarır. Virgülle ayır (ör. acil, kargo, Ahmet)</small></div>
+   <input class="kw" id="kw" value="${esc(kw)}" placeholder="kelime1, kelime2" autocomplete="off"></div></div>
    <div class="sec">Kayıt</div><div class="box">
    <div class="opt"><div class="l">Kayıtları sakla<small>Daha eskiler kendiliğinden silinir (yıldızlılar hariç)</small></div>
     <select id="days">${[[7,'7 gün'],[30,'30 gün'],[60,'60 gün'],[180,'6 ay'],[365,'1 yıl'],[0,'Sınırsız']].map(([v,t])=>`<option value="${v}" ${days==v?'selected':''}>${t}</option>`).join('')}</select></div>
@@ -427,20 +466,25 @@ function viewSet(){
    <div class="opt"><div class="l">PIN kilidi<small>Uygulama açılırken 4 haneli PIN sorar</small></div><button class="sw ${pin?'on':''}" data-a="pin" aria-label="PIN"></button></div>
    <p style="display:flex;gap:10px;align-items:flex-start;font-size:13px;margin:10px 0 0">${IC.shield}<span>Uygulamanın internet izni yok: kayıtlar sadece bu telefonda durur, hiçbir yere gönderilmez. Uygulamayı kaldırırsan kayıtlar da silinir.</span></p></div>
    <div class="sec">Veri</div><div class="box" style="display:grid;gap:8px">
+   ${s.imgs?`<p style="font-size:13px;color:var(--mu);margin:0">Kayıtlı fotoğraf: ${s.imgs} (${s.imgMB} MB)</p>`:''}
    <button class="btn g w" data-a="exp">Tüm kayıtları dışa aktar (.txt)</button>
    <button class="btn r w" data-a="delall">${IC.trash}Tüm kayıtları sil</button></div>
    <div class="sec">Yardım</div><div class="box">
    <p><b>Neden bazı mesajlar yok?</b> Sadece bildirim olarak gelenler yakalanır. Sohbet açıkken gelen mesajlar, sessize alınmış sohbetler ve fotoğrafın kendisi kaydedilmez.</p>
    <p><b>Kayıt durdu mu?</b> Xiaomi, Oppo, Huawei gibi telefonlar uygulamayı arka planda kapatabilir: pil kısıtlamasını kaldır, son uygulamalar ekranında uygulamayı kilitle.</p>
+   <p><b>Fotoğraflar neden bazen yok?</b> Sadece bildirimde önizlemesi gelen fotoğraflar kaydedilir. WhatsApp'ta Ayarlar → Bildirimler'de önizleme açık olmalı; bazı uygulamalar fotoğrafı bildirime hiç koymaz.</p>
    <p style="margin:0"><b>Silinen mesaj nasıl anlaşılıyor?</b> Gönderen mesajı silince uygulama bildirimi günceller ve o mesaj bildirimden kaybolur. Biz önceden kaydettiğimiz için kaybolanı işaretleriz. Bu bir tahmindir.</p></div>
    <p style="text-align:center;color:var(--mu);font-size:12px">Bildirim Defteri v${VER}</p>`;
   $('#main').innerHTML=h;
   $('#days').onchange=e=>{BR.setPref('days',e.target.value);toast('Kaydedildi')};
+  $('#kw').onchange=e=>{BR.setPref('kw',e.target.value.split(',').map(x=>x.trim()).filter(Boolean).join(', '));toast('Kelimeler kaydedildi')};
   let sure=0;
   $('#main').onclick=e=>{
     const b=e.target.closest('[data-a]');if(!b||ST.tab!=='set')return;const a=b.dataset.a;
     if(a==='bat')BR.openBattery();
     if(a==='acc')BR.openAccess();
+    if(a==='deln'){const on=!b.classList.contains('on');b.classList.toggle('on',on);BR.setPref('delNotif',String(on));if(on&&!ST.status.notif)BR.askNotif()}
+    if(a==='asknotif'){BR.askNotif();setTimeout(viewSet,1500)}
     if(a==='sys'){const on=!b.classList.contains('on');b.classList.toggle('on',on);BR.setPref('sysOff',String(on))}
     if(a==='pin'){if(b.classList.contains('on')){BR.setPref('pin','');b.classList.remove('on');toast('PIN kaldırıldı')}else setPin(()=>b.classList.add('on'))}
     if(a==='exp'){const p=BR.export('');toast(p?'Kaydedildi: '+p:'Kaydedilemedi')}
@@ -501,12 +545,14 @@ $('#qx').onclick=e=>{e.preventDefault();$('#q').value='';$('#qx').hidden=true;ST
 $('#main').addEventListener('click',e=>{
   const t=e.target;
   if(t.id==='more')return viewFeed(false);
+  if(t.dataset.img&&t.closest('.msg'))return viewer(t.dataset.img);
   const it=t.closest('.it,.msg');if(it)return detail(it.dataset.id);
   const ap=t.closest('[data-app]');if(ap){ST.q='';$('#q').value='';return push({v:'conv',pkg:ap.dataset.app,app:ap.dataset.n})}
   const cv=t.closest('[data-conv]');if(cv){const top=ST.stack[ST.stack.length-1];return push({v:'chat',pkg:top.pkg,app:top.app,conv:cv.dataset.conv})}
   const a=t.closest('[data-a]')?.dataset.a,top=ST.stack[ST.stack.length-1];
   if(top&&a==='openapp'){if(!BR.openApp(top.pkg))toast('Uygulama açılamadı')}
   if(top&&a==='appmenu')appMenu(top.pkg,top.app);
+  if(a==='asknotif'){BR.askNotif();setTimeout(()=>{refreshStatus();render()},1500)}
 });
 $('#main').addEventListener('scroll',()=>{const m=$('#main');if((ST.tab==='feed'||ST.tab==='del')&&!ST.stack.length&&!ST.end&&m.scrollTop+m.clientHeight>m.scrollHeight-300){ST.end=true;viewFeed(false)}});
 
@@ -525,7 +571,7 @@ window.onResume=()=>{refreshStatus();render()};
 function mockBridge(){
   const now=Date.now(),R=[];let id=0;const pref={days:'60',sysOff:'true',pin:''},ign=new Set();
   const A={'com.whatsapp':'WhatsApp','org.telegram.messenger':'Telegram','com.instagram.android':'Instagram','com.google.android.gm':'Gmail','com.trendyol.android':'Trendyol','com.android.systemui':'Sistem'};
-  const add=(pkg,o,ago)=>R.push(Object.assign({id:++id,pkg,app:A[pkg],title:'',text:'',sub:'',conv:'',sender:'',grp:0,msg:0,ts:now-ago*6e4,saved:now-ago*6e4,flag:0,removed:0,why:0,star:0},o));
+  const add=(pkg,o,ago)=>R.push(Object.assign({id:++id,pkg,app:A[pkg],title:'',text:'',sub:'',conv:'',sender:'',grp:0,msg:0,img:'',av:'',ts:now-ago*6e4,saved:now-ago*6e4,flag:0,removed:0,why:0,star:0},o));
   add('com.trendyol.android',{title:'Sepetindeki ürün indirimde!',text:'Beğendiğin spor ayakkabı şimdi %30 indirimli. Stoklar tükenmeden al.'},2900);
   add('com.whatsapp',{conv:'Ahmet',sender:'Ahmet',title:'Ahmet',text:'Akşam halı saha var mı?',msg:1},1500);
   add('com.whatsapp',{conv:'Ahmet',sender:'Ahmet',title:'Ahmet',text:'Saat 9da',msg:1},1498);
@@ -539,13 +585,18 @@ function mockBridge(){
   add('com.whatsapp',{conv:'Ahmet',sender:'Ahmet',title:'Ahmet',text:'Neyse yarın konuşuruz',msg:1},31);
   add('com.instagram.android',{title:'Instagram',text:'ali_54 gönderini beğendi.'},12);
   add('com.whatsapp',{conv:'Aile Grubu',sender:'Babam',title:'Aile Grubu',text:'Akşama misafir geliyor, erken gelin',msg:1,grp:1},4);
-  const vis=f=>R.filter(r=>(!f.pkg||r.pkg===f.pkg)&&(f.conv===undefined||(r.conv||r.title)===f.conv)&&(!f.flag||r.flag==1)&&(!f.star||r.star)&&(!f.msg||r.msg)&&(!f.q||(r.title+r.text+r.app+r.conv+r.sender).toLowerCase().includes(f.q.toLowerCase())));
+  const ph='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260"><defs><linearGradient id="g" x2="0" y2="1"><stop offset="0" stop-color="#5aa9ff"/><stop offset="1" stop-color="#ffd27a"/></linearGradient></defs><rect width="400" height="260" fill="url(#g)"/><circle cx="310" cy="70" r="34" fill="#fff6c8"/><path d="M0 260 L120 130 L210 210 L280 150 L400 260z" fill="#2f6f4f"/></svg>');
+  const avt=(c,l)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${c}"/><circle cx="32" cy="26" r="12" fill="#fff" opacity=".85"/><rect x="12" y="42" width="40" height="30" rx="15" fill="#fff" opacity=".85"/></svg>`);
+  add('com.whatsapp',{conv:'Ahmet',sender:'Ahmet',title:'Ahmet',text:'📷',img:ph,msg:1},2);
+  for(const r of R){if(r.conv==='Ahmet')r.av=avt('#8a5cf6');if(r.conv==='zeynep.k')r.av=avt('#e1306c')}
+  const vis=f=>R.filter(r=>(!f.pkg||r.pkg===f.pkg)&&(f.conv===undefined||(r.conv||r.title)===f.conv)&&(!f.flag||r.flag==1)&&(!f.star||r.star)&&(!f.msg||r.msg)&&(!f.img||r.img)&&(!f.q||(r.title+r.text+r.app+r.conv+r.sender).toLowerCase().includes(f.q.toLowerCase())));
   return{
-    status:()=>JSON.stringify({enabled:!window.__noAccess,connected:true,battery:false,sdk:34,total:R.length,today:R.filter(r=>dayName(r.ts)==='Bugün').length,del:R.filter(r=>r.flag==1).length,apps:new Set(R.map(r=>r.pkg)).size,first:R[0]?.ts||0,days:[12,30,22,41,18,27,R.length],hours:[...Array(24)].map((_,i)=>Math.round(20*Math.exp(-((i-20)**2)/18)+3)),top:[['com.whatsapp',48],['com.instagram.android',21],['com.trendyol.android',9],['com.google.android.gm',6]].map(([p,c])=>({pkg:p,app:A[p],cnt:c}))}),
+    status:()=>JSON.stringify({notif:!!window.__notif,imgs:R.filter(r=>r.img).length,imgMB:.4,enabled:!window.__noAccess,connected:true,battery:false,sdk:34,total:R.length,today:R.filter(r=>dayName(r.ts)==='Bugün').length,del:R.filter(r=>r.flag==1).length,apps:new Set(R.map(r=>r.pkg)).size,first:R[0]?.ts||0,days:[12,30,22,41,18,27,R.length],hours:[...Array(24)].map((_,i)=>Math.round(20*Math.exp(-((i-20)**2)/18)+3)),top:[['com.whatsapp',48],['com.instagram.android',21],['com.trendyol.android',9],['com.google.android.gm',6]].map(([p,c])=>({pkg:p,app:A[p],cnt:c}))}),
     list:f=>{f=JSON.parse(f);let a=vis(f).sort((x,y)=>y.id-x.id);if(f.before)a=a.filter(r=>r.id<f.before);return JSON.stringify(a.slice(0,f.limit||60))},
     apps:()=>JSON.stringify(Object.keys(A).filter(p=>R.some(r=>r.pkg===p)).map(p=>{const a=R.filter(r=>r.pkg===p);return{pkg:p,app:A[p],cnt:a.length,last:Math.max(...a.map(r=>r.ts)),del:a.filter(r=>r.flag==1).length,msg:a.some(r=>r.msg)?1:0,ign:ign.has(p)?1:0}}).sort((a,b)=>b.last-a.last)),
-    convs:p=>{const m={};for(const r of R.filter(r=>r.pkg===p).sort((a,b)=>a.id-b.id)){const k=r.conv||r.title;const c=m[k]||(m[k]={conv:k,cnt:0,del:0,grp:r.grp});c.cnt++;c.last=r.ts;c.ls=r.sender;c.lt=r.text;if(r.flag==1)c.del++}return JSON.stringify(Object.values(m).sort((a,b)=>b.last-a.last))},
+    convs:p=>{const m={};for(const r of R.filter(r=>r.pkg===p).sort((a,b)=>a.id-b.id)){const k=r.conv||r.title;const c=m[k]||(m[k]={conv:k,cnt:0,del:0,grp:r.grp});c.cnt++;c.last=r.ts;c.av=r.av;c.ls=r.sender;c.lt=r.text;if(r.flag==1)c.del++}return JSON.stringify(Object.values(m).sort((a,b)=>b.last-a.last))},
     icon:p=>{const c={'com.whatsapp':'#25D366','org.telegram.messenger':'#2AABEE','com.instagram.android':'#E1306C','com.google.android.gm':'#EA4335','com.trendyol.android':'#F27A1A'}[p]||'#556';return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="${c}"/><text x="24" y="32" font-family="sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">${(A[p]||'?')[0]}</text></svg>`)},
+    notifOk:()=>!!window.__notif,askNotif(){window.__notif=1},saveImg:()=>'Resimler/BildirimDefteri',startTab:()=>'',
     openAccess(){},openAppInfo(){},openBattery(){},openApp:()=>true,copy(){},share(){},
     del:i=>{const k=R.findIndex(r=>r.id==i);if(k>=0)R.splice(k,1)},delApp:p=>{for(let i=R.length-1;i>=0;i--)if(R[i].pkg===p)R.splice(i,1)},delAll:()=>R.length=0,
     star:(i,on)=>{const r=R.find(r=>r.id==i);if(r)r.star=on?1:0},setIgnore:(p,on)=>on?ign.add(p):ign.delete(p),
@@ -554,7 +605,9 @@ function mockBridge(){
   };
 }
 
+window.goTab=t=>{document.querySelectorAll('.sheet,.viewer').forEach(x=>x.remove());setTab(t)};
 refreshStatus();render();lockIfNeeded();
+{const t=BR.startTab&&BR.startTab();if(t)setTab(t)}
 </script>
 </body>
 </html>

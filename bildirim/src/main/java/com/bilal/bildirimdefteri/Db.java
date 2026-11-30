@@ -21,7 +21,16 @@ public class Db extends SQLiteOpenHelper {
         return inst;
     }
 
-    private Db(Context c) { super(c, "defter.db", null, 1); }
+    /** Fotoğraflar files/img, profil resimleri files/av altında. */
+    public final java.io.File imgDir, avDir;
+
+    private Db(Context c) {
+        super(c, "defter.db", null, 2);
+        imgDir = new java.io.File(c.getFilesDir(), "img");
+        avDir = new java.io.File(c.getFilesDir(), "av");
+        imgDir.mkdirs();
+        avDir.mkdirs();
+    }
 
     @Override
     public void onCreate(SQLiteDatabase d) {
@@ -34,10 +43,17 @@ public class Db extends SQLiteOpenHelper {
         d.execSQL("CREATE INDEX n_hash ON n(hash)");
         d.execSQL("CREATE INDEX n_key ON n(nkey)");
         d.execSQL("CREATE TABLE ign (pkg TEXT PRIMARY KEY)");
+        v2(d);
+    }
+
+    /** v1.1: fotoğraf sütunu + profil resmi tablosu. */
+    private static void v2(SQLiteDatabase d) {
+        try { d.execSQL("ALTER TABLE n ADD COLUMN img TEXT"); } catch (Exception ignored) { }
+        d.execSQL("CREATE TABLE IF NOT EXISTS av (k TEXT PRIMARY KEY, file TEXT)");
     }
 
     @Override
-    public void onUpgrade(SQLiteDatabase d, int o, int n) { }
+    public void onUpgrade(SQLiteDatabase d, int o, int n) { if (o < 2) v2(d); }
 
     // ---------- yazma ----------
 
@@ -63,6 +79,48 @@ public class Db extends SQLiteOpenHelper {
         return getWritableDatabase().update("n", v, "hash=? AND flag=0", new String[]{hash});
     }
 
+    public synchronized long idByHash(String h) {
+        try (Cursor c = getReadableDatabase().query("n", new String[]{"id"}, "hash=?", new String[]{h}, null, null, "id DESC", "1")) {
+            return c.moveToFirst() ? c.getLong(0) : -1;
+        }
+    }
+
+    public synchronized boolean hasImg(long id) {
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT IFNULL(img,'') FROM n WHERE id=" + id, null)) {
+            return c.moveToFirst() && !c.getString(0).isEmpty();
+        }
+    }
+
+    public synchronized void setImg(long id, String file) {
+        ContentValues v = new ContentValues();
+        v.put("img", file);
+        getWritableDatabase().update("n", v, "id=" + id, null);
+    }
+
+    public synchronized void setAv(String k, String file) {
+        getWritableDatabase().execSQL("INSERT OR REPLACE INTO av(k,file) VALUES(?,?)", new Object[]{k, file});
+    }
+
+    /** Silindi diye işaretlenen satırın {gönderen, metin, sohbet}. */
+    public synchronized String[] info(String h) {
+        try (Cursor c = getReadableDatabase().query("n", new String[]{"IFNULL(sender,'')", "IFNULL(text,'')", "IFNULL(conv,'')", "IFNULL(img,'')"}, "hash=?", new String[]{h}, null, null, "id DESC", "1")) {
+            return c.moveToFirst() ? new String[]{c.getString(0), c.getString(1), c.getString(2), c.getString(3)} : null;
+        }
+    }
+
+    private void delFiles(String where, String[] a) {
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT img FROM n WHERE img IS NOT NULL AND " + where, a)) {
+            while (c.moveToNext()) new java.io.File(imgDir, c.getString(0)).delete();
+        } catch (Exception ignored) { }
+    }
+
+    public long imgBytes() {
+        long t = 0;
+        java.io.File[] f = imgDir.listFiles();
+        if (f != null) for (java.io.File x : f) t += x.length();
+        return t;
+    }
+
     /** "Bu mesaj silindi" gelince aynı sohbette aynı kişinin son mesajını işaretle. */
     public synchronized void flagLastFrom(String pkg, String conv, String sender, long beforeId) {
         SQLiteDatabase d = getWritableDatabase();
@@ -82,14 +140,19 @@ public class Db extends SQLiteOpenHelper {
     public synchronized void prune(int days) {
         if (days <= 0) return;
         long lim = System.currentTimeMillis() - days * 86400000L;
+        delFiles("saved<? AND star=0", new String[]{String.valueOf(lim)});
         getWritableDatabase().delete("n", "saved<? AND star=0", new String[]{String.valueOf(lim)});
     }
 
-    public synchronized void del(long id) { getWritableDatabase().delete("n", "id=?", new String[]{String.valueOf(id)}); }
+    public synchronized void del(long id) { delFiles("id=" + id, null); getWritableDatabase().delete("n", "id=?", new String[]{String.valueOf(id)}); }
 
-    public synchronized void delApp(String pkg) { getWritableDatabase().delete("n", "pkg=?", new String[]{pkg}); }
+    public synchronized void delApp(String pkg) { delFiles("pkg=?", new String[]{pkg}); getWritableDatabase().delete("n", "pkg=?", new String[]{pkg}); }
 
-    public synchronized void delAll() { getWritableDatabase().delete("n", null, null); }
+    public synchronized void delAll() {
+        getWritableDatabase().delete("n", null, null);
+        java.io.File[] f = imgDir.listFiles();
+        if (f != null) for (java.io.File x : f) x.delete();
+    }
 
     public synchronized void star(long id, boolean on) {
         getWritableDatabase().execSQL("UPDATE n SET star=" + (on ? 1 : 0) + " WHERE id=" + id);
@@ -109,7 +172,9 @@ public class Db extends SQLiteOpenHelper {
 
     // ---------- okuma ----------
 
-    private static final String COLS = "id,pkg,app,title,text,sub,conv,sender,grp,msg,ts,saved,flag,removed,why,star";
+    private static final String COLS = "id,pkg,app,title,text,sub,conv,sender,grp,msg,ts,saved,flag,removed,why,star,img,av";
+    private static final String SEL = "n.id,pkg,app,title,text,sub,conv,sender,grp,msg,ts,saved,flag,removed,why,star,IFNULL(img,''),IFNULL(av.file,'')" +
+            " FROM n LEFT JOIN av ON av.k=n.pkg||'|'||IFNULL(n.conv,n.title)";
 
     /** f: {pkg, conv, q, flag(1=silinenler), star, before(id), limit, asc} */
     public synchronized JSONArray list(JSONObject f) {
@@ -127,12 +192,13 @@ public class Db extends SQLiteOpenHelper {
         if (f.optInt("flag", 0) == 1) w.append(" AND flag=1");
         if (f.optInt("star", 0) == 1) w.append(" AND star=1");
         if (f.optInt("msg", 0) == 1) w.append(" AND msg=1");
+        if (f.optInt("img", 0) == 1) w.append(" AND img IS NOT NULL");
         long before = f.optLong("before", 0);
         boolean asc = f.optInt("asc", 0) == 1;
-        if (before > 0) { w.append(asc ? " AND id>?" : " AND id<?"); a.add(String.valueOf(before)); }
+        if (before > 0) { w.append(asc ? " AND n.id>?" : " AND n.id<?"); a.add(String.valueOf(before)); }
         int lim = Math.max(1, Math.min(500, f.optInt("limit", 60)));
         JSONArray out = new JSONArray();
-        try (Cursor c = getReadableDatabase().rawQuery("SELECT " + COLS + " FROM n WHERE " + w + " ORDER BY id " + (asc ? "ASC" : "DESC") + " LIMIT " + lim,
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT " + SEL + " WHERE " + w + " ORDER BY n.id " + (asc ? "ASC" : "DESC") + " LIMIT " + lim,
                 a.toArray(new String[0]))) {
             while (c.moveToNext()) out.put(row(c));
         } catch (Exception ignored) { }
@@ -170,6 +236,7 @@ public class Db extends SQLiteOpenHelper {
         JSONArray out = new JSONArray();
         String sql = "SELECT IFNULL(conv,title) k, COUNT(*), MAX(ts), SUM(flag=1), MAX(grp)," +
                 " (SELECT IFNULL(sender,'')||'\u0001'||IFNULL(text,'') FROM n m WHERE m.pkg=n.pkg AND IFNULL(m.conv,m.title)=IFNULL(n.conv,n.title) ORDER BY id DESC LIMIT 1)" +
+                ", (SELECT file FROM av WHERE av.k=n.pkg||'|'||IFNULL(n.conv,n.title))" +
                 " FROM n WHERE pkg=? GROUP BY k ORDER BY MAX(ts) DESC LIMIT 300";
         try (Cursor c = getReadableDatabase().rawQuery(sql, new String[]{pkg})) {
             while (c.moveToNext()) {
@@ -179,6 +246,7 @@ public class Db extends SQLiteOpenHelper {
                 String l = c.isNull(5) ? "" : c.getString(5);
                 int i = l.indexOf('\u0001');
                 o.put("ls", i >= 0 ? l.substring(0, i) : ""); o.put("lt", i >= 0 ? l.substring(i + 1) : l);
+                o.put("av", c.isNull(6) ? "" : c.getString(6));
                 out.put(o);
             }
         } catch (Exception ignored) { }
@@ -196,6 +264,8 @@ public class Db extends SQLiteOpenHelper {
             o.put("today", one(d, "SELECT COUNT(*) FROM n WHERE ts>=?", new String[]{String.valueOf(today)}));
             o.put("del", one(d, "SELECT COUNT(*) FROM n WHERE flag=1", null));
             o.put("star", one(d, "SELECT COUNT(*) FROM n WHERE star=1", null));
+            o.put("imgs", one(d, "SELECT COUNT(*) FROM n WHERE img IS NOT NULL", null));
+            o.put("imgMB", Math.round(imgBytes() / 104857.6) / 10.0);
             o.put("apps", one(d, "SELECT COUNT(DISTINCT pkg) FROM n", null));
             o.put("first", one(d, "SELECT IFNULL(MIN(ts),0) FROM n", null));
             JSONArray days = new JSONArray();

@@ -45,10 +45,21 @@ public class MainActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private boolean pending;
 
+    private String startTab;
+
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        startTab = getIntent() != null ? getIntent().getStringExtra("tab") : null;
         build();
+    }
+
+    /** Silinen mesaj bildirimine dokununca ilgili sekmeye git. */
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        String t = i.getStringExtra("tab");
+        if (t != null && web != null) web.evaluateJavascript("window.goTab&&goTab('" + t.replaceAll("[^a-z]", "") + "')", null);
     }
 
     private void build() {
@@ -59,7 +70,9 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
-                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .addPathHandler("/img/", new WebViewAssetLoader.InternalStoragePathHandler(this, Db.get(this).imgDir))
+                .addPathHandler("/av/", new WebViewAssetLoader.InternalStoragePathHandler(this, Db.get(this).avDir)).build();
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
@@ -138,8 +151,62 @@ public class MainActivity extends Activity {
                 o.put("battery", Build.VERSION.SDK_INT < 23 || pm.isIgnoringBatteryOptimizations(getPackageName()));
                 o.put("sdk", Build.VERSION.SDK_INT);
                 o.put("maker", Build.MANUFACTURER);
+                o.put("notif", notifOk());
             } catch (Exception ignored) { }
             return o.toString();
+        }
+
+        /** Bildirimden açıldıysa gidilecek sekme (bir kez). */
+        @JavascriptInterface
+        public String startTab() { String t = startTab; startTab = null; return t == null ? "" : t; }
+
+        @JavascriptInterface
+        public boolean notifOk() {
+            return Build.VERSION.SDK_INT < 33 || checkSelfPermission("android.permission.POST_NOTIFICATIONS") == android.content.pm.PackageManager.PERMISSION_GRANTED;
+        }
+
+        @JavascriptInterface
+        public void askNotif() {
+            if (Build.VERSION.SDK_INT < 33) return;
+            runOnUiThread(() -> {
+                if (shouldShowRequestPermissionRationale("android.permission.POST_NOTIFICATIONS") || !prefs().getBoolean("askedN", false)) {
+                    prefs().edit().putBoolean("askedN", true).apply();
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 7);
+                } else {
+                    open(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+                }
+            });
+        }
+
+        /** Kayıtlı fotoğrafı Resimler/BildirimDefteri klasörüne kopyalar. */
+        @JavascriptInterface
+        public String saveImg(String file) {
+            File f = new File(Db.get(MainActivity.this).imgDir, file.replaceAll("[^0-9a-z.]", ""));
+            if (!f.exists()) return "";
+            String name = "BildirimDefteri-" + System.currentTimeMillis() + ".jpg";
+            try (java.io.FileInputStream in = new java.io.FileInputStream(f)) {
+                OutputStream os;
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.Images.Media.DISPLAY_NAME, name);
+                    v.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                    v.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/BildirimDefteri");
+                    Uri uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                    if (uri == null) return "";
+                    os = getContentResolver().openOutputStream(uri);
+                } else {
+                    File dir = getExternalFilesDir(Environment.DIRECTORY_PICTURES);
+                    if (dir == null) return "";
+                    os = new FileOutputStream(new File(dir, name));
+                }
+                if (os == null) return "";
+                try (OutputStream o = os) {
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while ((n = in.read(buf)) > 0) o.write(buf, 0, n);
+                }
+                return "Resimler/BildirimDefteri";
+            } catch (Exception e) { return ""; }
         }
 
         @JavascriptInterface
@@ -232,7 +299,7 @@ public class MainActivity extends Activity {
         public void setPref(String k, String v) {
             SharedPreferences.Editor e = prefs().edit();
             if (k.equals("days")) { e.putInt(k, Integer.parseInt(v)); Db.get(MainActivity.this).prune(Integer.parseInt(v)); }
-            else if (k.equals("sysOff")) e.putBoolean(k, "true".equals(v));
+            else if (k.equals("sysOff") || k.equals("delNotif")) e.putBoolean(k, "true".equals(v));
             else e.putString(k, v);
             e.apply();
         }

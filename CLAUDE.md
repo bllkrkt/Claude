@@ -8,7 +8,7 @@ Kullanıcı birçok ayrı oturumda çalıştı; her oturum kendi `ccr-…` dalı
 - **Araç Kutusu** (`arac-kutusu/`, v8.0, belge tarayıcı vb.) → `ccr-9c1a038f-edj934` (bu dala henüz birleştirilmedi).
 - **Gece Kaçağı** (`yaris/`, yarış oyunu, v16 ara kayıt) → `ccr-5bcb1917-vp0qbl` (bu dala henüz birleştirilmedi; v6/v12 dalları bunun içinde).
 - **Kamera+** (`kamera/`, v5) → `ccr-8e1f7b10-cbpyzi` (birleştirilmedi).
-- **Bildirim Defteri** (`bildirim/`, v1.0, bildirim kaydedici) → `ccr-0497fb75-9u8ulk` (birleştirilmedi).
+- **Bildirim Defteri** (`bildirim/`, v1.1, bildirim kaydedici) → `ccr-0497fb75-9u8ulk` (birleştirilmedi).
 - **Arşivim** (`arsiv/`, v1.0, Instagram ZIP görüntüleyici) → `ccr-a186df2d-81q5w5` (birleştirilmedi).
 - Birleştirmeyen dallarda `CLAUDE.md` ve `settings.gradle` çakışır: ikisinde de bölümleri/`include` satırlarını yan yana tut, hiçbirini silme. Diğer `ccr-…` dalları bu dalın gerisinde kalmış eski kopyalar.
 - İş bitince kendi dalına gönder ve kullanıcı isterse varsayılan dala da ileri sar (`git push origin HEAD:claude/android-sdk-apk-setup-eckfhk`, sadece ileri sarma; zorla gönderme yok) ki bir sonraki oturum bulabilsin.
@@ -148,13 +148,14 @@ Kullanıcı "karakter sağa koşar, zıplar, düşmanla karşılaşır" türü i
 # Dördüncü proje: Bildirim Defteri (bildirim kaydedici) — 2026-11-30
 Kullanıcı "telefona düşen bildirimleri yakalayıp kaydetsin, WhatsApp/Telegram/Instagram'da silinen mesajları göreyim, kafana göre takıl" dedi.
 - Modül `bildirim/` (paket `com.bilal.bildirimdefteri`, ad "Bildirim Defteri"). İNTERNET İZNİ YOK (bilerek; gizlilik). İmza `bildirim/keystore/defter.keystore` (SHA-256 `036106c0…1b542`) **değiştirme**.
-- Derleme: `./gradlew :bildirim:assembleRelease` → `bildirim/build/outputs/apk/release/bildirim-release.apk` → kullanıcıya `BildirimDefteri-vN.apk`. versionCode her sürümde +1 (şu an 1 / "1.0"; `index.html` içindeki `VER` de). Ağ arada Maven paketlerini 404 veriyor: derlemeyi döngüde 3-6 kez dene (`--refresh-dependencies`).
+- Derleme: `./gradlew :bildirim:assembleRelease` → `bildirim/build/outputs/apk/release/bildirim-release.apk` → kullanıcıya `BildirimDefteri-vN.apk`. versionCode her sürümde +1 (şu an 2 / "1.1"; `index.html` içindeki `VER` de). Ağ arada Maven paketlerini 404 veriyor: derlemeyi döngüde 3-6 kez dene (`--refresh-dependencies`).
 - `Dinleyici.java` (NotificationListenerService): kalıcı/servis/grup özeti/ilerleme bildirimlerini atlar; `EXTRA_MESSAGES` varsa her mesajı ayrı satır (hash = pkg|sohbet|gönderen|zaman|metin), yoksa başlık+metin (30 dk içinde aynısı tekrar yazılmaz). SİLİNEN TAHMİNİ: bildirim anahtarı başına görünen mesajlar `shown`; güncellemede kaybolan mesaj (yeni mesaj gelmediyse ya da ondan eski mesaj hâlâ duruyorsa) → `flag=1`; aynı gönderen+zamanla yeni metin geldiyse DÜZENLEME → eski hâli `flag=3`; "Bu mesaj silindi" metni → `flag=2` ve o kişinin önceki mesajı `flag=1`. `onNotificationRemoved` neden kodunu `why`'a yazar.
 - `Db.java` SQLite `defter.db` (tablo `n`, yok sayılanlar `ign`), saklama süresi `days` (yıldızlılar silinmez). `MainActivity.java` WebView + köprü `AndroidBridge` (status/list/apps/convs/icon/openAccess/openAppInfo/openBattery/openApp/copy/share/del/delApp/delAll/star/setIgnore/getPref/setPref/export).
 - Arayüz `bildirim/src/main/assets/index.html`: Akış (filtre çipleri, arama, gün başlıkları), Sohbetler (uygulama → sohbet → baloncuklar), Silinenler, İstatistik, Ayarlar (saklama, sistem bildirimleri, PIN kilidi SHA-256, dışa aktar .txt, tümünü sil), kurulum ekranı (Android 13+ "Kısıtlanmış ayarlara izin ver" adımı). Tarayıcıda köprü yoksa deneme verili sahte köprü (`mockBridge`, `window.__BR`).
 - Test: `cd tests && node bildirim-e2e.mjs ../bildirim/src/main/assets/index.html <klasör>` (~15 sn) → `errors []`.
 - Kesin kural: bildirime cevap verme/başkasının telefonuna kurulacak gizli izleme özelliği (simgeyi gizleme, uzaktan gönderme) EKLENMEZ; sadece kullanıcının kendi telefonu için yerel kayıt.
-- Fikirler: medya (fotoğraf) önizlemesi kaydı, anahtar kelime uyarısı, ana ekran widget'ı, yedekten geri yükleme.
+- v1.1: FOTOĞRAF (mesaj paketindeki `uri`+`type image/*` → `saveUri`, diğerlerinde `EXTRA_PICTURE`/`android.pictureIcon` → `saveBmp`; `files/img/<id>.jpg`, sütun `img`, sadece metni olmayan fotoğrafta metin "📷"), PROFİL RESMİ (`EXTRA_LARGE_ICON` → `files/av/`, tablo `av` k=pkg|sohbet, saatte bir), DB sürüm 2 (`v2()`). WebView `/img/` ve `/av/` yollarını `InternalStoragePathHandler` ile sunar. Silinen mesajda kendi bildirimimiz (`alertDeleted`, kanal "sil", pref `delNotif`), anahtar kelime uyarısı (`checkWords`, pref `kw`), bildirime dokununca `tab` ekstrası → JS `goTab`. POST_NOTIFICATIONS izni `askNotif`. Görüntüleyici `.viewer`, galeriye kaydet `saveImg` (Resimler/BildirimDefteri).
+- Fikirler: ana ekran widget'ı, yedekten geri yükleme, sesli mesaj/çıkartma türü etiketi.
 
 ## (ESKİ NOT) Yandan görünüm planı
 Kullanıcı "yandan görünümlü (karakter sağa koşar, zıplar, düşmanla karşılaşır) farklı bir oyuna çevirelim" dedi; ona bunun büyük iş olduğu, savaş/kontrolün baştan yazılacağı, mevcut dokun-vur/dalga/oto saldırı/sen yokken kazanç sisteminin bu türe uymadığı söylendi, kabul etti.
