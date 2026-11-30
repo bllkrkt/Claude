@@ -8,8 +8,10 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
@@ -22,6 +24,7 @@ import android.provider.MediaStore;
 import android.provider.Settings;
 import android.service.notification.NotificationListenerService;
 import android.util.Base64;
+import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
@@ -141,6 +144,31 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        /** Telefon koyu modda mı (arayüz "Otomatik" temada buna uyar). */
+        @JavascriptInterface
+        public boolean sysDark() {
+            return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        }
+
+        /** Durum ve gezinme çubuğunu arayüzün zemin rengine boya; açık temada simgeler koyu olur. */
+        @JavascriptInterface
+        @SuppressWarnings("deprecation")
+        public void bars(String hex, boolean light) {
+            ui.post(() -> {
+                try {
+                    int c = Color.parseColor(hex);
+                    getWindow().setStatusBarColor(c);
+                    getWindow().setNavigationBarColor(c);
+                    getWindow().getDecorView().setBackgroundColor(c);
+                    if (web != null) web.setBackgroundColor(c);
+                    View d = getWindow().getDecorView();
+                    int f = d.getSystemUiVisibility();
+                    int m = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | (Build.VERSION.SDK_INT >= 26 ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
+                    d.setSystemUiVisibility(light ? (f | m) : (f & ~m));
+                } catch (Exception ignored) { }
+            });
+        }
+
         @JavascriptInterface
         public String status() {
             JSONObject o = Db.get(MainActivity.this).stats();

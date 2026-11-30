@@ -1,14 +1,14 @@
 // Bildirim Defteri arayüz testi (deneme verili sahte köprüyle).
-// Kullanım: cd tests && node bildirim-e2e.mjs ../bildirim/src/main/assets/index.html /tmp/bd-test
+// Kullanım: cd tests && node bildirim-e2e.mjs ../bildirim/src/main/assets/index.html /tmp/bd-test [dark|light]
 import { createRequire } from 'module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import fs from 'fs';
 import path from 'path';
 
-const [, , file, out = '/tmp/bd-test'] = process.argv;
+const [, , file, out = '/tmp/bd-test', theme = 'dark'] = process.argv;
 fs.mkdirSync(out, { recursive: true });
 const b = await chromium.launch();
-const p = await b.newPage({ viewport: { width: 390, height: 800 } });
+const p = await b.newPage({ viewport: { width: 390, height: 800 }, colorScheme: theme });
 const errors = [];
 p.on('pageerror', e => errors.push(e.message));
 p.on('console', m => m.type() === 'error' && errors.push(m.text()));
@@ -76,6 +76,11 @@ await must('#days', 'ayarlar');
 await must('#kw', 'anahtar kelime');
 await must('[data-a=deln].on', 'silinme uyarısı açık');
 await shot('7-ayarlar');
+await p.click('[data-a=th][data-v=light]');
+if ((await p.evaluate(() => document.documentElement.dataset.theme)) !== 'light') errors.push('açık tema seçilemedi');
+await p.click('[data-a=th][data-v=dark]');
+if ((await p.evaluate(() => document.documentElement.dataset.theme)) !== 'dark') errors.push('koyu tema seçilemedi');
+await p.click('[data-a=th][data-v=auto]');
 await p.click('[data-a=pin]');
 for (const k of '12341234') await p.click(`.lock [data-n="${k}"]`);
 await p.waitForTimeout(400);

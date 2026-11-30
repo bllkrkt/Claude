@@ -6,8 +6,8 @@ android {
         applicationId 'com.bilal.bildirimdefteri'
         minSdk 24
         targetSdk 35
-        versionCode 2
-        versionName '1.1'
+        versionCode 3
+        versionName '1.2'
     }
     // Aynı imza = güncellemeler eskisinin üzerine kurulur, kayıtlar silinmez. Bu anahtarı değiştirme.
     signingConfigs {
