@@ -18,6 +18,8 @@ header{padding:12px 16px 8px;background:var(--bg);flex:none}
 .hrow h1{font-size:20px;margin:0;flex:1;font-weight:750;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .live{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mu);background:var(--card);padding:5px 10px;border-radius:99px}
 .live i{width:8px;height:8px;border-radius:50%;background:var(--red)}
+.live.warn i{background:var(--yel)}
+.live.warn{color:var(--yel)}
 .live.on i{background:var(--grn);box-shadow:0 0 0 0 rgba(53,208,127,.6);animation:pulse 2s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 7px rgba(53,208,127,0)}100%{box-shadow:0 0 0 0 rgba(53,208,127,0)}}
 .ib{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--tx)}
@@ -167,7 +169,7 @@ select{background:var(--card2);border:1px solid var(--line);border-radius:10px;h
 </nav>
 <script>
 'use strict';
-const VER='1.1';
+const VER='1.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IC={
@@ -233,8 +235,9 @@ function full(t){const d=new Date(t);return d.getDate()+' '+TRM[d.getMonth()]+' 
 function refreshStatus(){
   ST.status=J(BR.status(),{});
   const s=ST.status,l=$('#live');
-  l.classList.toggle('on',!!s.enabled);
-  l.querySelector('span').textContent=s.enabled?'Kaydediyor':'Kapalı';
+  const warn=s.enabled&&!s.connected;
+  l.classList.toggle('on',!!s.enabled&&!warn);l.classList.toggle('warn',warn);
+  l.querySelector('span').textContent=!s.enabled?'Kapalı':warn?'Bağlanmadı':'Kaydediyor';
   const n=$('#ndel');n.hidden=!s.del;n.textContent=s.del>99?'99+':s.del;
   if(!s.enabled&&!$('.ob')&&!sessionStorage.obSkip)onboarding();
   if(s.enabled&&$('.ob'))$('.ob').remove();
@@ -298,7 +301,7 @@ function viewFeed(reset,lim){
   if(!ST.rows.length){
     h+=ST.q?`<div class="empty">${IC.bell}<div>“${esc(ST.q)}” için sonuç yok</div></div>`
       :ST.tab==='del'?`<div class="empty">${IC.ghost}<div>Henüz silinmiş mesaj yakalanmadı</div></div>`
-      :`<div class="empty">${IC.bell}<div>Henüz kayıt yok.<br>Bildirim geldikçe burada birikecek.</div></div>`;
+      :`<div class="empty">${IC.bell}<div>Henüz kayıt yok.<br>Bildirim geldikçe burada birikecek.</div></div>${diagBox()}`;
     $('#main').innerHTML=h;return;
   }
   let last='';
@@ -442,6 +445,51 @@ function viewStat(){
   $('#main').innerHTML=h;
 }
 
+// ---------- tanılama ----------
+function diagBox(){
+  const s=ST.status;
+  const st=!s.enabled?'<span class="no">Erişim kapalı</span>':s.connected?'<span class="ok">Bağlı</span>':'<span class="no">Bağlanmadı</span>';
+  return `<div class="box" id="diag"><div class="ti" style="margin:0 0 6px">Kayıt çalışıyor mu?</div>
+   <div class="kv">Dinleyici<b>${st}</b></div>
+   <div class="kv">Son yakalanan bildirim<b>${s.lastEvt?ago(s.lastEvt)+' · '+esc(appOf(s.lastPkg)):'hiç yok'}</b></div>
+   <div class="kv">Görülen / kaydedilen<b>${s.seen||0} / ${s.kept||0}</b></div>
+   <div class="kv">Kayıtlı toplam<b>${s.total||0}</b></div>
+   ${s.err?`<div class="kv">Son hata<b style="color:var(--red);font-size:12px">${esc(s.err)}</b></div>`:''}
+   <div style="display:grid;gap:8px;margin-top:10px">
+    <button class="btn w" data-a="dtest">Test bildirimi gönder</button>
+    <button class="btn g w" data-a="drebind">Yeniden bağla</button>
+    <button class="btn g w" data-a="dauto">Otomatik başlatma / arka plan ayarı</button></div></div>`;
+}
+function appOf(p){const a=(ST.apps||[]).find(x=>x.pkg===p);return a?a.app:(p||'')}
+let testing=0;
+function runTest(){
+  if(testing)return;
+  const before=(J(BR.status(),{}).kept)||0;
+  const r=BR.testNotif();
+  if(r==='izin'){toast('Önce bildirim izni ver, sonra tekrar dene');BR.askNotif();return}
+  if(r){toast(r);return}
+  testing=1;toast('Test bildirimi gönderildi, bekleniyor…');
+  setTimeout(()=>{testing=0;refreshStatus();const ok=(ST.status.kept||0)>before;
+    const sh=document.createElement('div');sh.className='sheet';
+    sh.innerHTML=`<div><div class="grab"></div>`+(ok?`<div class="ti" style="font-size:18px;color:var(--grn)">Çalışıyor ✓</div><p style="color:#c3ccd8">Test bildirimi yakalandı ve kaydedildi. Bundan sonra gelen bildirimler de kaydedilecek.</p>`
+     :`<div class="ti" style="font-size:18px;color:var(--red)">Bildirim yakalanmadı</div>
+      <p style="color:#c3ccd8">Telefon, uygulamanın bildirim dinleyicisini başlatmamış. Sırayla dene, her adımdan sonra testi tekrarla:</p>
+      <div class="step"><div class="k">1</div><div><p><b>Yeniden bağla</b> düğmesine bas.</p><button class="btn g" data-a="drebind">Yeniden bağla</button></div></div>
+      <div class="step"><div class="k">2</div><div><p>Bildirim erişiminde Bildirim Defteri'ni <b>kapat, sonra tekrar aç</b>.</p><button class="btn g" data-a="dacc">Bildirim erişimini aç</button></div></div>
+      <div class="step"><div class="k">3</div><div><p><b>Samsung:</b> Pil → Arka plan kullanım sınırları → "Uyku modundaki uygulamalar"dan çıkar. <b>Xiaomi:</b> Otomatik başlatmayı aç.</p><button class="btn g" data-a="dauto">Telefon ayarını aç</button></div></div>
+      <div class="step"><div class="k">4</div><div><p>Hâlâ olmuyorsa telefonu <b>yeniden başlat</b>.</p></div></div>`)+`<button class="btn w" data-a="dtest" style="margin-top:6px">Testi tekrarla</button></div>`;
+    sh.onclick=e=>{if(e.target===sh)return sh.remove();const a=e.target.closest('[data-a]')?.dataset.a;if(a){if(a==='dtest')sh.remove();diagAct(a)}};
+    document.body.appendChild(sh);render();
+  },3000);
+}
+function diagAct(a){
+  if(a==='dtest')runTest();
+  if(a==='drebind'){BR.rebind();toast('Yeniden bağlanıyor…');setTimeout(()=>{refreshStatus();render()},2000)}
+  if(a==='dauto')BR.openAutostart();
+  if(a==='dacc')BR.openAccess();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('#diag [data-a]');if(b)diagAct(b.dataset.a)});
+
 // ---------- ayarlar ----------
 function viewSet(){
   refreshStatus();
@@ -451,6 +499,7 @@ function viewSet(){
    <div class="opt"><div class="l">Bildirim erişimi<small>${s.enabled?'Açık: bildirimler kaydediliyor':'Kapalı: hiçbir şey kaydedilmiyor'}</small></div><span class="${s.enabled?'ok':'no'}">${s.enabled?'Açık':'Kapalı'}</span></div>
    <div class="opt"><div class="l">Pil kısıtlaması<small>${s.battery?'Kaldırıldı: arka planda kapanmaz':'Telefon arka planda uygulamayı kapatabilir'}</small></div>${s.battery?'<span class="ok">Tamam</span>':'<button class="btn g" style="height:38px" data-a="bat">Kaldır</button>'}</div>
    <button class="btn g w" style="margin-top:8px" data-a="acc">Bildirim erişimi ayarını aç</button></div>
+   <div class="sec">Tanılama</div>${diagBox()}
    <div class="sec">Uyarılar</div><div class="box">
    <div class="opt"><div class="l">Silinen mesajda haber ver<small>Biri mesajını silince “Ahmet bir mesaj sildi” bildirimi gelir</small></div><button class="sw ${delN?'on':''}" data-a="deln" aria-label="Silinme uyarısı"></button></div>
    ${s.notif?'':`<div class="opt"><div class="l">Bildirim izni<small class="no" style="font-weight:600">Kapalı: uyarılar gösterilemez</small></div><button class="btn g" style="height:38px" data-a="asknotif">İzin ver</button></div>`}
@@ -569,7 +618,7 @@ window.onResume=()=>{refreshStatus();render()};
 
 // ---------- tarayıcı için sahte köprü (APK'da kullanılmaz) ----------
 function mockBridge(){
-  const now=Date.now(),R=[];let id=0;const pref={days:'60',sysOff:'true',pin:''},ign=new Set();
+  const now=Date.now(),R=[];let id=0,kept=14;const pref={days:'60',sysOff:'true',pin:''},ign=new Set();
   const A={'com.whatsapp':'WhatsApp','org.telegram.messenger':'Telegram','com.instagram.android':'Instagram','com.google.android.gm':'Gmail','com.trendyol.android':'Trendyol','com.android.systemui':'Sistem'};
   const add=(pkg,o,ago)=>R.push(Object.assign({id:++id,pkg,app:A[pkg],title:'',text:'',sub:'',conv:'',sender:'',grp:0,msg:0,img:'',av:'',ts:now-ago*6e4,saved:now-ago*6e4,flag:0,removed:0,why:0,star:0},o));
   add('com.trendyol.android',{title:'Sepetindeki ürün indirimde!',text:'Beğendiğin spor ayakkabı şimdi %30 indirimli. Stoklar tükenmeden al.'},2900);
@@ -591,11 +640,12 @@ function mockBridge(){
   for(const r of R){if(r.conv==='Ahmet')r.av=avt('#8a5cf6');if(r.conv==='zeynep.k')r.av=avt('#e1306c')}
   const vis=f=>R.filter(r=>(!f.pkg||r.pkg===f.pkg)&&(f.conv===undefined||(r.conv||r.title)===f.conv)&&(!f.flag||r.flag==1)&&(!f.star||r.star)&&(!f.msg||r.msg)&&(!f.img||r.img)&&(!f.q||(r.title+r.text+r.app+r.conv+r.sender).toLowerCase().includes(f.q.toLowerCase())));
   return{
-    status:()=>JSON.stringify({notif:!!window.__notif,imgs:R.filter(r=>r.img).length,imgMB:.4,enabled:!window.__noAccess,connected:true,battery:false,sdk:34,total:R.length,today:R.filter(r=>dayName(r.ts)==='Bugün').length,del:R.filter(r=>r.flag==1).length,apps:new Set(R.map(r=>r.pkg)).size,first:R[0]?.ts||0,days:[12,30,22,41,18,27,R.length],hours:[...Array(24)].map((_,i)=>Math.round(20*Math.exp(-((i-20)**2)/18)+3)),top:[['com.whatsapp',48],['com.instagram.android',21],['com.trendyol.android',9],['com.google.android.gm',6]].map(([p,c])=>({pkg:p,app:A[p],cnt:c}))}),
+    status:()=>JSON.stringify({connected:!window.__dead,seen:kept+3,kept,lastEvt:now-5*6e4,lastPkg:'com.whatsapp',err:'',notif:!!window.__notif,imgs:R.filter(r=>r.img).length,imgMB:.4,enabled:!window.__noAccess,battery:false,sdk:34,total:R.length,today:R.filter(r=>dayName(r.ts)==='Bugün').length,del:R.filter(r=>r.flag==1).length,apps:new Set(R.map(r=>r.pkg)).size,first:R[0]?.ts||0,days:[12,30,22,41,18,27,R.length],hours:[...Array(24)].map((_,i)=>Math.round(20*Math.exp(-((i-20)**2)/18)+3)),top:[['com.whatsapp',48],['com.instagram.android',21],['com.trendyol.android',9],['com.google.android.gm',6]].map(([p,c])=>({pkg:p,app:A[p],cnt:c}))}),
     list:f=>{f=JSON.parse(f);let a=vis(f).sort((x,y)=>y.id-x.id);if(f.before)a=a.filter(r=>r.id<f.before);return JSON.stringify(a.slice(0,f.limit||60))},
     apps:()=>JSON.stringify(Object.keys(A).filter(p=>R.some(r=>r.pkg===p)).map(p=>{const a=R.filter(r=>r.pkg===p);return{pkg:p,app:A[p],cnt:a.length,last:Math.max(...a.map(r=>r.ts)),del:a.filter(r=>r.flag==1).length,msg:a.some(r=>r.msg)?1:0,ign:ign.has(p)?1:0}}).sort((a,b)=>b.last-a.last)),
     convs:p=>{const m={};for(const r of R.filter(r=>r.pkg===p).sort((a,b)=>a.id-b.id)){const k=r.conv||r.title;const c=m[k]||(m[k]={conv:k,cnt:0,del:0,grp:r.grp});c.cnt++;c.last=r.ts;c.av=r.av;c.ls=r.sender;c.lt=r.text;if(r.flag==1)c.del++}return JSON.stringify(Object.values(m).sort((a,b)=>b.last-a.last))},
     icon:p=>{const c={'com.whatsapp':'#25D366','org.telegram.messenger':'#2AABEE','com.instagram.android':'#E1306C','com.google.android.gm':'#EA4335','com.trendyol.android':'#F27A1A'}[p]||'#556';return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="${c}"/><text x="24" y="32" font-family="sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">${(A[p]||'?')[0]}</text></svg>`)},
+    testNotif:()=>window.__notif?(window.__dead?'':(setTimeout(()=>{add('com.bilal.bildirimdefteri',{title:'Bildirim Defteri testi',text:'Bu bildirim kaydedildiyse her şey çalışıyor.'},0);kept++;window.onNew()},500),'')):'izin',rebind(){},openAutostart(){},
     notifOk:()=>!!window.__notif,askNotif(){window.__notif=1},saveImg:()=>'Resimler/BildirimDefteri',startTab:()=>'',
     openAccess(){},openAppInfo(){},openBattery(){},openApp:()=>true,copy(){},share(){},
     del:i=>{const k=R.findIndex(r=>r.id==i);if(k>=0)R.splice(k,1)},delApp:p=>{for(let i=R.length-1;i>=0;i--)if(R[i].pkg===p)R.splice(i,1)},delAll:()=>R.length=0,

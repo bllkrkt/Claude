@@ -152,6 +152,12 @@ public class MainActivity extends Activity {
                 o.put("sdk", Build.VERSION.SDK_INT);
                 o.put("maker", Build.MANUFACTURER);
                 o.put("notif", notifOk());
+                SharedPreferences d = getSharedPreferences("tani", Context.MODE_PRIVATE);
+                for (String k : new String[]{"conAt", "discAt", "lastEvt"}) o.put(k, d.getLong(k, 0));
+                o.put("seen", d.getInt("seen", 0));
+                o.put("kept", d.getInt("kept", 0));
+                o.put("lastPkg", d.getString("lastPkg", ""));
+                o.put("err", d.getString("err", ""));
             } catch (Exception ignored) { }
             return o.toString();
         }
@@ -207,6 +213,60 @@ public class MainActivity extends Activity {
                 }
                 return "Resimler/BildirimDefteri";
             } catch (Exception e) { return ""; }
+        }
+
+        /** Kendi kendine test: bir bildirim gönderir, dinleyici yakalarsa listeye düşer. "" = gönderildi, "izin" = bildirim izni yok. */
+        @JavascriptInterface
+        public String testNotif() {
+            if (!notifOk()) return "izin";
+            try {
+                android.app.NotificationManager nm = getSystemService(android.app.NotificationManager.class);
+                if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel("test") == null)
+                    nm.createNotificationChannel(new android.app.NotificationChannel("test", "Test", android.app.NotificationManager.IMPORTANCE_DEFAULT));
+                Bundle ex = new Bundle();
+                ex.putBoolean("bd_test", true);
+                android.app.Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new android.app.Notification.Builder(MainActivity.this, "test")
+                        : new android.app.Notification.Builder(MainActivity.this);
+                b.setSmallIcon(R.drawable.ic_stat).setContentTitle("Bildirim Defteri testi")
+                        .setContentText("Bu bildirim kaydedildiyse her şey çalışıyor. Saat " + new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(new java.util.Date()))
+                        .setExtras(ex).setAutoCancel(true).setColor(0xFF1F6FEB);
+                if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(15000);
+                nm.notify(4242, b.build());
+                return "";
+            } catch (Exception e) { return "hata: " + e; }
+        }
+
+        /** Dinleyiciyi sistemden ayırıp yeniden bağlar (bazı telefonlarda servis takılı kalıyor). */
+        @JavascriptInterface
+        public void rebind() {
+            try {
+                android.content.pm.PackageManager pm = getPackageManager();
+                ComponentName cn = new ComponentName(MainActivity.this, Dinleyici.class);
+                pm.setComponentEnabledSetting(cn, android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED, android.content.pm.PackageManager.DONT_KILL_APP);
+                pm.setComponentEnabledSetting(cn, android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED, android.content.pm.PackageManager.DONT_KILL_APP);
+                if (Build.VERSION.SDK_INT >= 24) NotificationListenerService.requestRebind(cn);
+            } catch (Exception ignored) { }
+        }
+
+        /** Telefon markasına göre otomatik başlatma / arka plan ayarı. */
+        @JavascriptInterface
+        public void openAutostart() {
+            String[][] c = {
+                    {"com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"},
+                    {"com.samsung.android.lool", "com.samsung.android.sm.battery.ui.BatteryActivity"},
+                    {"com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"},
+                    {"com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"},
+                    {"com.oplus.battery", "com.oplus.startupapp.view.StartupAppListActivity"},
+                    {"com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+                    {"com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"}};
+            for (String[] x : c) {
+                try {
+                    Intent i = new Intent().setComponent(new ComponentName(x[0], x[1])).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(i);
+                    return;
+                } catch (Exception ignored) { }
+            }
+            openAppInfo();
         }
 
         @JavascriptInterface

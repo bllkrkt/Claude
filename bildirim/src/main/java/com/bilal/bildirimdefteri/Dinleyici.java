@@ -52,9 +52,13 @@ public class Dinleyici extends NotificationListenerService {
     /** Profil resmi en fazla saatte bir yenilenir. */
     private final Map<String, Long> avAt = new HashMap<>();
 
+    /** Tanılama: ne zaman bağlandı, son gelen bildirim, kaç tane görüldü/kaydedildi, son hata. */
+    private SharedPreferences diag() { return getSharedPreferences("tani", Context.MODE_PRIVATE); }
+
     @Override
     public void onListenerConnected() {
         connected = true;
+        diag().edit().putLong("conAt", System.currentTimeMillis()).apply();
         // Bağlanınca ekranda duranları da kaydet (uygulama sonradan açıldıysa kaçmasın).
         try {
             StatusBarNotification[] a = getActiveNotifications();
@@ -66,6 +70,7 @@ public class Dinleyici extends NotificationListenerService {
     @Override
     public void onListenerDisconnected() {
         connected = false;
+        diag().edit().putLong("discAt", System.currentTimeMillis()).apply();
         if (Build.VERSION.SDK_INT >= 24) {
             try { requestRebind(new android.content.ComponentName(this, Dinleyici.class)); } catch (Exception ignored) { }
         }
@@ -73,7 +78,18 @@ public class Dinleyici extends NotificationListenerService {
 
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
-        try { if (handle(sbn)) ping(); } catch (Exception ignored) { }
+        connected = true;
+        SharedPreferences d = diag();
+        SharedPreferences.Editor e = d.edit().putLong("lastEvt", System.currentTimeMillis())
+                .putString("lastPkg", String.valueOf(sbn.getPackageName())).putInt("seen", d.getInt("seen", 0) + 1);
+        try {
+            if (handle(sbn)) { e.putInt("kept", d.getInt("kept", 0) + 1); ping(); }
+        } catch (Throwable t) {
+            StackTraceElement[] st = t.getStackTrace();
+            e.putString("err", new java.text.SimpleDateFormat("dd.MM HH:mm", java.util.Locale.US).format(new java.util.Date())
+                    + " · " + t + (st.length > 0 ? " @ " + st[0] : ""));
+        }
+        e.apply();
     }
 
     @Override
@@ -108,9 +124,11 @@ public class Dinleyici extends NotificationListenerService {
     /** true = yeni bir şey kaydedildi. */
     private boolean handle(StatusBarNotification sbn) {
         String pkg = sbn.getPackageName();
-        if (pkg == null || pkg.equals(getPackageName())) return false;
+        if (pkg == null) return false;
         Notification n = sbn.getNotification();
         if (n == null) return false;
+        // Kendi bildirimlerimizi kaydetme; sadece Ayarlar'daki "Test bildirimi" hariç.
+        if (pkg.equals(getPackageName()) && (n.extras == null || !n.extras.getBoolean("bd_test", false))) return false;
         int fl = n.flags;
         // Kalıcı/servis bildirimleri (müzik çalar, indirme, VPN…) ve grup özetleri gürültü.
         if ((fl & Notification.FLAG_ONGOING_EVENT) != 0 || (fl & Notification.FLAG_FOREGROUND_SERVICE) != 0) return false;
