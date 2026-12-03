@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+<!-- defter -->
+<path android:fillColor="#FFF4F7FB" android:pathData="M36,30 h32 a4,4 0 0 1 4,4 v42 a4,4 0 0 1 -4,4 h-32 a4,4 0 0 1 -4,-4 v-42 a4,4 0 0 1 4,-4z"/>
+<path android:fillColor="#FFB9C7DB" android:pathData="M38,30 h4 v50 h-4z"/>
+<path android:fillColor="#FF8AA0BE" android:pathData="M47,44 h18 v3 h-18z M47,52 h18 v3 h-18z M47,60 h12 v3 h-12z"/>
+<!-- zil rozeti -->
+<path android:fillColor="#FFFFB020" android:pathData="M72,26 m-11,0 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0"/>
+<path android:fillColor="#FF0B2E6B" android:pathData="M72,19 c-3.5,0 -5.5,2.6 -5.5,6 v4 l-2,2.5 h15 l-2,-2.5 v-4 c0,-3.4 -2,-6 -5.5,-6z M70,33 h4 a2,2 0 0 1 -4,0z"/>
+</vector>
