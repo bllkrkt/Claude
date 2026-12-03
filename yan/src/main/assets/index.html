@@ -317,13 +317,13 @@ button{font-family:inherit;cursor:pointer}
    Tek dosya: Canvas 2D çizim + sabit adımlı (60/sn) fizik + dokunmatik kontroller.
    Kayıt: localStorage 'efsane-yolu-v1'. Yeni alan eklerken fresh() içine varsayılan koy.
    ============================================================ */
-const VER='25.0';
+const VER='26.0';
 const BR=window.AndroidBridge||null;
 const SKEY='efsane-yolu-v1';
 function fresh(){return{v:1,lang:'tr',snd:1,mus:1,vib:1,gold:0,uid:2,
   inv:[{id:1,s:'w',r:0,b:0,p:0,atk:3,hp:0,crit:0,u:0}],eq:{w:1,h:0,a:0,b:0,r:0,c:0},plv:1,xp:0,dif:1,cls:'war',skin:'',skins:{},ach:{},cnt:{},sk:{},oz:0,bagX:0,pets:{},pet:'',tro:{},
   lvs:Array.from({length:27},lvF),cur:0,kills:0,seen:{},pages:[],fl:{},endl:{floor:1,best:0,seed:(Math.random()*1e6)|0}}}
-function lvF(){return{cp:-1,done:0,best:0,chest:[],coin:[],star:0,dth:0,rt:0,sk:0}}
+function lvF(){return{cp:-1,done:0,best:0,chest:[],coin:[],star:0,dth:0,rt:0,sk:0,sf:0}}
 let SV=fresh();
 try{const o=JSON.parse(localStorage.getItem(SKEY)||'null');if(o&&typeof o==='object'){const f=fresh();SV=Object.assign(f,o);if(o.lv&&!o.lvs)SV.lvs=[o.lv];delete SV.lv;SV.lvs=Array.from({length:27},(_,i)=>i).map(i=>Object.assign(lvF(),(SV.lvs||[])[i]||{}));SV.eq=Object.assign({w:0,h:0,a:0,b:0,r:0,c:0},o.eq||{});if(!Array.isArray(SV.inv))SV.inv=f.inv;if(o.plv==null){let x=(SV.kills|0)*6,l=1;while(l<60&&x>=Math.round(40+25*l+6*l*l)){x-=Math.round(40+25*l+6*l*l);l++}SV.plv=l;SV.xp=x}if(!o.pets){const pm={peri:0,baykus:1,ejder:2};for(const k in pm)if(SV.lvs[pm[k]].done)SV.pets[k]=1;if(SV.lvs[9].done)SV.pets.golgek=1;if(SV.pets.peri)SV.pet='peri'}if(!SV.sk||typeof SV.sk!=='object')SV.sk={};if(!SV.pets||typeof SV.pets!=='object')SV.pets={}}}catch(e){}
 let CH=Math.min(21,SV.cur|0),LV=SV.lvs[CH];
@@ -2512,13 +2512,13 @@ function drawK(){if(P.shb>0&&!P.dead){c.save();c.translate(P.x+9+P.face*14,P.y+1
   for(const e of ENS)if(e.frz>0&&!e.dead){c.fillStyle='#9ad8ff66';c.strokeStyle='#e8f8ff';c.lineWidth=1.5;c.beginPath();c.roundRect(e.x-3,e.y-3,e.w+6,e.h+6,4);c.fill();c.stroke()}
   if(G.frz&&G.frz.t>0){G.frz.t-=1/60;c.strokeStyle='#bff0ff';c.lineWidth=5;c.globalAlpha=G.frz.t*2;c.beginPath();c.arc(G.frz.x,G.frz.y,135*(1-G.frz.t/.45)+10,0,7);c.stroke();c.globalAlpha=1}
   if(L.sec&&L.secExit){const x=L.secExit*TS+16,y=GT*TS;secDoor(x,y,1,true)}
-  if(L.secret&&!L.sec){const x=L.secret.x*TS+16,y=GT*TS,d=Math.abs(P.x+9-x);secDoor(x,y,clamp(1.2-d/220,.12,1),false)}drawKey();drawRunes()}
+  if(L.secret&&!L.sec&&secFound()){const x=L.secret.x*TS+16,y=GT*TS,d=Math.abs(P.x+9-x);secDoor(x,y,clamp(1.2-d/220,.12,1),false)}drawKey();drawRunes()}
 function secDoor(x,y,a,out){c.save();c.globalAlpha=a;c.fillStyle=out?'#5ad8a0':'#2a2238';c.beginPath();c.moveTo(x-16,y);c.lineTo(x-16,y-34);c.quadraticCurveTo(x,y-52,x+16,y-34);c.lineTo(x+16,y);c.fill();
   const g=c.createRadialGradient(x,y-24,2,x,y-24,22);g.addColorStop(0,out?'#d8fff0':'#c890ffcc');g.addColorStop(1,'#0000');c.fillStyle=g;c.fillRect(x-24,y-50,48,50);
   c.strokeStyle=out?'#bfffe0':'#8a6aa8';c.lineWidth=2;c.beginPath();c.moveTo(x-16,y);c.lineTo(x-16,y-34);c.quadraticCurveTo(x,y-52,x+16,y-34);c.lineTo(x+16,y);c.stroke();
   c.fillStyle=out?'#08241a':'#e8c8ff';c.font='bold 16px J,sans-serif';c.textAlign='center';if(!out&&secLocked()){c.fillStyle='#f5c242';c.fillRect(x-6,y-24,12,10);c.strokeStyle='#f5c242';c.lineWidth=2.4;c.beginPath();c.arc(x,y-24,4.5,Math.PI,0);c.stroke();c.fillStyle='#2a2238';c.fillRect(x-1,y-21,2,4)}else c.fillText(out?'↩':'?',x,y-18+Math.sin(G.t*3)*2);c.restore()}
-function stepKey(){const k=L.skey;if(!k||LV.sk||L.sec)return;if(Math.abs(P.x+9-k.x)<20&&Math.abs(P.y+15-k.y)<26){LV.sk=1;sfx('chest');vib(30);parts(k.x,k.y,26,'#ffe27a',220,.6,0);banner(T('GİZLİ ANAHTAR'),T('Gizli kapının kilidi açıldı!'),1800);cntA('key',1);save()}}
-function drawKey(){const k=L.skey;if(!k||LV.sk||L.sec)return;const y=k.y+Math.sin(G.t*3)*3;c.save();const g=c.createRadialGradient(k.x,y,1,k.x,y,20);g.addColorStop(0,'#e8c8ffaa');g.addColorStop(1,'#0000');c.fillStyle=g;c.fillRect(k.x-22,y-22,44,44);
+function stepKey(){const k=L.skey;if(!k||LV.sk||L.sec||!secFound())return;if(Math.abs(P.x+9-k.x)<20&&Math.abs(P.y+15-k.y)<26){LV.sk=1;sfx('chest');vib(30);parts(k.x,k.y,26,'#ffe27a',220,.6,0);banner(T('GİZLİ ANAHTAR'),T('Gizli kapının kilidi açıldı!'),1800);cntA('key',1);save()}}
+function drawKey(){const k=L.skey;if(!k||LV.sk||L.sec||!secFound())return;const y=k.y+Math.sin(G.t*3)*3;c.save();const g=c.createRadialGradient(k.x,y,1,k.x,y,20);g.addColorStop(0,'#e8c8ffaa');g.addColorStop(1,'#0000');c.fillStyle=g;c.fillRect(k.x-22,y-22,44,44);
   c.translate(k.x,y);c.rotate(Math.sin(G.t*2)*.25);c.strokeStyle='#c890ff';c.lineWidth=3;c.beginPath();c.arc(0,-6,5,0,7);c.stroke();c.fillStyle='#c890ff';c.fillRect(-1.5,-1,3,12);c.fillRect(1,6,4,2.4);c.fillRect(1,9.5,3,2.2);
   if(((G.t*3)|0)%4===0){c.fillStyle='#fff';c.fillRect(-7,-12,2,2)}c.restore()}
 /* rün bulmacası: 3 plaka, taşta gösterilen sırayla basılmalı; yanlışta sıfırlanır ve bir düşman doğar */
@@ -2562,7 +2562,7 @@ function secRestore(){const M=G.secM;if(!M)return;L=M.L;LW=M.LW;ENS=M.ENS;PRJ=[]
 function secLeave(){const M=secRestore();if(!M)return;P.x=M.x;P.y=M.y;P.vx=P.vy=0;P.safe={x:P.x,y:P.y};cam.x=M.cam;sfx('blink');toast(T('Gizli odadan çıktın'))}
 function stepSec(){const tb=$('talk');let near=false;stepKey();stepRunes();stepMode();
   if(L.sec){if(Math.abs(P.x+9-(L.secExit*TS+16))<22&&P.on){secLeave();return}}
-  else if(L.secret&&!G.won&&P.on&&Math.abs(P.x+9-(L.secret.x*TS+16))<22)near=true;
+  else if(L.secret&&!G.won&&P.on&&secFound()&&Math.abs(P.x+9-(L.secret.x*TS+16))<22)near=true;
   if(near!==!!G.secNear){G.secNear=near;if(near){tb.style.display='block';tb.textContent=secLocked()?'🔒 '+T('Kilitli kapı'):T('Gizli geçide gir');if(secLocked()&&!G.kHint){G.kHint=1;toast(T('Kapı kilitli. Bu bölümde saklı anahtarı bul!'))}}else if(!G.npc)tb.style.display='none'}}
 /* yoldaş özel gücü: 12 sn'de bir kendiliğinden */
 const PSP={peri:'Şifa: canının %10\'unu doldurur',baykus:'Altın Fırtınası: yakındaki tüm altınları çeker',ejder:'Ateş Nefesi: önündeki düşmanları yakar',golgek:'Gölge Pençesi: en güçlü düşmana büyük kritik vuruş',tilki:'Yıldız Yağmuru: yıldızlar yağdırır'};
@@ -3139,6 +3139,32 @@ function gcStep(B,pcx,bcx,sp){if(B.st==='intro'||B.st==='roar'||B.st==='die')ret
   const dx=B.tx-B.x;B.x+=Math.sign(dx)*Math.min(Math.abs(dx),950*DT);if(Math.random()<.6)parts(B.x+B.w/2,B.y+B.h-4,2,'#d8c8a0',120,.3,200);
   if(ov(P,{x:B.x+8,y:B.y+10,w:B.w-16,h:B.h-10}))hurtP(B.dmg*1.1,pcx<bcx?-1:1);
   if(Math.abs(dx)<4||B.stT<=0){B.st='idle';B.stT=.7/sp;shake(6);sfx('slam');if(B.gcR){sayQ(P,B.gcR,.35,2.4);B.gcR=null}}return true}
+/* ===== v26: gizli geçit gerçekten gizli + menzil dengesi 2 ===== */
+/* Gizli kapı ve anahtarı görünmez; kapının olduğu yerde saldırınca duvar çöker ve geçit ortaya çıkar (bölüm başına kalıcı LV.sf). Yakında ara sıra soluk mor kıvılcım ipucu. */
+function secFound(){return !!(G.secF||LV&&(LV.sf||LV.sk))}
+const S26=[Z('Duvarın ardında bir geçit varmış!|There was a passage behind the wall!'),Z('GİZLİ GEÇİT|SECRET PASSAGE')];
+function secSeek(){if(!L||!L.secret||L.sec||G.won||secFound())return;const x=L.secret.x*TS+16,d=Math.abs(P.x+9-x);if(d>90)return;
+  if(Math.random()<.025)parts(x+rnd(-14,14),GT*TS-rnd(4,40),1,'#c890ff',25,.9,-20);
+  if(d<50&&P.atkT>0){G.secF=1;LV.sf=1;save();sfx('blink');shake(6);vib(40);parts(x,GT*TS-24,34,'#c890ff',260,.7,0);parts(x,GT*TS-6,18,'#a89a80',200,.6,500);banner(T(S26[1]),T(S26[0]),2000)}}
+{const _ss=stepSec;stepSec=function(){secSeek();_ss()}}
+/* Menzil: tam hasar 110 px'e kadar, 300 px'te %50 */
+function rngMul(q){if(!q||q.x0==null)return 1;const d=Math.abs(q.x-q.x0);return d<=110?1:Math.max(.5,1-(d-110)/190*.5)}
+/* Uzaktan vurulan canavar öfkelenir ve oyuncuya koşar (öfkeliyken uzak mermiden %30 az hasar) */
+const NORG={archer:1,imp:1,storm:1,gob:1,mimic:1,spore:1,jelly:1,clock:1};
+const SAYRG=ZA(['Bu ok bana mıydı?!|Was that arrow meant for me?!','Geliyorum, kaçma!|Coming for you, don\'t run!','Uzaktan mı? Şimdi görürsün!|From afar? Now you\'ll see!','Yakın dövüş korkusu teşhis edildi!|Fear of melee diagnosed!','Sen orada dur, ben geliyorum!|Stay right there, I\'m coming!']);
+function rgTrig(e,q){if(q.x0==null||e.t==='boss'||NORG[e.t]||e.dead||e.rg>0||(e.rgC||0)>G.t)return;if(e.t==='spider'&&e.st==='hang')return;
+  if(Math.abs(e.x+e.w/2-P.x-P.w/2)<150)return;e.rg=1.9;e.rgC=G.t+4;ftxt(e.x+e.w/2,e.y-10,'!','#ff5a4a',true);if(e.t==='bat'&&e.st!=='dive'){e.st='dive';e.stT=2.2}if(Math.random()<.35)say(e,pickN(SAYRG,'rg'),1.8)}
+function rgStep(){const pcx=P.x+P.w/2,pcy=P.y+P.h/2;for(const e of ENS){if(e.dead||!(e.rg>0))continue;e.rg-=DT;if(e.stun>0)continue;
+  const dx=pcx-e.x-e.w/2,dir=Math.sign(dx)||1;if(Math.abs(dx)<24){e.rg=0;continue}e.face=dir;
+  if(e.fly){e.x+=dir*240*DT;e.y+=clamp(pcy-e.y-e.h/2,-160,160)*DT}else moveX(e,dir*235*DT);
+  if(Math.random()<.35)parts(e.x+e.w/2,e.y+e.h-2,1,'#ff8a6a',60,.3,100)}}
+{const _se=stepEnemies;stepEnemies=function(){_se();rgStep()}}
+{const _de=drawEnemy;drawEnemy=function(e){if(e.rg>0&&!e.dead){c.save();c.globalAlpha=.35+.2*Math.sin(G.t*20);const g=c.createRadialGradient(e.x+e.w/2,e.y+e.h/2,2,e.x+e.w/2,e.y+e.h/2,e.w);g.addColorStop(0,'#ff4a3a');g.addColorStop(1,'#ff4a3a00');c.fillStyle=g;c.fillRect(e.x-e.w/2,e.y-e.h/2,e.w*2,e.h*2);c.restore()}_de(e)}}
+/* Boss: oyuncu uzaktayken mermilere karşı kalkan (%50 hasar) */
+function pHit(e,q,d){let m=1;if(q.x0!=null){if(e.rg>0)m*=.7;if(e.t==='boss'&&Math.abs(e.x+e.w/2-P.x-P.w/2)>200){m*=.5;e.shT=.5}}rgTrig(e,q);
+  const crit=Math.random()*100<P.crit;d=(d||q.dmg)*m*rngMul(q)*(crit?1+(P.cd||80)/100:1)*rnd(.92,1.08)*(e.t==='boss'?1+(P.bossM||0)/100:1);
+  hurtE(e,d,crit,Math.sign(q.vx)||P.face,q.t==='pf'||q.t==='mt');onHitE(e,d);addCmb();gainEn((q.t==='pr'||q.t==='mt'?1:6)*(CK()==='mag'?1+.15*SR('mana'):1));if(e.t==='boss')bossbar()}
+{const _db=drawBoss;drawBoss=function(B){_db(B);if(B.shT>0){B.shT-=1/60;c.save();c.globalAlpha=Math.min(1,B.shT*2)*.55;c.strokeStyle='#9ad8ff';c.lineWidth=3;c.fillStyle='#9ad8ff22';c.beginPath();c.ellipse(B.x+B.w/2,B.y+B.h/2,B.w*.72,B.h*.68,0,0,7);c.fill();c.stroke();c.restore()}}}
 Object.assign(ACT,ACT13,ACT14);Object.assign(SCR,SCR14);loadScr();loadChapter(CH);resize();applyUI();goTitle();requestAnimationFrame(frame);
 </script>
 </body>

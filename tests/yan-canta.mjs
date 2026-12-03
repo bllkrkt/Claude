@@ -118,6 +118,8 @@ for (const ch of [12, 13, 14, 15, 16, 17, 22, 23, 24]) {
   if (ch === 12) {
     const c0 = await ev(() => __T.LV.chest.length);
     await ev(() => { window.__g0 = setInterval(() => { __T.P.inv = 5; __T.P.hp = __T.P.mhp; }, 50); __T.tp(__T.L.secret.x); }); await wait(400);
+    check(await ev(() => getComputedStyle(document.getElementById('talk')).display === 'none' && !secFound()), 'gizli kapı saldırmadan göründü');
+    await ev(() => { __T.P.atkT = .2; }); await wait(300);
     check(await ev(() => getComputedStyle(document.getElementById('talk')).display !== 'none'), 'gizli kapı düğmesi yok');
     check(await ev(() => !!__T.L.skey && !__T.LV.sk), 'gizli anahtar yok');
     await pg.click('#talk'); await wait(300); check(await ev(() => !__T.L.sec), 'kilitli kapıdan girildi');
