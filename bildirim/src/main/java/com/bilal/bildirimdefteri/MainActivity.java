@@ -341,6 +341,12 @@ public class MainActivity extends Activity {
         public void delApp(String pkg) { Db.get(MainActivity.this).delApp(pkg); }
 
         @JavascriptInterface
+        public void unflag(long id) { Db.get(MainActivity.this).unflag(id); }
+
+        @JavascriptInterface
+        public int unflagAll() { return Db.get(MainActivity.this).unflagAll(); }
+
+        @JavascriptInterface
         public void delAll() { Db.get(MainActivity.this).delAll(); }
 
         @JavascriptInterface

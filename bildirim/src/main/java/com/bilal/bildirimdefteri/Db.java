@@ -79,6 +79,24 @@ public class Db extends SQLiteOpenHelper {
         return getWritableDatabase().update("n", v, "hash=? AND flag=0", new String[]{hash});
     }
 
+    /** Aynı sohbet + gönderen + metin, 10 dk içinde kayıtlıysa {id, hash}. */
+    public synchronized String[] findMsg(String pkg, String conv, String sender, String text, long ts) {
+        try (Cursor c = getReadableDatabase().rawQuery("SELECT id, hash FROM n WHERE pkg=? AND IFNULL(conv,'')=? AND IFNULL(sender,'')=? AND text=? AND ts>? AND ts<? ORDER BY id DESC LIMIT 1",
+                new String[]{pkg, conv, sender, text, String.valueOf(ts - 600000), String.valueOf(ts + 600000)})) {
+            return c.moveToFirst() ? new String[]{String.valueOf(c.getLong(0)), c.getString(1)} : null;
+        }
+    }
+
+    public synchronized int unflag(long id) {
+        return getWritableDatabase().update("n", vals("flag", 0), "id=" + id, null);
+    }
+
+    public synchronized int unflagAll() {
+        return getWritableDatabase().update("n", vals("flag", 0), "flag=1", null);
+    }
+
+    private static ContentValues vals(String k, int v) { ContentValues c = new ContentValues(); c.put(k, v); return c; }
+
     public synchronized long idByHash(String h) {
         try (Cursor c = getReadableDatabase().query("n", new String[]{"id"}, "hash=?", new String[]{h}, null, null, "id DESC", "1")) {
             return c.moveToFirst() ? c.getLong(0) : -1;
@@ -189,7 +207,8 @@ public class Db extends SQLiteOpenHelper {
             String l = "%" + q + "%";
             for (int i = 0; i < 5; i++) a.add(l);
         }
-        if (f.optInt("flag", 0) == 1) w.append(" AND flag=1");
+        int fl = f.optInt("flag", 0);
+        if (fl > 0) w.append(" AND flag=" + fl);
         if (f.optInt("star", 0) == 1) w.append(" AND star=1");
         if (f.optInt("msg", 0) == 1) w.append(" AND msg=1");
         if (f.optInt("img", 0) == 1) w.append(" AND img IS NOT NULL");
@@ -292,6 +311,17 @@ public class Db extends SQLiteOpenHelper {
                 }
             }
             o.put("top", top);
+            JSONArray ppl = new JSONArray();
+            try (Cursor c = d.rawQuery("SELECT pkg, MAX(app), IFNULL(sender,''), COUNT(*) FROM n WHERE msg=1 AND ts>=? AND IFNULL(sender,'')<>'' AND sender<>'Sen'" +
+                    " GROUP BY pkg, sender ORDER BY COUNT(*) DESC LIMIT 8", new String[]{String.valueOf(today - 6 * 86400000L)})) {
+                while (c.moveToNext()) {
+                    JSONObject t = new JSONObject();
+                    t.put("pkg", c.getString(0)); t.put("app", c.getString(1)); t.put("who", c.getString(2)); t.put("cnt", c.getLong(3));
+                    ppl.put(t);
+                }
+            }
+            o.put("ppl", ppl);
+            o.put("edit", one(d, "SELECT COUNT(*) FROM n WHERE flag=3", null));
         } catch (Exception ignored) { }
         return o;
     }

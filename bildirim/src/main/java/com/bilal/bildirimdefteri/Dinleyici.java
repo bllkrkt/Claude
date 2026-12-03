@@ -46,7 +46,42 @@ public class Dinleyici extends NotificationListenerService {
             Pattern.CASE_INSENSITIVE);
 
     /** Bildirim anahtarı → o anda bildirimde görünen mesajlar (hash → zaman). */
-    private final Map<String, LinkedHashMap<String, Long>> shown = new HashMap<>();
+    private static class Shown { LinkedHashMap<String, Long> t; HashMap<String, String> h; HashMap<String, Boolean> me; }
+    private final Map<String, Shown> shown = new HashMap<>();
+
+    /** Silinme şüphesi: 8 sn bekler; bu sırada kullanıcı o uygulamanın bildirimine dokunursa/yanıtlarsa iptal. */
+    private static class Sus { String pkg, app, key, ck, hash; long at; }
+    private final ArrayList<Sus> sus = new ArrayList<>();
+    private final HashMap<String, Long> touched = new HashMap<>();
+    private final android.os.Handler hd = new android.os.Handler(android.os.Looper.getMainLooper());
+    private static final long WAIT = 8000, NEAR = 12000;
+
+    private void touch(String pkg) {
+        long now = System.currentTimeMillis();
+        touched.put(pkg, now);
+        for (int i = sus.size() - 1; i >= 0; i--) if (sus.get(i).pkg.equals(pkg) && now - sus.get(i).at < NEAR) sus.remove(i);
+    }
+
+    private void suspect(String pkg, String app, String key, String ck, String hash) {
+        if (hash == null) return;
+        Long t = touched.get(pkg);
+        long now = System.currentTimeMillis();
+        if (t != null && now - t < NEAR) return;
+        Sus x = new Sus();
+        x.pkg = pkg; x.app = app; x.key = key; x.ck = ck; x.hash = hash; x.at = now;
+        sus.add(x);
+        hd.postDelayed(() -> confirm(x), WAIT);
+    }
+
+    private void confirm(Sus x) {
+        if (!sus.remove(x)) return;
+        Long t = touched.get(x.pkg);
+        if (t != null && Math.abs(t - x.at) < NEAR) return;
+        try {
+            SharedPreferences p = getSharedPreferences("ayar", Context.MODE_PRIVATE);
+            if (Db.get(this).flagHash(x.hash, 1) > 0) { alertDeleted(p, x.app, x.hash); ping(); }
+        } catch (Exception ignored) { }
+    }
     private final Map<String, String> names = new HashMap<>();
     private int sincePrune = 0;
     /** Profil resmi en fazla saatte bir yenilenir. */
@@ -97,6 +132,8 @@ public class Dinleyici extends NotificationListenerService {
         try {
             String key = sbn.getKey();
             shown.remove(key);
+            // Kullanıcı dokundu/kaydırdı/temizledi ya da uygulama bildirimi kaldırdı (okundu): yakın zamandaki şüpheler yanlış alarm.
+            touch(sbn.getPackageName());
             // 8 = REASON_APP_CANCEL, 9 = REASON_APP_CANCEL_ALL: uygulama bildirimi kendisi geri çekti.
             Db.get(this).markRemoved(key, reason);
         } catch (Exception ignored) { }
@@ -159,8 +196,19 @@ public class Dinleyici extends NotificationListenerService {
         if (msgs != null && msgs.length > 0) {
             // Mesajlaşma uygulaması (WhatsApp, Telegram, Instagram, SMS…): her mesajı ayrı kaydet.
             if (conv.isEmpty()) conv = title;
-            LinkedHashMap<String, Long> cur = new LinkedHashMap<>();
-            ArrayList<Object[]> fresh = new ArrayList<>();
+            String self = s(x.getCharSequence("android.selfDisplayName"));
+            if (Build.VERSION.SDK_INT >= 28) {
+                try {
+                    Object mu0 = x.getParcelable("android.messagingUser");
+                    if (mu0 instanceof android.app.Person) self = s(((android.app.Person) mu0).getName());
+                } catch (Exception ignored) { }
+            }
+            // Bildirimden yanıt verildiyse sistem bu geçmişi ekler: kullanıcı dokundu demektir.
+            boolean replied = x.getCharSequenceArray("android.remoteInputHistory") != null;
+            LinkedHashMap<String, Long> cur = new LinkedHashMap<>();   // içerik kimliği → zaman
+            HashMap<String, String> hashOf = new HashMap<>();          // içerik kimliği → veritabanı hash
+            HashMap<String, Boolean> mine = new HashMap<>();
+            int fresh = 0;
             for (Parcelable pa : msgs) {
                 if (!(pa instanceof Bundle)) continue;
                 Bundle b = (Bundle) pa;
@@ -173,7 +221,10 @@ public class Dinleyici extends NotificationListenerService {
                         if (person instanceof android.app.Person) snd = s(((android.app.Person) person).getName());
                     } catch (Exception ignored) { }
                 }
-                if (snd.isEmpty()) snd = grp ? "" : conv;
+                // Gönderensiz mesaj = telefonun sahibi (MessagingStyle kuralı), ya da adı "ben" adıyla aynı.
+                boolean me = (snd.isEmpty() && !self.isEmpty()) || (!self.isEmpty() && snd.equals(self));
+                if (me) snd = "Sen";
+                else if (snd.isEmpty()) snd = grp ? "" : conv;
                 Uri mu = null;
                 String mime = b.getString("type", "");
                 if (mime != null && mime.startsWith("image/")) {
@@ -181,43 +232,64 @@ public class Dinleyici extends NotificationListenerService {
                 }
                 if (mt.isEmpty() && mu != null) mt = "📷";
                 if (mt.isEmpty()) continue;
-                String h = pkg + "|" + conv + "|" + snd + "|" + time + "|" + mt.hashCode();
-                cur.put(h, time);
-                ContentValues v = base(pkg, app, title, mt, sub, conv, snd, grp, true, time, now, key, h);
-                long id = db.add(v, 0);
+                String ck = conv + "|" + snd + "|" + mt.hashCode();
+                cur.put(ck, time);
+                mine.put(ck, me);
+                // Aynı mesaj farklı zaman damgasıyla yeniden gelirse (uygulama bildirimi yeniden kurdu) tekrar yazma.
+                String[] ex = db.findMsg(pkg, conv, snd, mt, time);
+                long id;
+                String h;
+                if (ex != null) { id = -1; h = ex[1]; }
+                else {
+                    h = pkg + "|" + conv + "|" + snd + "|" + time + "|" + mt.hashCode();
+                    id = db.add(base(pkg, app, title, mt, sub, conv, snd, grp, true, time, now, key, h), 0);
+                }
+                hashOf.put(ck, h);
                 if (mu != null) {
-                    long rid = id > 0 ? id : db.idByHash(h);
+                    long rid = id > 0 ? id : (ex != null ? Long.parseLong(ex[0]) : db.idByHash(h));
                     if (rid > 0 && !db.hasImg(rid) && saveUri(rid, mu)) saved = true;
                 }
                 if (id > 0) {
                     saved = true;
-                    fresh.add(new Object[]{h, time});
+                    fresh++;
+                    if (me) replied = true;
                     if (DELETED.matcher(mt).matches()) {
                         db.flagHash(h, 2);
-                        db.flagLastFrom(pkg, conv, snd, id);
-                    } else checkWords(p, app, snd.isEmpty() ? conv : snd, mt);
+                        if (!me) db.flagLastFrom(pkg, conv, snd, id);
+                    } else if (!me) checkWords(p, app, snd.isEmpty() ? conv : snd, mt);
                 }
             }
-            // Silinen mesaj tahmini: bildirim güncellendi ve önceden görünen bir mesaj kayboldu.
-            LinkedHashMap<String, Long> old = shown.get(key);
+            if (replied) touch(pkg);
+            // Silinen mesaj tahmini (v1.3: yanlış alarmlara karşı sıkı):
+            Shown old = shown.get(key);
             if (old != null) {
+                ArrayList<String> gone = new ArrayList<>();
+                int overlap = 0;
+                for (String k : old.t.keySet()) { if (cur.containsKey(k)) overlap++; else gone.add(k); }
                 long oldestKept = Long.MAX_VALUE;
                 for (Long t : cur.values()) oldestKept = Math.min(oldestKept, t);
-                for (Map.Entry<String, Long> e : old.entrySet()) {
-                    if (cur.containsKey(e.getKey())) continue;
-                    // Aynı kişi + aynı zamanlı yeni metin geldiyse mesaj silinmedi, DÜZENLENDİ: eski hâli işaretle.
-                    String pre = e.getKey().substring(0, e.getKey().lastIndexOf('|') + 1);
-                    boolean edit = false;
-                    for (String k : cur.keySet()) if (k.startsWith(pre)) { edit = true; break; }
-                    if (edit) { db.flagHash(e.getKey(), 3); continue; }
-                    // Yeni mesaj gelmediyse ya da kaybolan mesajdan daha eski bir mesaj hâlâ duruyorsa
-                    // bu "liste doldu, en eski düştü" değil: mesaj geri çekilmiş.
-                    if (fresh.isEmpty() || oldestKept <= e.getValue()) {
-                        if (!cur.isEmpty() && db.flagHash(e.getKey(), 1) > 0) alertDeleted(p, app, e.getKey());
+                // Önceki mesajların HİÇBİRİ kalmadıysa liste sıfırlanmıştır (okundu / yanıt / yeniden kurma): silme değil.
+                if (overlap > 0 && !replied) {
+                    for (String k : gone) {
+                        // Aynı kişi + aynı zamanlı başka metin → DÜZENLEME.
+                        String pre = k.substring(0, k.lastIndexOf('|') + 1);
+                        boolean edit = false;
+                        long tk = old.t.get(k);
+                        for (Map.Entry<String, Long> c : cur.entrySet())
+                            if (c.getKey().startsWith(pre) && c.getValue() == tk && !old.t.containsKey(c.getKey())) { edit = true; break; }
+                        if (edit) { db.flagHash(old.h.get(k), 3); continue; }
+                        if (Boolean.TRUE.equals(old.me.get(k))) continue;   // kendi mesajın
+                        // Yeni mesaj geldiyse ve kaybolan en eskilerdense: liste doldu, en eski düştü.
+                        if (fresh > 0 && oldestKept > tk) continue;
+                        if (gone.size() <= 2) suspect(pkg, app, key, k, old.h.get(k));
                     }
                 }
             }
-            shown.put(key, cur);
+            // Daha önce şüphelenilen mesaj geri geldiyse şüpheyi kaldır.
+            for (int i = sus.size() - 1; i >= 0; i--) if (sus.get(i).key.equals(key) && cur.containsKey(sus.get(i).ck)) sus.remove(i);
+            Shown ns = new Shown();
+            ns.t = cur; ns.h = hashOf; ns.me = mine;
+            shown.put(key, ns);
         } else {
             CharSequence[] lines = x.getCharSequenceArray(Notification.EXTRA_TEXT_LINES);
             if (lines != null && lines.length > 0 && text.length() < 2) {
