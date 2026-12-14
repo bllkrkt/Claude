@@ -9,6 +9,7 @@ Kullanıcı birçok ayrı oturumda çalıştı; her oturum kendi `ccr-…` dalı
 - **Gece Kaçağı** (`yaris/`, yarış oyunu, v16 ara kayıt) → `ccr-5bcb1917-vp0qbl` (bu dala henüz birleştirilmedi; v6/v12 dalları bunun içinde).
 - **Kamera+** (`kamera/`, v5) → `ccr-8e1f7b10-cbpyzi` (birleştirilmedi).
 - **Bildirim Defteri** (`bildirim/`, v1.2, bildirim kaydedici) → bu dal (2026-11-30'da `ccr-0497fb75-9u8ulk`'ten ileri sarıldı).
+- **Demirci Ocağı** (dikey Android oyunu, Capacitor + Vite + TypeScript, v1.1) → BU DEPODA DEĞİL, ayrı depo **`bllkrkt/demirci-ocagi`** (dal `main`). Yeni oturumda o depoyu ekle (`add_repo` owner `bllkrkt`, repo `demirci-ocagi`, erişim `push`), klonla ve önce oradaki `CLAUDE.md`'yi (Güncel durum) ve `KURALLAR.md`'yi oku. APK'yı GitHub Actions `surum-<versionCode>` Release'ine koyar.
 - **Arşivim** (`arsiv/`, v1.0, Instagram ZIP görüntüleyici) → `ccr-a186df2d-81q5w5` (birleştirilmedi).
 - Birleştirmeyen dallarda `CLAUDE.md` ve `settings.gradle` çakışır: ikisinde de bölümleri/`include` satırlarını yan yana tut, hiçbirini silme. Diğer `ccr-…` dalları bu dalın gerisinde kalmış eski kopyalar.
 - İş bitince kendi dalına gönder ve kullanıcı isterse varsayılan dala da ileri sar (`git push origin HEAD:claude/android-sdk-apk-setup-eckfhk`, sadece ileri sarma; zorla gönderme yok) ki bir sonraki oturum bulabilsin.
