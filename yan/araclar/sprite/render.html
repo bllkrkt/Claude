@@ -1,0 +1,43 @@
+<body style="margin:0;background:#888"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
+const C=window.CFG;const cell=C.cell,RS=C.ss||2; // süper örnekleme
+const R=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(cell*RS,cell*RS);R.setClearColor(0,0);
+R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.NoToneMapping;
+const S=new THREE.Scene();S.add(new THREE.HemisphereLight(0xfff8ec,0x6a5a70,(C.amb||1.6)));
+const k=new THREE.DirectionalLight(0xfff0d8,(C.key||2.2));k.position.set(4,6,6);S.add(k);const rim=new THREE.DirectionalLight(0xbfe0ff,(C.rim||3));rim.position.set(-4,3,-5);S.add(rim);
+const o=await new FBXLoader().loadAsync(C.file);
+const TL=new THREE.TextureLoader();
+o.traverse(x=>{if(!x.isMesh)return;x.frustumCulled=false;const ms=[].concat(x.material).map(m=>{const n=new THREE.MeshStandardMaterial({color:m.color?m.color.clone().multiplyScalar(C.cbr||1):0xffffff,roughness:.75,metalness:.05});
+ const tn=(C.tex&&C.tex[m.name])||(C.texDir&&C.texDir+m.name+'.png');if(tn&&(C.texAll||/Texture/.test(m.name)||(C.tex&&C.tex[m.name]))){const t=TL.load(tn);t.colorSpace=THREE.SRGBColorSpace;t.flipY=true;n.map=t;n.color.setRGB(C.br||1.5,C.br||1.5,C.br||1.5)}
+ if(C.col&&C.col[m.name])n.color.set(C.col[m.name]); return n});x.material=ms.length>1?ms:ms[0]});
+o.rotation.y=Math.PI/2+(C.rot||0);const G=new THREE.Group();G.add(o);S.add(G);
+const mix=new THREE.AnimationMixer(o);const clip=n=>o.animations.find(a=>a.name.split('|').pop()===n);
+await new Promise(r=>setTimeout(r,600));
+// ölçek: ilk animasyonun ilk karesinde kutu
+const A0=mix.clipAction(clip(C.anims[0].c));A0.play();mix.setTime(0);o.updateMatrixWorld(true);
+const bb=new THREE.Box3().setFromObject(o,true);const hgt=bb.max.y-bb.min.y;const ctrX=(bb.max.x+bb.min.x)/2,ctrZ=(bb.max.z+bb.min.z)/2;
+const wid=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z);const sc=Math.min(C.hpx/hgt,(C.wfit||.82)*C.cell/wid); // dünya birimi başına piksel
+const cam=new THREE.OrthographicCamera(-cell/2/sc,cell/2/sc,cell/2/sc,-cell/2/sc,-5000,5000);
+const yaw=C.yaw??.6,pit=C.pitch??.12;const d=1000;
+const fx=C.ax??.42,fy=C.ay??.9; // ayak hücrede (fx,fy)
+const look=new THREE.Vector3(ctrX,bb.min.y,ctrZ);
+cam.position.set(look.x+Math.sin(yaw)*d*Math.cos(pit),look.y+Math.sin(pit)*d,look.z+Math.cos(yaw)*d*Math.cos(pit));cam.lookAt(look);cam.updateMatrixWorld();
+// kamerayı kaydır: bakılan nokta hücrede (fx,fy)'ye gelsin
+cam.left=-fx*cell/sc;cam.right=(1-fx)*cell/sc;cam.top=fy*cell/sc;cam.bottom=-(1-fy)*cell/sc;cam.updateProjectionMatrix();
+A0.stop();
+const cols=C.cols||8,rows=C.anims.length;const sh=document.createElement('canvas');sh.width=cols*cell;sh.height=rows*cell;const sx=sh.getContext('2d');
+const tmp=document.createElement('canvas');tmp.width=tmp.height=cell;const tx=tmp.getContext('2d');
+const sil=document.createElement('canvas');sil.width=sil.height=cell;const sl=sil.getContext('2d');
+const meta=[];
+for(let r=0;r<rows;r++){const a=C.anims[r];const cl=clip(a.c);if(!cl){meta.push({k:a.k,miss:1});continue}const ac=mix.clipAction(cl);mix.stopAllAction();ac.reset().play();
+ const n=a.n,dur=cl.duration;const t0=(a.t0||0)*dur,t1=(a.t1??1)*dur;
+ for(let i=0;i<n;i++){const tt=t0+(t1-t0)*(a.loop===false?(n>1?i/(n-1):0):i/n);mix.setTime(tt);o.updateMatrixWorld(true);R.render(S,cam);
+  tx.clearRect(0,0,cell,cell);tx.imageSmoothingQuality='high';tx.drawImage(R.domElement,0,0,cell*RS,cell*RS,0,0,cell,cell);
+  // dış hat
+  const ow=C.ow??2;sl.clearRect(0,0,cell,cell);sl.globalCompositeOperation='source-over';sl.drawImage(tmp,0,0);sl.globalCompositeOperation='source-in';sl.fillStyle=C.oc||'#1a1024';sl.fillRect(0,0,cell,cell);sl.globalCompositeOperation='source-over';
+  const X=i*cell,Y=r*cell;sx.save();sx.beginPath();sx.rect(X,Y,cell,cell);sx.clip();
+  for(let q=0;q<12;q++){const an=q/12*Math.PI*2;sx.drawImage(sil,X+Math.cos(an)*ow,Y+Math.sin(an)*ow)}sx.drawImage(tmp,X,Y);sx.restore()}
+ meta.push({k:a.k,n,fps:+(n/((t1-t0)/(a.sp||1))).toFixed(2),loop:a.loop!==false})}
+window.RES={png:sh.toDataURL('image/png'),meta,cell,cols,hpx:C.hpx,ax:fx,ay:fy};
+</script>

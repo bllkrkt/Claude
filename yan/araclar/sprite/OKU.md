@@ -1,0 +1,6 @@
+# Sprite üretimi (v27)
+Quaternius CC0 FBX modellerini (OpenGameArt'tan indir, bu klasörün yanına `dl/` olarak koy) Three.js ile yandan kare kare çeker.
+1. `npm i three@0.160.0` (bu klasörde), `python3 -m http.server 8765`
+2. `node render.mjs heroes.json out` (kahramanlar), `en.json` (düşmanlar), `bo.json` (bosslar). Tek model: 4. argüman `Wolf,Eagle`.
+3. PNG → webp (`quality=88`), adlar `h_`/`e_`/`b_` + model adı, `yan/src/main/assets/spr/`. Meta (`out/meta.json`: hücre, ayak noktası, anim satırı/kare/fps + `h`=hpx) oyundaki `SPM` sabitine gömülür.
+Ayarlar: `yaw` .6 (3/4 önden, sağa bakar), `rot` modelin yönü (kurt -1.5708), `hpx` model yüksekliği (px), `cbr` dokusuz modelde renk çarpanı, `col` malzemeye elle renk.

@@ -1,0 +1,7 @@
+Karakter / canavar sprite'ları (spr/*.webp)
+Quaternius'un 3B modellerinden Three.js ile yandan kare kare çekildi (dış hat ve boyama eklendi).
+Lisans: CC0 1.0 (Kamu malı) — https://quaternius.com
+- RPG Characters (Nov 2020): https://opengameart.org/content/lowpoly-rpg-characters
+- Animated Monster Pack: https://opengameart.org/content/lowpoly-animated-monsters
+- Cute Animated Monsters (Aug 2020): https://opengameart.org/content/textured-cute-monster-pack
+- Animal Pack Vol.2: https://opengameart.org/content/animated-animales-low-poly
