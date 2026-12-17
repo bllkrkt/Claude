@@ -23,9 +23,9 @@ const PROC={
   const dot=new THREE.Mesh(new THREE.BoxGeometry(.1,.08,.04),ex.material);dot.position.set(0,1.02,.14);g.add(dot);return g}
 };
 Object.assign(PROC,PROC2);let o,anims=[];
-if(C.proc){o=PROC[C.proc]()}
+if(C.proc&&!C.parts){o=PROC[C.proc]()}
 else if(C.parts){o=new THREE.Group();const LD=new GLTFLoader(),cache={};
-  for(const p of C.parts){const f=(p.d||C.dir)+p.f+'.gltf';if(!cache[f])cache[f]=await LD.loadAsync(f);const m=cache[f].scene.clone(true);
+  for(const p of C.parts){let m;if(p.proc){m=PROC[p.proc](...(p.a||[]))}else{const f=(p.d||C.dir)+p.f+'.gltf';if(!cache[f])cache[f]=await LD.loadAsync(f);m=cache[f].scene.clone(true)}
    m.traverse(x=>{if(x.isMesh){x.frustumCulled=false;x.material=[].concat(x.material).map(q=>{q=q.clone();const tc=(p.col&&p.col[q.name])||(C.col&&C.col[q.name]);if(tc)q.color.set(tc);if(p.br&&q.color)q.color.multiplyScalar(p.br);else if(C.br&&q.color)q.color.multiplyScalar(C.br);return q});if(x.material.length===1)x.material=x.material[0]}});
    const P=p.p||[0,0,0];m.position.set(P[0],P[1],P[2]);m.rotation.y=p.r||0;if(p.s)m.scale.setScalar(p.s);o.add(m)}}
 else if(/\.gltf$|\.glb$/.test(C.file)){const g=await new GLTFLoader().loadAsync(C.file);o=g.scene;anims=g.animations;

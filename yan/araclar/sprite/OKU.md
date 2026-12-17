@@ -13,3 +13,6 @@ Ayarlar: `yaw` .6 (3/4 önden, sağa bakar), `rot` modelin yönü (kurt -1.5708)
 - `render2.html` artık `parts` (birden çok glTF parçasını konum/dönüş/renk ile birleştirir), `ppm` (sabit piksel/metre), `look` (sabit bakış noktası), `texAll` (FBX'te tüm malzemelere tek doku) destekler; `proc2.js` kodla kurulan modelleri ekler.
 - Köy: `koy/gen.py` (5 bina × 3 kademe + inşaat; çatı dokusunun gri kopyası `Roof_RoundTiles_*_g.gltf` üretilip boyanır), `koy/castle.py` (kale). Paket: Medieval Village MegaKit (`dl/vil/glTF`).
 - Eşya/menü/harita parçaları: `v29_esya.json`, arma `v29_arma.json`.
+
+## v30
+- Köy binaları adlarına göre yeniden: `koy/gen2.py` (Demirhane = ocak + sundurma + örs; Simyacı = dar kule + kazan + şişe rafı; Antrenman = çadır + kukla + hedef; Hazine = tuğla + altın kubbe + sandıklar; Tapınak = çan kulesi + salon). Yeni işlemsel parçalar `proc2.js`: forge, tent, target, dome, spire, brew, flagp, sign. Çıktı `v_<k><1-3>.webp` (416 hücre, ay .86; v_a3/v_m3 .93).
