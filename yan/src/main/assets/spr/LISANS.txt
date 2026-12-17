@@ -7,3 +7,9 @@ Lisans: CC0 1.0 (Kamu malı) — https://quaternius.com
 - Animal Pack Vol.2: https://opengameart.org/content/animated-animales-low-poly
 - Fantasy Props MegaKit (sandık, kasa, fıçı, altın, iksir, anahtar, parşömen, sancak, tezgâh): https://opengameart.org/content/fantasy-props-megakit
 - Ultimate Nature Pack (arka plan ağaçları): https://opengameart.org/content/low-poly-nature-pack-1
+
+v29 eklemeleri:
+- Medieval Village MegaKit (Quaternius, CC0) — köy binaları (v_*) ve kale (v_castle) parçalardan kuruldu. https://opengameart.org/content/medieval-village-megakit
+- Fantasy Props MegaKit (Quaternius, CC0) — çanta, kitap, kese, kupa, para yığını vb. (o_*), silah simgeleri i_sw2/i_axe.
+- RPG Characters (Quaternius, CC0) — silah simgeleri i_bow/i_staff/i_cstaff/i_dagger/i_sword, portreler p_cleric/p_monk.
+- Kodla kurulan modeller (proc2.js): yay mantarı, çöken taş, ateş ızgarası, sarkıt, demir kapı, kanca, rün plakası/yazıtı, fener, kuyu, ok, kask/zırh/çizme/yüzük/tılsım simgeleri, para/öz/kilit, menü simgeleri ve arma.

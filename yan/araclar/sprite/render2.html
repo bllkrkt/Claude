@@ -1,7 +1,7 @@
 <body style="margin:0;background:#888"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
 <script type="module">
 // Statik / dönen / animasyonlu modelden sprite sayfası (FBX, glTF ya da kodla kurulan model)
-import * as THREE from 'three';import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import * as THREE from 'three';import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {PROC2} from './proc2.js';
 const C=window.CFG;const cell=C.cell,RS=2;
 const R=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(cell*RS,cell*RS);R.setClearColor(0,0);
 R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.NoToneMapping;
@@ -22,13 +22,17 @@ const PROC={
   const ex=new THREE.Mesh(new THREE.BoxGeometry(.1,.3,.04),new THREE.MeshStandardMaterial({color:0xffd75a,emissive:0x8a6010}));ex.position.set(0,1.24,.14);g.add(ex);
   const dot=new THREE.Mesh(new THREE.BoxGeometry(.1,.08,.04),ex.material);dot.position.set(0,1.02,.14);g.add(dot);return g}
 };
-let o,anims=[];
+Object.assign(PROC,PROC2);let o,anims=[];
 if(C.proc){o=PROC[C.proc]()}
+else if(C.parts){o=new THREE.Group();const LD=new GLTFLoader(),cache={};
+  for(const p of C.parts){const f=(p.d||C.dir)+p.f+'.gltf';if(!cache[f])cache[f]=await LD.loadAsync(f);const m=cache[f].scene.clone(true);
+   m.traverse(x=>{if(x.isMesh){x.frustumCulled=false;x.material=[].concat(x.material).map(q=>{q=q.clone();const tc=(p.col&&p.col[q.name])||(C.col&&C.col[q.name]);if(tc)q.color.set(tc);if(p.br&&q.color)q.color.multiplyScalar(p.br);else if(C.br&&q.color)q.color.multiplyScalar(C.br);return q});if(x.material.length===1)x.material=x.material[0]}});
+   const P=p.p||[0,0,0];m.position.set(P[0],P[1],P[2]);m.rotation.y=p.r||0;if(p.s)m.scale.setScalar(p.s);o.add(m)}}
 else if(/\.gltf$|\.glb$/.test(C.file)){const g=await new GLTFLoader().loadAsync(C.file);o=g.scene;anims=g.animations;
   o.traverse(x=>{if(x.isMesh){x.frustumCulled=false;const ms=[].concat(x.material);ms.forEach(m=>{if(C.col&&C.col[m.name])m.color.set(C.col[m.name]);if(C.br&&m.color)m.color.multiplyScalar(C.br);m.envMapIntensity=1})}})}
 else{o=await new FBXLoader().loadAsync(C.file);anims=o.animations;const TL=new THREE.TextureLoader();
   o.traverse(x=>{if(!x.isMesh)return;x.frustumCulled=false;const ms=[].concat(x.material).map(m=>{const n=new THREE.MeshStandardMaterial({color:m.color?m.color.clone().multiplyScalar(C.cbr||1):0xffffff,roughness:.8,metalness:0,vertexColors:!!x.geometry.attributes.color&&!!C.vc});
-   const tn=(C.tex&&C.tex[m.name])||(C.texDir&&C.texDir+m.name+'.png');if(tn&&(/Texture/.test(m.name)||(C.tex&&C.tex[m.name]))){const t=TL.load(tn);t.colorSpace=THREE.SRGBColorSpace;n.map=t;n.color.setRGB(C.br||1.5,C.br||1.5,C.br||1.5)}
+   const tn=C.texAll||(C.tex&&C.tex[m.name])||(C.texDir&&C.texDir+m.name+'.png');if(tn&&(C.texAll||/Texture/.test(m.name)||(C.tex&&C.tex[m.name]))){const t=TL.load(tn);t.colorSpace=THREE.SRGBColorSpace;n.map=t;n.color.setRGB(C.br||1.5,C.br||1.5,C.br||1.5)}
    if(C.col&&C.col[m.name])n.color.set(C.col[m.name]);return n});x.material=ms.length>1?ms:ms[0]})}
 o.rotation.y=(C.base??Math.PI/2)+(C.rot||0);if(C.rx)o.rotation.x=C.rx;if(C.rz)o.rotation.z=C.rz;
 const G=new THREE.Group();G.add(o);S.add(G);
@@ -38,9 +42,9 @@ const rows=C.anims||[{k:'s',n:C.n||1}];
 if(rows[0].c&&clip(rows[0].c)){const a=mix.clipAction(clip(rows[0].c));a.play();mix.setTime(rows[0].t0s||0)}
 o.updateMatrixWorld(true);
 const bb=new THREE.Box3().setFromObject(o,true);const hgt=bb.max.y-bb.min.y;const wid=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z);
-const sc=Math.min(C.hpx/hgt,(C.wfit||.82)*cell/wid);
+const sc=C.ppm||Math.min(C.hpx/hgt,(C.wfit||.82)*cell/wid);
 const yaw=C.yaw??.6,pit=C.pitch??.12,d=1000;const fx=C.ax??.5,fy=C.ay??.9;
-const look=new THREE.Vector3((bb.max.x+bb.min.x)/2,bb.min.y,(bb.max.z+bb.min.z)/2);
+const look=C.look?new THREE.Vector3(...C.look):new THREE.Vector3((bb.max.x+bb.min.x)/2,bb.min.y,(bb.max.z+bb.min.z)/2);
 const cam=new THREE.OrthographicCamera(-fx*cell/sc,(1-fx)*cell/sc,fy*cell/sc,-(1-fy)*cell/sc,-5000,5000);
 cam.position.set(look.x+Math.sin(yaw)*d*Math.cos(pit),look.y+Math.sin(pit)*d,look.z+Math.cos(yaw)*d*Math.cos(pit));cam.lookAt(look);cam.updateProjectionMatrix();
 mix.stopAllAction();

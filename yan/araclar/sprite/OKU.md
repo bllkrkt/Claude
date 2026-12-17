@@ -8,3 +8,8 @@ Ayarlar: `yaw` .6 (3/4 önden, sağa bakar), `rot` modelin yönü (kurt -1.5708)
 ## v28 ekleri
 - `render2.html`/`render2.mjs`: glTF (Fantasy Props MegaKit), statik/dönen kare (`spin`, `roll`), kodla kurulan model (`proc`: `gear`, `sign`). Ayarlar `obj.json` (o_ eşyalar), `nat.json` (n_ arka plan ağaçları, Ultimate Nature Pack), `npc.json` (h_cleric, h_monk).
 - glTF dokuları `Exports/glTF/` yanına bağlanmalı (props/Textures/*.png).
+
+## v29
+- `render2.html` artık `parts` (birden çok glTF parçasını konum/dönüş/renk ile birleştirir), `ppm` (sabit piksel/metre), `look` (sabit bakış noktası), `texAll` (FBX'te tüm malzemelere tek doku) destekler; `proc2.js` kodla kurulan modelleri ekler.
+- Köy: `koy/gen.py` (5 bina × 3 kademe + inşaat; çatı dokusunun gri kopyası `Roof_RoundTiles_*_g.gltf` üretilip boyanır), `koy/castle.py` (kale). Paket: Medieval Village MegaKit (`dl/vil/glTF`).
+- Eşya/menü/harita parçaları: `v29_esya.json`, arma `v29_arma.json`.
