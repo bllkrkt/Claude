@@ -4,3 +4,7 @@ Quaternius CC0 FBX modellerini (OpenGameArt'tan indir, bu klasörün yanına `dl
 2. `node render.mjs heroes.json out` (kahramanlar), `en.json` (düşmanlar), `bo.json` (bosslar). Tek model: 4. argüman `Wolf,Eagle`.
 3. PNG → webp (`quality=88`), adlar `h_`/`e_`/`b_` + model adı, `yan/src/main/assets/spr/`. Meta (`out/meta.json`: hücre, ayak noktası, anim satırı/kare/fps + `h`=hpx) oyundaki `SPM` sabitine gömülür.
 Ayarlar: `yaw` .6 (3/4 önden, sağa bakar), `rot` modelin yönü (kurt -1.5708), `hpx` model yüksekliği (px), `cbr` dokusuz modelde renk çarpanı, `col` malzemeye elle renk.
+
+## v28 ekleri
+- `render2.html`/`render2.mjs`: glTF (Fantasy Props MegaKit), statik/dönen kare (`spin`, `roll`), kodla kurulan model (`proc`: `gear`, `sign`). Ayarlar `obj.json` (o_ eşyalar), `nat.json` (n_ arka plan ağaçları, Ultimate Nature Pack), `npc.json` (h_cleric, h_monk).
+- glTF dokuları `Exports/glTF/` yanına bağlanmalı (props/Textures/*.png).
