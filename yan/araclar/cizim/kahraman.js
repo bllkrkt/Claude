@@ -41,7 +41,15 @@ function yuz(D, z, o = {}) { // insan yüzü
 }
 const el = (D, x, c, r = 3) => D.e(x, 0, r, r, c);
 // --- SAVAŞÇI: dik kızıl kahve saç, turuncu atkı, koca kılıç, omuzluk ---
-const kilic = (D, z, o = {}) => { D.p('M4 -3 L25 -2.9 L31.8 0 L25 3 L4 3Z', o.c || '#dfe9f7', { dx: 0, dy: -2.9 }); D.l('M6 -1.2 L25 -1', '#ffffff', 1); D.p('M1.6 -6 Q5.6 -5 5.4 0 Q5.6 5 1.6 6 L.6 3 Q2 0 .6 -3Z', o.k || '#ffc93c'); D.p('M-4 -1.4 h5 v2.8 h-5Z', '#7a4527'); D.e(-4.4, 0, 1.5, 1.5, o.k || '#ffc93c'); if (z.guc) D.isik(20, 0, 13, o.g || '#ffe27a', .6); };
+// Silah kademesi (KAD): 0 sıradan/nadir, 1 epik, 2 efsanevi, 3 mitik ve üstü. Her kademenin sayfası ayrı üretilir (h_war_2 gibi).
+let KAD = 0;
+const kilic2 = (D, z) => {
+  if (KAD === 1) { D.p('M4 -3.6 L23 -4.6 L32.6 0 L23 4.6 L4 3.6Z', '#9fc4ff', { dx: 0, dy: -3 }); D.p('M7 -.9 L25 -1 L27.6 0 L25 1 L7 .9Z', '#5a7af0', D0); D.p('M1.4 -7 Q7.4 -7.4 6.6 -2.4 Q5 0 6.6 2.4 Q7.4 7.4 1.4 7 Q2.6 0 1.4 -7Z', '#e6ecff'); D.e(3.6, 0, 1.9, 1.9, '#b874f5', D0); }
+  if (KAD === 2) { D.p('M4 -3 L9 -5.4 L24 -4.4 L33.4 0 L24 4.4 L9 5.4 L4 3Z', '#fff1b0', { dx: 0, dy: -3 }); D.p('M7 -1.2 L26 -.8 L29 0 L26 .8 L7 1.2Z', '#ffb52e', D0); D.p('M4.6 -2 Q8 -8 1 -11.4 Q3 -7 -.6 -4 L-.6 4 Q3 7 1 11.4 Q8 8 4.6 2Z', '#ffc93c'); D.e(2.4, 0, 2.2, 2.4, '#ff4a6a', D0); D.e(3, -.9, .8, .8, '#ffffff', D0); D.isik(19, 0, 13, '#ffe27a', .4); }
+  if (KAD === 3) { D.p('M4 -3.4 L9 -6.6 L11.6 -4 L17 -7 L19.4 -3.8 L25.4 -5.4 L34 .4 L25 4.6 L20 3.6 L15.6 6.6 L12 4 L7.6 6 L4 3.4Z', '#ff6a3a', { dx: 0, dy: -2.6 }); D.p('M6 -1.6 L14 -2.6 L22 -1.4 L29.4 .3 L21 1.8 L13 1.6 L6 1.6Z', '#ffe27a', D0); D.p('M4.8 -2 L6.4 -9 L.6 -6 L-.8 0 L.6 6 L6.4 9 L4.8 2Z', '#3a2f5e'); D.e(2.2, 0, 2.2, 2.2, '#ffd24a', D0); D.isik(19, 0, 16, '#ff8a3a', .6); }
+  D.p('M-4 -1.4 h4.4 v2.8 h-4.4Z', KAD === 3 ? '#2a1b3d' : '#7a4527'); D.e(-4.6, 0, 1.8, 1.8, ['', '#e6ecff', '#ffc93c', '#ff6a3a'][KAD]); if (z.guc) D.isik(20, 0, 14, ['', '#8ab4ff', '#ffe27a', '#ff6a3a'][KAD], .7);
+};
+const kilic = (D, z, o = {}) => { if (KAD && !o.c) return kilic2(D, z); D.p('M4 -3 L25 -2.9 L31.8 0 L25 3 L4 3Z', o.c || '#dfe9f7', { dx: 0, dy: -2.9 }); D.l('M6 -1.2 L25 -1', '#ffffff', 1); D.p('M1.6 -6 Q5.6 -5 5.4 0 Q5.6 5 1.6 6 L.6 3 Q2 0 .6 -3Z', o.k || '#ffc93c'); D.p('M-4 -1.4 h5 v2.8 h-5Z', '#7a4527'); D.e(-4.4, 0, 1.5, 1.5, o.k || '#ffc93c'); if (z.guc) D.isik(20, 0, 13, o.g || '#ffe27a', .6); };
 const atki = (D, z, b, c, tag) => { const w = Math.sin(z.sc || 0) * 2, h = z.uc > 0 ? 5 : z.uc < 0 ? 12 : 0; D.p(`M-3 ${-24 + b} Q-10 ${-27 + b - h * .6} -15 ${-22 + b + w - h} Q-19 ${-19 + b - w - h} -23 ${-22 + b + w - h * 1.6} Q-21 ${-15 + b - h * 1.4} -15 ${-15.5 + b + w - h * .7} Q-8 ${-17 + b} -2 ${-20 + b}Z`, c, { m: tag }); };
 const atkiBoyun = (D, b, c, tag) => { D.p(`M-7.6 ${-26.4 + b} Q0 ${-22 + b} 8.4 ${-26 + b} L8.8 ${-22.4 + b} Q1 ${-18.4 + b} -7.8 ${-22 + b}Z`, c, { m: tag }); };
 const SAVASCI = {
@@ -53,7 +61,14 @@ const SAVASCI = {
   kolO: (D, z) => { if (!z.sakla) D.g(10.4, 0, z.s || 0, () => kilic(D, z)); D.p('M-3 -3 L8 -2.6 L8 2.8 L-3 3.2Z', '#3d8bfd', { m: 'b' }); el(D, 10, '#8a5533', 3.2); D.p('M-5.4 1.8 Q-5.6 -5.6 1 -5.4 Q5.8 -4.8 5.2 1.8 Q0 4 -5.4 1.8Z', '#c9d6ea'); D.e(0, -1, 1.1, 1.1, '#ffd24a', D0); }
 };
 // --- OKÇU: sivri yeşil kukuleta, tüy, sarı saç, büyük yay, sadak ---
-const yay = (D, z, ger = 0) => { D.l(`M2.4 -18 L${2.4 - ger} 0 L2.4 18`, '#fff3d0', .9); D.p('M1.5 -19 Q12 -11 11 0 Q12 11 1.5 19 L.4 17.2 Q7 9.4 6.6 0 Q7 -9.4 .4 -17.2Z', '#c9813c'); D.p('M6.2 -4 L11.4 -4 L11.4 4 L6.2 4Z', '#6d3f22', { ic: 1 }); if (ger) { D.l(`M${2.4 - ger} 0 L17 0`, '#f4e0b8', 1.5, { dis: 1 }); D.p('M16 -2.6 L22.5 0 L16 2.6Z', '#e8f2ff'); if (z.guc) D.isik(18, 0, 12, '#a8ff7a', .8); } };
+const yay2 = (D, z, ger) => {
+  const [R, R2, T, I] = [0, ['#8fb4ff', '#b874f5', '#dfe8ff', '#8ab4ff'], ['#ffd24a', '#ff4a6a', '#fff6c8', '#ffe27a'], ['#4a2f78', '#ff6a3a', '#ffb46a', '#ff7a3a']][KAD];
+  D.l(`M2 -20 L${2 - ger} 0 L2 20`, T, 1.1); D.p('M1 -21.4 Q5 -19 9 -13 Q13 -7 11.4 0 Q13 7 9 13 Q5 19 1 21.4 L.2 19 Q7.4 10 6.8 0 Q7.4 -10 .2 -19Z', R);
+  if (KAD === 1) D.p('M8.4 -14 L14 -15 L10.6 -9.4Z M8.4 14 L14 15 L10.6 9.4Z', R2); if (KAD === 2) D.p('M7.6 -15 Q15 -19 13.4 -12 Q15.6 -10 11 -7.6Z M7.6 15 Q15 19 13.4 12 Q15.6 10 11 7.6Z', '#fff1b0'); if (KAD === 3) D.p('M5.6 -17 L12.6 -20.6 L10.4 -13.4 L16 -11.4 L11.4 -7Z M5.6 17 L12.6 20.6 L10.4 13.4 L16 11.4 L11.4 7Z', R2);
+  D.p('M5.8 -4.4 L12 -4.4 L12 4.4 L5.8 4.4Z', KAD === 3 ? '#2a1b3d' : '#6d3f22', { ic: 1 }); D.e(9, 0, 1.9, 1.9, R2, D0); D.isik(9, 0, 9 + KAD * 2, I, .2 + KAD * .12);
+  if (ger) { D.l(`M${2 - ger} 0 L17 0`, T, 1.6, { dis: 1 }); D.p('M15.6 -3 L23.4 0 L15.6 3Z', T); D.isik(19, 0, z.guc ? 13 : 8, I, .8); }
+};
+const yay = (D, z, ger = 0) => { if (KAD) return yay2(D, z, ger); D.l(`M2.4 -18 L${2.4 - ger} 0 L2.4 18`, '#fff3d0', .9); D.p('M1.5 -19 Q12 -11 11 0 Q12 11 1.5 19 L.4 17.2 Q7 9.4 6.6 0 Q7 -9.4 .4 -17.2Z', '#c9813c'); D.p('M6.2 -4 L11.4 -4 L11.4 4 L6.2 4Z', '#6d3f22', { ic: 1 }); if (ger) { D.l(`M${2.4 - ger} 0 L17 0`, '#f4e0b8', 1.5, { dis: 1 }); D.p('M16 -2.6 L22.5 0 L16 2.6Z', '#e8f2ff'); if (z.guc) D.isik(18, 0, 12, '#a8ff7a', .8); } };
 const OKCU = {
   pant: '#6a5236', cizme: '#5d3b26',
   arka: (D, z, b) => { D.p(`M-3 ${-25 + b} Q-13 ${-20 + b} ${-13 - (z.uc > 0 ? 5 : 0)} ${-7 + b} Q-8 ${-8 + b} -1 ${-12 + b}Z`, '#8a5a34', { m: 'c' }); D.g(-7, -17 + b, -.35, () => { D.l('M-2 -10 V-15 M1 -10 V-16.5 M3.4 -10 V-14.6', '#f4e0b8', 1.3, { dis: 1 }); D.p('M-3.6 -18 l1.6 -3 l1.6 3 v3 h-3.2Z M-.6 -19.6 l1.6 -3 l1.6 3 v3 h-3.2Z M2 -17.6 l1.6 -3 l1.6 3 v3 h-3.2Z', '#ff6a5a'); D.p('M-4 -11 H5 L4 5 H-3Z', '#7a4a2c'); }); },
@@ -71,7 +86,13 @@ function okcuDurus(an, i, n) {
   return z;
 }
 // --- BÜYÜCÜ: dev sivri şapka, uzun cüppe, gümüş saç, kristal asa ---
-const asa = (D, z) => { D.p('M-15 -1.2 L17 -1.4 L17 1.4 L-15 1.3Z', '#8a5a34'); D.p('M15 0 Q15 -7 22 -8 Q17.6 -4 19 0 Q17.6 4 22 8 Q15 7 15 0Z', '#ffc93c'); D.p('M18.6 0 L23 -4.4 L28.4 0 L23 4.4Z', '#7af0ff', { dx: 1, dy: -1.6 }); D.p('M21 -.8 L23 -2.9 L25 -.8Z', '#ffffff', D0); D.isik(23.4, 0, z.guc ? 19 : 9, '#7af0ff', z.guc ? .95 : .5); };
+const asa2 = (D, z) => {
+  const [S, A, K, I] = [0, ['#5a6ac8', '#e6ecff', '#b874f5', '#b874f5'], ['#b8742e', '#ffd24a', '#ff5a7a', '#ffe27a'], ['#33264e', '#ff6a3a', '#ffe27a', '#ff7a3a']][KAD];
+  D.p('M-15.4 -1.4 L17 -1.5 L17 1.5 L-15.4 1.4Z', S); D.e(-15.4, 0, 1.9, 1.9, A); D.p('M4 -2.2 h2.4 v4.4 h-2.4Z', A, D0);
+  if (KAD === 1) D.p('M14.6 0 Q13 -9.4 25 -9.6 Q19 -6 19.4 0 Q19 6 25 9.6 Q13 9.4 14.6 0Z', A); if (KAD === 2) D.p('M14 0 Q9 -8 15 -12.4 Q15 -8 20 -8.4 Q25 -11 29 -6.6 Q22 -6 19.6 0 Q22 6 29 6.6 Q25 11 20 8.4 Q15 8 15 12.4 Q9 8 14 0Z', A); if (KAD === 3) D.p('M14 0 L15 -8 L20.6 -12.6 L20 -7.4 L29 -9 L21.4 -2.6 L21.4 2.6 L29 9 L20 7.4 L20.6 12.6 L15 8Z', A);
+  D.p('M18.6 0 L23.6 -5.2 L30 0 L23.6 5.2Z', K, { dx: 1, dy: -1.6 }); D.p('M21.2 -.8 L23.6 -3.4 L25.8 -.8Z', '#ffffff', D0); D.isik(24, 0, z.guc ? 20 : 10 + KAD * 1.5, I, z.guc ? .95 : .6);
+};
+const asa = (D, z) => { if (KAD) return asa2(D, z); D.p('M-15 -1.2 L17 -1.4 L17 1.4 L-15 1.3Z', '#8a5a34'); D.p('M15 0 Q15 -7 22 -8 Q17.6 -4 19 0 Q17.6 4 22 8 Q15 7 15 0Z', '#ffc93c'); D.p('M18.6 0 L23 -4.4 L28.4 0 L23 4.4Z', '#7af0ff', { dx: 1, dy: -1.6 }); D.p('M21 -.8 L23 -2.9 L25 -.8Z', '#ffffff', D0); D.isik(23.4, 0, z.guc ? 19 : 9, '#7af0ff', z.guc ? .95 : .5); };
 const BUYUCU = {
   cuppe: 1, pant: '#4a2a80', cizme: '#5d3b26',
   arka: (D, z, b) => { const u = z.uc > 0 ? 7 : 0, w = Math.sin(z.sc || 0) * 1.4; D.p(`M-4 ${-26 + b} Q-14 ${-18 + b} ${-13 - u} ${-3 + w - u * .4} Q-6 ${-1 - w} 1 -4 L4 ${-20 + b}Z`, '#4a35a8', { m: 'c' }); },
@@ -98,7 +119,13 @@ function buyucuDurus(an, i, n) {
   return z;
 }
 // --- SUİKASTÇI: gece mavisi kukuleta, yüz maskesi, parlayan gözler, çift uzun mor şal, iki hançer ---
-const hancer = (D, z, c = '#d6f0ff') => { D.p('M2.6 -2.2 Q12 -3.4 17.4 1 Q10 2.4 2.6 2Z', c, { dx: 0, dy: -2 }); D.p('M.8 -4 h2.4 v8 h-2.4Z', '#b48cff'); D.p('M-3.6 -1.2 h5 v2.4 h-5Z', '#2f2748'); if (z.guc) D.isik(12, 0, 11, '#c07aff', .85); };
+const hancer2 = (D, z) => {
+  if (KAD === 1) { D.p('M2.6 -2.6 Q12 -5 19 1.4 Q10 3.2 2.6 2.4Z', '#9fc4ff', { dx: 0, dy: -2 }); D.l('M5 -.2 Q11 -1.4 15.4 .8', '#5a7af0', 1); }
+  if (KAD === 2) { D.p('M2.6 -2.4 Q8 -6.4 13 -4 Q17.6 -3.4 20 1.6 Q12 1.4 9.6 3.6 L2.6 2.4Z', '#fff1b0', { dx: 0, dy: -2 }); D.l('M5 -.6 Q11 -2.6 16 -.2', '#ffb52e', 1.1); D.isik(12, 0, 9, '#ffe27a', .4); }
+  if (KAD === 3) { D.p('M2.6 -2.8 L8 -6 L9.4 -3.4 L15 -5.4 L20.4 1.8 L13.6 1.6 L11.6 4.4 L8 2.4 L2.6 2.8Z', '#ff6a3a', { dx: 0, dy: -2 }); D.p('M4 -.8 L12 -1.8 L16.4 .3 L10 .6 L4 .9Z', '#ffe27a', D0); D.isik(12, 0, 11, '#ff8a3a', .6); }
+  D.p('M.6 -4.8 L3.4 -4 L3.4 4 L.6 4.8Z', ['', '#e6ecff', '#ffc93c', '#3a2f5e'][KAD]); D.p('M-3.6 -1.2 h4.6 v2.4 h-4.6Z', '#2f2748'); if (z.guc) D.isik(12, 0, 12, ['', '#8ab4ff', '#ffe27a', '#ff6a3a'][KAD], .85);
+};
+const hancer = (D, z, c = '#d6f0ff') => { if (KAD) return hancer2(D, z); D.p('M2.6 -2.2 Q12 -3.4 17.4 1 Q10 2.4 2.6 2Z', c, { dx: 0, dy: -2 }); D.p('M.8 -4 h2.4 v8 h-2.4Z', '#b48cff'); D.p('M-3.6 -1.2 h5 v2.4 h-5Z', '#2f2748'); if (z.guc) D.isik(12, 0, 11, '#c07aff', .85); };
 const SUIKASTCI = {
   pant: '#39345e', cizme: '#252040',
   arka: (D, z, b) => { const w = Math.sin(z.sc || 0) * 2, h = z.uc > 0 ? 7 : z.uc < 0 ? 13 : 0; for (const [o, d] of [[0, 0], [5, 1.4]]) D.p(`M-2 ${-25 + b + o * .5} Q-11 ${-24 + b + o - h * .5} -17 ${-17 + b + o + w - h} Q-22 ${-13 + b + o - w - h} ${-25 + o * .8} ${-13 + b + o + w * d - h * 1.5} Q-22 ${-8 + b + o - h * 1.3} -15 ${-12 + b + o + w - h * .7} Q-8 ${-17 + b + o} -1 ${-20 + b + o * .4}Z`, o ? '#a04af0' : '#7a30c8', { m: 'c', gri: o ? .86 : .62 }); },
@@ -123,6 +150,6 @@ function suikastDurus(an, i, n) {
   return z;
 }
 const HA0 = (a1 = 8.4, a2 = 8.4, sp = 9.6) => ({ idle: [0, 8, 2.05 * 4, 1], run: [1, 8, 9.14, 1], a1: [2, 7, a1, 0], a2: [3, 7, a2, 0], sp: [4, 8, sp, 0], roll: [5, 8, 8, 1], hit: [6, 4, 6.4, 0], die: [7, 8, 7.07, 0], jump: [8, 2, 4.57, 0], cr: [8, 2, 2, 1, 2], wal: [8, 1, 1, 1, 4] });
-const HK = { c: 268, x: .4, y: .9, q: 2.8, h: 47, m: 1 };
-const kah = (ad, K, d) => cz(ad, { ...HK, a: HA0() }, (D, an, i, n) => insan(D, K, d(an, i, n)));
-kah('h_war', SAVASCI, durus); kah('h_arc', OKCU, okcuDurus); kah('h_mag', BUYUCU, buyucuDurus); kah('h_asn', SUIKASTCI, suikastDurus);
+const HK = { c: 246, x: .4, y: .82, q: 2.4, h: 47, m: 1 };
+const kah = (ad, K, d, k) => cz(ad, { ...HK, a: HA0() }, (D, an, i, n) => { KAD = k; insan(D, K, d(an, i, n)); KAD = 0; });
+for (const [ad, K, d] of [['h_war', SAVASCI, durus], ['h_arc', OKCU, okcuDurus], ['h_mag', BUYUCU, buyucuDurus], ['h_asn', SUIKASTCI, suikastDurus]]) for (let k = 0; k < 4; k++) kah(k ? ad + '_' + k : ad, K, d, k);
