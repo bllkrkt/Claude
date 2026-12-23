@@ -1,7 +1,7 @@
 // Çizim atölyesi: node atolye.mjs onizle <çıktı.png> <ad,ad…> [ölçek] [anim,anim]   |   node atolye.mjs uret [ad öneki,…]
 import { createRequire } from 'module'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const B = path.dirname(fileURLToPath(import.meta.url)), SPR = path.join(B, '../../src/main/assets/spr'), JS = ['kukla.js', 'kahraman.js', 'dusman.js', 'boss.js', 'doga.js', 'esya.js', 'koy.js'].filter(f => fs.existsSync(path.join(B, f)));
+const B = path.dirname(fileURLToPath(import.meta.url)), SPR = path.join(B, '../../src/main/assets/spr'), JS = ['kukla.js', 'kahraman.js', 'dusman.js', 'boss.js', 'doga.js', 'esya.js', 'koy.js', 'kitap6.js'].filter(f => fs.existsSync(path.join(B, f)));
 const [is, a1, a2, a3, a4] = process.argv.slice(2), b = await chromium.launch(), p = await b.newPage(); p.on('pageerror', e => console.log('HATA', e.message)); await p.setContent('<body></body>'); await p.addScriptTag({ content: JS.map(f => fs.readFileSync(path.join(B, f), 'utf8')).join('\n') });
 if (is === 'onizle') {
   const r = await p.evaluate(([L, k, an]) => {
