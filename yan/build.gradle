@@ -6,8 +6,8 @@ android {
         applicationId 'com.bilal.efsaneyolu'
         minSdk 24
         targetSdk 35
-        versionCode 35
-        versionName '32.1'
+        versionCode 36
+        versionName '32.2'
     }
     // Aynı imza = güncellemeler eskisinin üzerine kurulur, kayıt silinmez. Bu anahtarı değiştirme.
     signingConfigs {

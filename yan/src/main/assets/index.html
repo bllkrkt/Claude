@@ -317,7 +317,7 @@ button{font-family:inherit;cursor:pointer}
    Tek dosya: Canvas 2D çizim + sabit adımlı (60/sn) fizik + dokunmatik kontroller.
    Kayıt: localStorage 'efsane-yolu-v1'. Yeni alan eklerken fresh() içine varsayılan koy.
    ============================================================ */
-const VER='32.1';
+const VER='32.2';
 const BR=window.AndroidBridge||null;
 const SKEY='efsane-yolu-v1';
 function fresh(){return{v:1,lang:'tr',snd:1,mus:1,vib:1,spr:1,gold:0,uid:2,
@@ -326,7 +326,7 @@ function fresh(){return{v:1,lang:'tr',snd:1,mus:1,vib:1,spr:1,gold:0,uid:2,
 function lvF(){return{cp:-1,done:0,best:0,chest:[],coin:[],star:0,dth:0,rt:0,sk:0,sf:0}}
 let SV=fresh();
 try{const o=JSON.parse(localStorage.getItem(SKEY)||'null');if(o&&typeof o==='object'){const f=fresh();SV=Object.assign(f,o);if(o.lv&&!o.lvs)SV.lvs=[o.lv];delete SV.lv;SV.lvs=Array.from({length:27},(_,i)=>i).map(i=>Object.assign(lvF(),(SV.lvs||[])[i]||{}));SV.eq=Object.assign({w:0,h:0,a:0,b:0,r:0,c:0},o.eq||{});if(!Array.isArray(SV.inv))SV.inv=f.inv;if(o.plv==null){let x=(SV.kills|0)*6,l=1;while(l<60&&x>=Math.round(40+25*l+6*l*l)){x-=Math.round(40+25*l+6*l*l);l++}SV.plv=l;SV.xp=x}if(!o.pets){const pm={peri:0,baykus:1,ejder:2};for(const k in pm)if(SV.lvs[pm[k]].done)SV.pets[k]=1;if(SV.lvs[9].done)SV.pets.golgek=1;if(SV.pets.peri)SV.pet='peri'}if(!SV.sk||typeof SV.sk!=='object')SV.sk={};if(!SV.pets||typeof SV.pets!=='object')SV.pets={}}}catch(e){}
-let CH=Math.min(21,SV.cur|0),LV=SV.lvs[CH];
+let CH=(SV.cur|0)>=0&&(SV.cur|0)<=24?SV.cur|0:0,LV=SV.lvs[CH];
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(SV))}catch(e){}}
 const LANG=SV.lang==='en'?'en':'tr';
 document.documentElement.lang=LANG;
@@ -1800,8 +1800,10 @@ function fmtN(n){return n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e4?(n/1e3).to
 function walPut(s,k){if(k==='story')return;const pn=s.querySelector('.pan')||s.querySelector('#title');if(!pn)return;const x=pn.querySelector('.tabs .x,.mh .x');
   if(x){x.insertAdjacentHTML('beforebegin',walH());return}pn.insertAdjacentHTML('afterbegin','<div class="walr">'+walH()+'</div>')}
 function walUpd(){if(!menu)return;for(const w of $('scr').querySelectorAll('.wal'))w.outerHTML=walH()}
-function showScr(k){const s=$('scr');menu=k||null;if(!k){s.style.display='none';s.innerHTML='';s.className='';return}
-  s.style.display='flex';s.className=k==='title'?'clear':'';s.innerHTML=SCR[k]();walPut(s,k);s.querySelectorAll('[data-a]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();au();sfx('ui');ACT[b.dataset.a](b.dataset.v)})}
+function showScr(k){const s=$('scr'),eskiM=menu;menu=k||null;if(!k){s.style.display='none';s.innerHTML='';s.className='';return}
+  let ic;try{ic=SCR[k]()}catch(e){/* ekran çizilemezse oyun kilitlenmesin: eski ekranda kal, Geri ana menüye/duraklatmaya dönsün */
+    menu=eskiM;backTo='';toast(T('Bu ekran açılamadı'));setTimeout(()=>{throw e});return}
+  s.style.display='flex';s.className=k==='title'?'clear':'';s.innerHTML=ic;walPut(s,k);s.querySelectorAll('[data-a]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();au();sfx('ui');ACT[b.dataset.a](b.dataset.v)})}
 const nxt=()=>{const k=ORD.indexOf(CH);return k>=0&&k<ORD.length-1?ORD[k+1]:-1};
 const starH=m=>[1,2,4].map(b=>'<span style="color:'+(m&b?'#f5c242':'#4a4458')+'">★</span>').join('');
 /* ---------- v5 çanta ekranı: karakter (6 yuva + statlar) | Eşyalar / Beceriler / Yoldaş ---------- */
@@ -2094,7 +2096,7 @@ function achH(){let h='';for(const a of ACH){const v=Math.min(a.t,a.f()),done=v>
       (cl?'<span class="mut">'+T('Alındı')+'</span>':'<button class="'+(done?'g':'')+'" data-a="achc" data-v="'+a.k+'"'+(done?'':' disabled')+'>'+T('Al')+'</button>')+'</div></div>'}return h}
 /* dünya haritası */
 let MCH=-1;
-const chOpen=i=>{const k=ORD.indexOf(i);if(i===3)return SV.lvs[0].done>0;if(i===11)return SV.lvs[2].done>0;if(SV.lvs[i]&&(SV.lvs[i].done>0||SV.lvs[i].cp>=0))return true;return(k===0||SV.lvs[ORD[k-1]].done>0)&&starTot()>=starNeed(i)};
+const chOpen=i=>{const k=ORD.indexOf(i);if(i===3)return SV.lvs[0].done>0;if(i===11)return SV.lvs[2].done>0;if(SV.lvs[i]&&(SV.lvs[i].done>0||SV.lvs[i].cp>=0))return true;if(k<0)return false;return(k===0||SV.lvs[ORD[k-1]].done>0)&&starTot()>=starNeed(i)};
 const starNeed=i=>{const k=ORD.indexOf(i);return k<3?0:Math.round(k*1.9)},starTot=()=>ORD.reduce((a,i)=>{const m=SV.lvs[i].star|0;return a+(m&1)+(m>>1&1)+(m>>2&1)},0);
 const lockMsg=i=>{const k=ORD.indexOf(i);if(i===11)return T('3. bölümü bitir');if(k>0&&!(SV.lvs[ORD[k-1]].done>0))return T('Önceki bölümü bitir');return T('★ {0} yıldız gerekli (sende {1})',starNeed(i),starTot())};
 const chTh=i=>i<=3?i:i===11?3:GCH[i].th;
@@ -2596,7 +2598,7 @@ const SCR={
       const sub=i===3?T('Yendiğin bossların hepsiyle art arda dövüş')+((SV.rush||[]).length?' · '+T('En iyi süreler: {0}',SV.rush.map(fmtT).join(', ')):''):i===11?T('Her kat yeni bir harita. En iyi kat: {0}',SV.endl.best|0)+' · '+T('Kat {0}',SV.endl.floor|0):starH(lv.star|0)+(lv.best?' · '+T('En iyi süre: {0}',fmtT(lv.best)):'')+(lv.done?' · '+T('Zorluk {0}',lv.done+1):'');
       return'<div class="ch'+(open?'':' lock')+'"><div><b>'+(num?T('Bölüm {0}',num)+' · ':'')+T(CHN[i])+'</b><div class="mut">'+sub+'</div></div><div class="bt">'+
       (open?(lv.cp>=0?'<button class="g" data-a="goc" data-v="'+i+'">'+T('Devam')+'</button><button data-a="go" data-v="'+i+'">'+T('Baştan')+'</button>':'<button class="g" data-a="go" data-v="'+i+'">'+T('Oyna')+'</button>'):'<span class="mut">'+lockMsg(i)+'</span>')+'</div></div>'};
-    if(MCH<0||!SV.lvs[MCH]||MCH===3&&!chOpen(3)){MCH=CH;if(!chOpen(MCH))MCH=ORD[0]}return'<div class="pan mapp"><div class="mh"><h2>'+T('Dünya Haritası')+'</h2><button class="dfp" data-a="difc" style="border-color:'+DIFC[DV()]+';color:'+DIFC[DV()]+'">'+T('Zorluk')+': '+T(DIFN[DV()])+'</button><button class="x" data-a="back">✕</button></div><div class="mapw" id="mapw">'+mapSvg()+'</div>'+card(MCH,ORD.indexOf(MCH)+1)+dailyCard()+'</div>'},
+    if(MCH<0||!SV.lvs[MCH]||MCH===3&&!chOpen(3)){MCH=CH;if(!mapPos()[MCH]||!chOpen(MCH))MCH=ORD.filter(chOpen).pop()||ORD[0]}return'<div class="pan mapp"><div class="mh"><h2>'+T('Dünya Haritası')+'</h2><button class="dfp" data-a="difc" style="border-color:'+DIFC[DV()]+';color:'+DIFC[DV()]+'">'+T('Zorluk')+': '+T(DIFN[DV()])+'</button><button class="x" data-a="back">✕</button></div><div class="mapw" id="mapw">'+mapSvg()+'</div>'+card(MCH,ORD.indexOf(MCH)+1)+dailyCard()+'</div>'},
   talk:()=>{const n=DLG.n;if(DLG.shop){let h='<div class="pan dlg"><div class="dh">'+PORT.merch+'<b>'+T(n.nm)+'</b></div><p class="mut">'+T('Altın')+': '+SV.gold+'</p>';
       for(const[i,it]of SHOP().entries())h+='<div class="it"><div><div class="nm">'+T(it.n)+'</div><div class="st">'+T(it.d)+'</div></div><div class="bt"><button class="g" data-a="buy" data-v="'+i+'">'+it.p+' '+T('altın')+'</button></div></div>';
       return h+'<button class="btn" data-a="tclose">'+T('Kapat')+'</button></div>'}
@@ -3747,6 +3749,20 @@ function meydan32(n,ngt){const d=ngt?' style="filter:brightness(.6)"':'';let h='
 
 /* boss can barı düğmelerin arasında kalır (solak düzen ve düğme boyu ayarına uyar) */
 {const _au=applyUI;applyUI=function(){const r=_au.apply(this,arguments),z=SV.ui.sz||1,a=Math.round(200*z),b=Math.round(272*z),q=$('bossbar').style;q.left=(SV.ui.lh?b:a)+'px';q.right=(SV.ui.lh?a:b)+'px';return r}}
+
+Object.assign(EN,{'Bu ekran açılamadı':'This screen could not be opened'});
+/* ---------- v32.2 DOKUNUŞ: tarayıcı, ekranda ikinci bir parmak/avuç varken "click" üretmez; bütün düğmeler ölü görünüyordu.
+   Parmak düğmenin üstünde kalkınca basış burada verilir. Gerçek click gelirse o geçerlidir (çift basış olmaz), kaydırma basış sayılmaz. ---------- */
+{const SEC='[data-a],#pbtn,#talk,#sskip,#story',AKT=new Map();let bek=0,kayT=-1e9,sonT=-1e9,sonId=-1;
+const bul=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.closest?e.closest(SEC):null},ayni=(a,b)=>a===b||!!(a&&b&&a.dataset.a&&a.dataset.a===b.dataset.a&&a.dataset.v===b.dataset.v);
+addEventListener('scroll',()=>{kayT=performance.now()},true);
+addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;const el=e.target.closest?e.target.closest(SEC):null;for(const q of AKT.values())q.cok=1;
+  AKT.set(e.pointerId,{el,x:e.clientX,y:e.clientY,cok:AKT.size>0,kay:performance.now()-kayT<150})},{capture:true,passive:true});
+addEventListener('pointercancel',e=>AKT.delete(e.pointerId),true);
+addEventListener('pointerup',e=>{const q=AKT.get(e.pointerId);AKT.delete(e.pointerId);if(!q||!q.el||q.kay||Math.hypot(e.clientX-q.x,e.clientY-q.y)>14)return;const id=e.pointerId,x=e.clientX,y=e.clientY;
+  const bas=()=>{bek=0;const b=bul(x,y);if(!ayni(q.el,b))return;sonT=performance.now();sonId=id;b.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:x,clientY:y}))};
+  clearTimeout(bek);bek=setTimeout(bas,q.cok?0:300)},true);
+addEventListener('click',e=>{if(!e.isTrusted)return;if(performance.now()-sonT<400&&(e.pointerId==null||e.pointerId===sonId)){e.stopPropagation();e.preventDefault();return}clearTimeout(bek);bek=0},true)}
 
 Object.assign(ACT,ACT13,ACT14);Object.assign(SCR,SCR14);loadScr();loadChapter(CH);resize();applyUI();goTitle();requestAnimationFrame(frame);
 </script>
