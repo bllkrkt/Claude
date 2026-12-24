@@ -8,7 +8,7 @@ const p = await ctx.newPage();const errors = [];p.on('pageerror', e => errors.pu
 await p.clock.install({ time: new Date('2026-11-16T10:00:00') });
 await p.addInitScript(() => { window.__noTitle = 1; Object.defineProperty(window, 'S3D', { get() { return undefined }, set() { } }); });
 await p.goto('file://' + path.resolve(html));await p.clock.runFor(500);
-await p.evaluate(() => { ACT.pickCls('war'); window.__st = { deaths: 0, bossFail: 0, upg: 0 }; const d = die; die = function () { __st.deaths++; return d.apply(this, arguments) }; const bf = bossFail; bossFail = function () { __st.bossFail++; return bf.apply(this, arguments) }; S.set.autoJ = 2; S.set.bgFight = true; S.set.sound = false; S.set.music = false;
+await p.evaluate(() => { ACT.pickCls('war'); window.__st = { deaths: 0, bossFail: 0, upg: 0, bt: [] }; const kk = kill; kill = function () { if (M && M.boss) __st.bt.push(G() + ':' + Math.round((M.timer || 0) / 1000)); return kk.apply(this, arguments) }; const d = die; die = function () { __st.deaths++; return d.apply(this, arguments) }; const bf = bossFail; bossFail = function () { __st.bossFail++; return bf.apply(this, arguments) }; S.set.autoJ = 2; S.set.bgFight = true; S.set.sound = false; S.set.music = false;
   add = e => e; fxSparks = () => { }; fxCoins = () => { }; confetti = () => { }; shake = () => { }; floatTxt = () => { }; fxBoom = () => { }; fxSlash = () => { }; scrFlash = () => { }; shout = () => { }; banner = () => { }; say = () => { }; lootMsg = () => { }; toast = () => { }; });
 await p.evaluate(() => { window.brain_ = (tapsPerSec) => {
   // pencereleri bir oyuncu gibi kapat
@@ -37,7 +37,7 @@ let aa = false;
 for (let sec = 1; sec <= total; sec++) {
   if (aa && sec % 8) continue;
   await p.clock.runFor(aa ? 8000 : 1000);aa = await p.evaluate(t => { brain_(t); return aaOpen(); }, tp);
-  if (sec % 60 === 0) { const r = await p.evaluate(() => ({ lvl: S.lvl, z: S.zone, f: S.floors[S.zone], best: gBest(), gold: Math.round(S.gold), gems: S.gems, ess: S.ess, pow: cpow(), atk: P.atk, hp: P.hp, kills: S.tot.kills, boss: S.tot.boss, deaths: __st.deaths, bossFail: __st.bossFail, inv: S.inv.length, eqR: SLOTS.map(s => S.eq[s.k] ? S.eq[s.k].r : -1).join(''), up: SLOTS.map(s => S.eq[s.k] ? S.eq[s.k].up : 0).join(','), aa: aaOpen(), mHp: M ? Math.round(M.max) : 0 }));
+  if (sec % 60 === 0) { const r = await p.evaluate(() => ({ lvl: S.lvl, z: S.zone, f: S.floors[S.zone], best: gBest(), gold: Math.round(S.gold), gems: S.gems, ess: S.ess, pow: cpow(), atk: P.atk, hp: P.hp, kills: S.tot.kills, boss: S.tot.boss, deaths: __st.deaths, bossFail: __st.bossFail, bt: __st.bt.join(' '), inv: S.inv.length, eqR: SLOTS.map(s => S.eq[s.k] ? S.eq[s.k].r : -1).join(''), up: SLOTS.map(s => S.eq[s.k] ? S.eq[s.k].up : 0).join(','), aa: aaOpen(), mHp: M ? Math.round(M.max) : 0 }));
     r.min = sec / 60; log.push(r); if (r.min % 5 === 0) console.log(JSON.stringify(r)); }
 }
 fs.writeFileSync(out, JSON.stringify({ log, errors }));console.log('errors', JSON.stringify(errors.slice(0, 5)));await b.close();

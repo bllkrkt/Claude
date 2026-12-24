@@ -596,7 +596,7 @@ ICO.init();ICO.emoStart();document.querySelectorAll('#tabs button').forEach(b=>{
 document.getElementById('ciG').innerHTML=ICO.cur('gold');document.getElementById('ciD').innerHTML=ICO.cur('gem');
 'use strict';
 /* ======================= VERİ ======================= */
-const VER='32.0';let titleOn=false;
+const VER='33.0';let titleOn=false;
 /* İngilizce sözlük: anahtar Türkçe metnin kendisi; çevirisi olmayan metin Türkçe kalır */
 const EN=Object.assign({'Savaş':'Battle','Çanta':'Bag','Envanter':'Inventory','Karakter':'Character','Görevler':'Quests','Nadirlik':'Rarity','Seviye':'Level','Yeni':'Newest','Yuva':'Slot','Sırala:':'Sort:','Kahraman':'Hero','Macera':'Adventure','Görev':'Quests','Dükkan':'Shop','VUR':'HIT','Güç':'Power','İksir':'Potion',
   'Savaşçı':'Warrior','Okçu':'Archer','Büyücü':'Mage','Kat':'Floor',
@@ -752,6 +752,9 @@ const towerG=f=>8+f*5;
 const petStage=l=>l>=20?2:l>=10?1:0,PSN=['',T('Ulu '),T('Efsanevi ')];
 const pName=k=>PSN[petStage(S.pets[k]||1)]+PET[k].n;
 const SKINS=[{k:'def',n:T('Klasik'),e:'🎽'},{k:'gold',n:T('Altın'),e:'🌟',gem:80},{k:'dark',n:T('Gölge'),e:'🌑',gem:80},{k:'ice',n:T('Buz'),e:'❄️',gem:120}];
+/* v33: sezon temaları (sırayla döner); kostümleri satılmaz, sezon yolundan kazanılır */
+const SEZT=[{k:'kan',n:T('Kızıl Ay'),e:'🌙',c:'#ff3a4a'},{k:'firt',n:T('Fırtına'),e:'⚡',c:'#5ac8ff'},{k:'zum',n:T('Zümrüt Ejder'),e:'🐉',c:'#3de88a'},{k:'yil',n:T('Yıldız Tozu'),e:'🌟',c:'#d08aff'}];
+SEZT.forEach(t=>SKINS.push({k:t.k,n:t.n,e:t.e,sz:1}));
 const MUS=[{r:196,sc:[0,2,4,7,9],tp:104},{r:147,sc:[0,3,5,7,10],tp:84},{r:165,sc:[0,1,4,5,7,8,11],tp:96},{r:220,sc:[0,2,3,7,9],tp:88},{r:131,sc:[0,1,3,6,7],tp:118},{r:139,sc:[0,2,3,7,8],tp:76},{r:262,sc:[0,2,4,7,9,11],tp:100},{r:117,sc:[0,1,5,6,10],tp:70}];
 MUS.splice(7,0,{r:110,sc:[0,2,3,5,7,8,10],tp:70});
 const MPAT=[0,2,4,2,3,-1,4,5,4,2,1,-1,2,0,1,-1],MBASS=[0,0,3,4];
@@ -881,7 +884,7 @@ function dur(ms){const m=Math.floor(ms/60000),h=Math.floor(m/60);return h?h+T(' 
 function fresh(){return {v:2,hvT:0,lvl:1,xp:0,gold:0,gems:0,ess:0,pts:0,st:{str:0,vit:0,agi:0,luck:0},hp:null,potions:3,eq:{},inv:[],
   zone:0,floors:ZONES.map(()=>1),maxF:ZONES.map((_,i)=>i?0:1),kills:0,auto:true,autoAtk:true,autoSk:true,aaSp:1,aaSeen:false,skin:'def',skins:{def:1},nextId:1,seen:false,
   cls:null,skl:[1,1,1,1],pets:{},pet:null,ach:{},bossFirst:{},daily:{day:'',claimed:false,streak:0,last:'',q:[],bonus:false},
-  lastSeen:Date.now(),nem:{list:[],dead:[],id:1,cd:30,win:0,pw:0,r5:0,tip:0},sez:{n:0,p:0,b:0,h:[],best:0,rk:0,t10:0},arena:{left:3,best:0},runes:{},story:{},nv:0,ultT:0,dgT:0,tal:{},tower:{best:0},dung:{left:{gold:DUNG_N,ess:DUNG_N,rune:DUNG_N,deep:DUNG_N},best:{}},duel:{left:DUEL_N,tr:0,wins:0,best:0,lg:0,opp:null},reb:{n:0,souls:0,up:{}},tot:{kills:0,boss:0,leg:0,gold:0,elite:0,crits:0,taps:0,skills:0,forges:0,maxUp:0,maxCombo:0,chests:0,souls:0,blocks:0,duelW:0,dungRuns:0,runeT:0},lastBk:0,zv:2,invX:0,elog:[],wev:{wk:0,tok:0,cl:[]},title:'',titles:{},tu:{},tut:{},perfAsk:0,advDay:'',fate:{best:0,runs:0},bst:{},zq:{},ev:0,set:{lang:detLang(),fx:detFx(),autoJ:0,autoJM:'sell',sound:true,vib:true,d3:true,music:true,vol:.8,mvol:.6,flash:true,bgFight:true,autoBk:true,autoPot:true,invS:'r'},lo:[null,null,null]}}
+  lastSeen:Date.now(),nem:{list:[],dead:[],id:1,cd:30,win:0,pw:0,r5:0,tip:0,rt:0,spy:0,cr:0},sez:{n:0,p:0,b:0,h:[],best:0,rk:0,t10:0,st:0},cos:{g:{},a:{},t:{},gs:'',as:''},arena:{left:3,best:0},runes:{},story:{},nv:0,ultT:0,dgT:0,tal:{},tower:{best:0},dung:{left:{gold:DUNG_N,ess:DUNG_N,rune:DUNG_N,deep:DUNG_N},best:{}},duel:{left:DUEL_N,tr:0,wins:0,best:0,lg:0,opp:null},reb:{n:0,souls:0,up:{}},tot:{kills:0,boss:0,leg:0,gold:0,elite:0,crits:0,taps:0,skills:0,forges:0,maxUp:0,maxCombo:0,chests:0,souls:0,blocks:0,duelW:0,dungRuns:0,runeT:0},lastBk:0,zv:2,invX:0,elog:[],wev:{wk:0,tok:0,cl:[]},title:'',titles:{},tu:{},tut:{},perfAsk:0,advDay:'',fate:{best:0,runs:0},bst:{},zq:{},ev:0,set:{lang:detLang(),fx:detFx(),autoJ:0,autoJM:'sell',sound:true,vib:true,d3:true,music:true,vol:.8,mvol:.6,flash:true,bgFight:true,autoBk:true,autoPot:true,invS:'r'},lo:[null,null,null]}}
 let S=fresh();
 /* bozuk kayıt oyunu kilitlemesin: okunamayan kaydı ayrı anahtara sakla, temiz başla */
 function load(){let r=null;try{r=localStorage.getItem(SAVE_KEY);if(r)applySave(JSON.parse(r))}catch(e){try{if(r)localStorage.setItem(SAVE_KEY+'-bozuk',r)}catch(x){}S=fresh()}}
@@ -905,7 +908,7 @@ function sanitize(){for(const g of ['st','tot'])for(const k in S[g]){S[g][k]=Mat
   if(!Array.isArray(S.duel.opp)||S.duel.opp.some(o=>!o||!CLS[o.cls]||!(o.q>0)))S.duel.opp=null;S.tower.best=Math.max(0,S.tower.best|0);S.reb.n=Math.max(0,S.reb.n|0);S.reb.souls=Math.max(0,+S.reb.souls||0);
   S.aaSp=Math.max(0,Math.min(4,S.aaSp|0));if(!Array.isArray(S.elog))S.elog=[];if(!S.wev||typeof S.wev!=='object')S.wev={wk:0,tok:0,cl:[]};S.wev.tok=Math.max(0,+S.wev.tok||0);if(!Array.isArray(S.wev.cl))S.wev.cl=[];if(!S.titles||typeof S.titles!=='object')S.titles={};if(typeof S.title!=='string')S.title='';S.elog=S.elog.filter(e=>e&&typeof e.x==='string'&&e.t>0).slice(0,25);if(S.hp!=null&&!(S.hp>0))S.hp=null;v32San()}
 function applySave(o){const f=fresh();const old=!o.v||o.v<2;S=Object.assign(f,o);
-  for(const k of ['st','tot','set','daily','arena','reb','dung','duel','tower','fate','nem','sez'])S[k]=Object.assign(fresh()[k],o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k])?o[k]:{});S.reb.up=Object.assign({},S.reb.up&&typeof S.reb.up==='object'?S.reb.up:{});
+  for(const k of ['st','tot','set','daily','arena','reb','dung','duel','tower','fate','nem','sez','cos'])S[k]=Object.assign(fresh()[k],o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k])?o[k]:{});S.reb.up=Object.assign({},S.reb.up&&typeof S.reb.up==='object'?S.reb.up:{});
   if(!Array.isArray(S.inv))S.inv=[];if(!S.eq||typeof S.eq!=='object')S.eq={};if(!Array.isArray(S.floors))S.floors=[];if(!Array.isArray(S.maxF))S.maxF=[];S.inv=S.inv.filter(it=>it&&typeof it==='object');for(const k of Object.keys(S.eq))if(!S.eq[k]||typeof S.eq[k]!=='object')delete S.eq[k];
   if(!Array.isArray(S.skl)||S.skl.length<4)S.skl=[1,1,1,1];
   /* v19: Batık Şehir 7. indekse eklendi; eski 8 bölgeli kayıtta Hiçlik ve sonrası bir kayar */
@@ -964,10 +967,12 @@ const cpow=()=>Math.round(P.atk*(1+P.crit/100*(P.critDmg/100-1))*2+P.hp/4+P.def*
 const xpNeed=n=>24+14*n+4.6*n*n;
 const G=(z=S.zone,f=S.floors[S.zone])=>z*ZF+f;
 const gBest=()=>{let b=1;S.maxF.forEach((m,z)=>{if(m>0)b=Math.max(b,G(z,m))});return b};
-const mHp=g=>(20+13*g+Math.pow(g,1.85))*(1+.02*Math.max(0,g-10));
+/* v33: sonradan eklenen güçler (8 yuva, yıldız, ulti) oyunu kolaylaştırmıştı; 8. kattan 35. kata kadar kademeli sertleşme */
+const zor=g=>Math.max(0,Math.min(1,(g-8)/27));
+const mHp=g=>(1+.2*zor(g))*(20+13*g+Math.pow(g,1.85))*(1+.02*Math.max(0,g-10));
 /* savunma etkisi canavarın seviyesine göre ölçülür: savunma hep işe yarar ama canavarı zararsız yapmaz */
 const dmgRed=lv=>{const k=60+6*(lv||1);return k/(k+P.def)};
-const mAtk=g=>(4+1.25*g+.026*g*g)*1.35;
+const mAtk=g=>(4+1.25*g+.026*g*g)*1.35*(1+.8*zor(g));
 const gpk=g=>3+1.2*g;
 const isLast=z=>z===ZONES.length-1;
 
@@ -1156,15 +1161,15 @@ function spawn(pre){clearTimeout(spawnT);const z=ZONES[S.zone],f=S.floors[S.zone
   else if(fateOn){const gb=Math.max(8,Math.round(gBest()*.7)),ff=fateF,bs=ff%5===0,m=bs?pick(ZONES.flatMap(q=>q.boss)):pick(pick(ZONES).mon);
     M={e:m[0],n:m[1],fate:true,boss:bs,max:Math.round(mHp(gb)*(bs?5:1.6)*Math.pow(1.17,ff-1)),atk:mAtk(gb)*(bs?1.4:1)*Math.pow(1.13,ff-1),int:bs?1500:1700};if(TRAITS&&!bs&&ff>2&&Math.random()<.4)addTrait(M)}
   else if(nemPend&&nemGet(nemPend)&&S.cls){M=nemMon(nemPrep(nemPend));nemPend=null}
-  else if(boss){const b=z.boss[(f/10-1)%3];M={e:b[0],n:b[1],boss:true,max:Math.round(mHp(g)*(12+4*Math.min(3,f/10))*(evIs('boss')?.8:1)),atk:mAtk(g)*1.45,int:1500,timer:BOSS_T,zb:1}}
+  else if(boss){const b=z.boss[(f/10-1)%3];M={e:b[0],n:b[1],boss:true,max:Math.round(mHp(g)*(1+.25*zor(g))*(12+4*Math.min(3,f/10))*(evIs('boss')?.8:1)),atk:mAtk(g)*1.45,int:1500,timer:BOSS_T,zb:1}}
   else{M=mkMon(z,f,g);if(S.cls){const n=Math.min(waveSize(g),KPF-S.kills)-1;for(let i=0;i<n;i++)W.push(mkMon(z,f,g))}}
   if(!pre||M.hp==null)M.hp=M.max;M.t=M.boss?-1300:0;M.lv=M.fate?fateF:M.tower?towerG(S.tower.best+1):M.duel?duelOn.lvl:M.dung||M.arena?gBest():g;elSet(M);if(M.boss||M.duel){M.spT=M.duel?rnd(5000,7000):rnd(5500,7500);M.tele=0}else if(!M.arena&&S.cls&&G()>=5){M.spT=rnd(7000,11000);M.tele=0;M.hv=1}hideDef();R.last=false;
   R.wkT=0;R.wkN=rnd(5000,8000);weakHide();unfreeze();$('dgHint').hidden=true;if(D3&&D3.charge)D3.charge(false);R.ultOn=0;R.ppo=0;updUlt();
-  if(D3)D3.spawn(M.n.replace(/^Elit /,''),M.e,{boss:M.boss&&!M.arena,elite:M.elite||!!M.nem,arena:M.arena,hero:M.duel?M.cls:null,skin:M.duel?duelOn.sk:null,gear:M.duel?duelOn.gear:null,aura:M.nem?0xff2a3a:M.afx?AFX[M.afx[0]].h:null,scale:M.nem?1.3:M.afx&&M.afx.includes('giant')?1.25:1});
+  if(D3)D3.spawn(M.n.replace(/^Elit /,''),M.e,{boss:M.boss&&!M.arena,elite:M.elite||!!M.nem,arena:M.arena,hero:M.duel?M.cls:null,skin:M.duel?duelOn.sk:null,gear:M.duel?duelOn.gear:null,nem:M.nem?nem3d(nemGet(M.nem)):null,aura:M.nem?(nemGet(M.nem)&&nemGet(M.nem).rk>4?0xffb52a:0xff2a3a):M.afx?AFX[M.afx[0]].h:null,scale:M.nem?(nemGet(M.nem)&&nemGet(M.nem).rk>4?1.22:1.15):M.afx&&M.afx.includes('giant')?1.25:1});
   if(M.zb&&!pre)setTimeout(()=>sfx('bossIn'),200);
   if(D3){if(D3.shieldFx)D3.shieldFx(M.sh>0);if(D3.packCount)D3.packCount(M.pack||0)}
   const el=$('mon');el.textContent=M.e;el.className=(M.boss?'boss ':'')+(M.elite?'elite ':'')+'in';setTimeout(()=>el.classList.remove('in'),350);
-  $('mName').innerHTML=(M.fate?T('<span class="tag boss" style="background:#7b3df0">🔮 KADER ')+fateF+'</span>':'')+(M.tr?'<span class="tag" style="background:'+TRT[M.tr].c+'">'+TRT[M.tr].i+' '+TRT[M.tr].n+(M.pack?' <b id="pkN">'+M.pack+'</b>':'')+'</span>':'')+(M.fate?'':M.tower?T('<span class="tag boss">🗼 KAT ')+(S.tower.best+1)+'</span>':M.arena?'<span class="tag boss">ARENA</span>':M.duel?T('<span class="tag elite">DÜELLO</span>'):M.chest?T('<span class="tag" style="background:#b8862f">🧰 SANDIK</span>'):M.dung?T('<span class="tag elite" style="background:#1f7fb8">ZİNDAN</span>'):M.boss?'<span class="tag boss">BOSS</span>':M.elite?T('<span class="tag elite">ELİT</span>'):'')+(M.nem&&nemGet(M.nem)?'<span class="tag boss" style="background:#8a1020">☠️ '+esc(T(NRK[nemGet(M.nem).rk-1]))+'</span>'+esc(nemName(nemGet(M.nem))):esc(tn(M.n)))+'<span class="mi">i</span>'+T('<span class="mlv">Sv ')+M.lv+'</span>'+(M.afx?'<div class="afx">'+M.afx.map(k=>'<span style="border-color:'+AFX[k].c+';color:'+AFX[k].c+'">'+AFX[k].i+' '+AFX[k].n+'</span>').join('')+'</div>':M.tr?'<div class="afx"><span style="border-color:'+TRT[M.tr].c+';color:#fff">'+TRT[M.tr].tip+'</span></div>':'');$('mName').insertAdjacentHTML('beforeend',elTags(M));elStat();
+  $('mName').innerHTML=(M.fate?T('<span class="tag boss" style="background:#7b3df0">🔮 KADER ')+fateF+'</span>':'')+(M.tr?'<span class="tag" style="background:'+TRT[M.tr].c+'">'+TRT[M.tr].i+' '+TRT[M.tr].n+(M.pack?' <b id="pkN">'+M.pack+'</b>':'')+'</span>':'')+(M.fate?'':M.tower?T('<span class="tag boss">🗼 KAT ')+(S.tower.best+1)+'</span>':M.arena?'<span class="tag boss">ARENA</span>':M.duel?T('<span class="tag elite">DÜELLO</span>'):M.chest?T('<span class="tag" style="background:#b8862f">🧰 SANDIK</span>'):M.dung?T('<span class="tag elite" style="background:#1f7fb8">ZİNDAN</span>'):M.boss?'<span class="tag boss">BOSS</span>':M.elite?T('<span class="tag elite">ELİT</span>'):'')+(M.nem&&nemGet(M.nem)?'<span class="tag boss" style="background:#8a1020">☠️ '+esc(T(NRK[nemGet(M.nem).rk-1]))+'</span>'+esc(nemName(nemGet(M.nem))):esc(tn(M.n)))+'<span class="mi">i</span>'+T('<span class="mlv">Sv ')+(M.nem&&nemGet(M.nem)?nemGet(M.nem).lv:M.lv)+'</span>'+(M.afx?'<div class="afx">'+M.afx.map(k=>'<span style="border-color:'+AFX[k].c+';color:'+AFX[k].c+'">'+AFX[k].i+' '+AFX[k].n+'</span>').join('')+'</div>':M.tr?'<div class="afx"><span style="border-color:'+TRT[M.tr].c+';color:#fff">'+TRT[M.tr].tip+'</span></div>':'');$('mName').insertAdjacentHTML('beforeend',elTags(M));elStat();
   const b=$('mBar');b.classList.add('nt');updMon();void b.offsetWidth;b.classList.remove('nt');
   updTimer();waveUpd();
   if(M.boss&&QUOTE[M.n])say(tn(M.n),QUOTE[M.n]);if(M.duel)say(tn(M.n),pick([T('Hazır mısın? Bakalım kim daha güçlü!'),T('Ligin zirvesi benim!'),T('Bu düelloyu kaybetmeyeceğim!'),T('Kılıcım seni bekliyordu.')]));
@@ -1232,7 +1237,7 @@ function bossPhase(){const ph=BPH[S.zone%BPH.length];M.phN=(M.phN||0)+1;hideDef(
   else if(ph.k==='frenzy'){if(!(M.frz>0))M.int*=.55;M.frz=6000}
   else if(ph.k==='freeze'){R.frozen=3200;R.frzN=0;$('frz').hidden=false;if(D3&&D3.setAura)D3.setAura('#7fd8ff')}
   setTimeout(()=>say(tn(M.n),T(ph.t)),400);updMon()}
-function unfreeze(){if(!(R.frozen>0)&&$('frz').hidden)return;R.frozen=0;$('frz').hidden=true;if(D3&&D3.setAura)D3.setAura(fateOn?'#9b6bff':null)}
+function unfreeze(){if(!(R.frozen>0)&&$('frz').hidden)return;R.frozen=0;$('frz').hidden=true;if(D3&&D3.setAura)D3.setAura(fateOn?'#9b6bff':aurC())}
 function tap(e){e.preventDefault();if(dead||paused())return;const n=performance.now();if(n-lastHit<65)return;
   if(R.frozen>0){lastHit=n;R.frzN=(R.frzN||0)+1;const f=$('frz');f.classList.remove('hit');void f.offsetWidth;f.classList.add('hit');beep(1200+R.frzN*90,.05,'triangle',.05);vib(12);if(R.frzN>=6){unfreeze();shout(T('🧊 BUZ KIRILDI!'),'#9fe8ff');M.stun=Math.max(M.stun||0,900)}return}
   R.combo=n-R.comboLast<1200?R.combo+1:1;R.comboLast=n;lastHit=n;S.tot.taps++;qAdd('tap');
@@ -1336,10 +1341,10 @@ function petSkill(){const k=S.pet,p=PET[k],sk=PSK[k];if(!sk||!M||M.dead)return;c
     case'fire':setTimeout(()=>attack(m*4,{src:'pet',pow:1.5}),400);break}}
 const paused=()=>titleOn||(tab!=='battle'&&(S.set.bgFight===false||busyMode()))||bg||document.hidden||$('sheetBg').classList.contains('on')||$('leg').classList.contains('on');
 let lastT=performance.now(),lastWall=Date.now(),dayT=0;
-let keepT=0,potT=0,tutT=0,deadT=0,ambT=4000;
+let keepT=0,potT=0,tutT=0,deadT=0,ambT=4000,stuckT=0;
 setInterval(()=>{const now=performance.now(),dt=Math.min(250,now-lastT);lastT=now;music();
   if(!bg&&!document.hidden){const w=Date.now();if(w-lastWall>120e3)offline(w-lastWall);lastWall=w}
-  if((dayT+=dt)>5000){dayT=0;weekCheck();sezCheck();titleCheck();if(dailyCheck())updHud()}
+  if((dayT+=dt)>5000){dayT=0;weekCheck();sezCheck();nemCourt();titleCheck();if(dailyCheck())updHud()}
   if(R.combo&&now-R.comboLast>1200){R.combo=0;showCombo()}
   if((keepT+=dt)>2000){keepT=0;keepUpd()}
   if((tutT+=dt)>400){tutT=0;tutTick()}
@@ -1347,6 +1352,7 @@ setInterval(()=>{const now=performance.now(),dt=Math.min(250,now-lastT);lastT=no
   if(tab!=='battle'){if(now-bgIT>1000){bgIT=now;bgInfo()}if(menuDirty&&now-menuRT>3000&&now-uiT>5000&&!busy()){menuRT=now;menuDirty=false;if(tab==='inv'&&REND.inv){REND.inv();vitrin()}}}else menuDirty=false;
   /* ölüm penceresi "Devam et" dışında bir yolla kapandıysa oyun ölü durumda takılmasın */
   if(dead&&!busy()&&!titleOn&&!busyMode()){if((deadT+=dt)>600){deadT=0;ACT.revive()}}else deadT=0;
+  if(M&&M.dead&&!dead&&!busy()&&!titleOn&&!busyMode()){if((stuckT+=dt)>4000){stuckT=0;spawn();updAll()}}else stuckT=0;
   if(paused()||dead)return;
   if(S.set.autoPot!==false&&S.potions>0&&S.hp>0&&S.hp<P.hp*.3&&now-potT>1500){potT=now;usePotion();if(tab!=='battle')toast(T('🧪 Oto iksir içildi (kalan ')+S.potions+')')}
   let anyCd=false;for(let i=0;i<4;i++)if(R.cd[i]>0){R.cd[i]=Math.max(0,R.cd[i]-dt);anyCd=true}
@@ -1433,7 +1439,7 @@ function fateOffer(bs){if(!fateOn)return;fateBs=!!bs;fatePend=true;const pool=FB
     pool.map(b=>'<button class="boon" data-a="fatePick" data-v="'+b.k+'"><i>'+b.i+'</i><span><b>'+b.n+'</b><small>'+b.d+'</small></span>'+(FB[b.k]?T('<em>sende ×')+FB[b.k]+'</em>':'')+'</button>').join('')+
     T('<button class="btn w100" style="margin-top:14px" data-a="fateQuit">🏳️ Burada bırak, ödülleri al</button>'),true)}
 function fateEnd(){fatePend=false;const c=fateF-1,rwm=1+.3*(FB.rw||0),boons=Object.keys(FB).map(k=>FBM[k].i+' '+FBM[k].n+(FB[k]>1?' ×'+FB[k]:'')).join(' · '),rec=c>S.fate.best;
-  fateOn=false;FB={};hideDef();weakHide();if(M)M.dead=true;if(D3&&D3.setAura)D3.setAura(null);dead=false;fateBar();updTimer();
+  fateOn=false;FB={};hideDef();weakHide();if(M)M.dead=true;if(D3&&D3.setAura)D3.setAura(aurC());dead=false;fateBar();updTimer();
   const gb=gBest(),g=Math.round(gpk(gb)*22*c*(1+c*.06)*rwm),e=Math.round(2*c*rwm),gm=Math.floor(c/5)*6+(rec?Math.min(40,(c-S.fate.best)*2):0);let extra='';
   S.gold+=g;S.tot.gold+=g;S.ess+=e;S.gems+=gm;if(c>=6){const rk=rollRune(Math.min(.3,.03*c));giveRune(rk,1);extra+='<br>'+runeLbl(rk)}
   if(c>=10){const it=makeItem(gb,rollRar([0,0,70,30]));if(giveItem(it))extra+='<br><span style="color:'+RAR[it.r].c+'">'+it.e+' '+esc(itN(it))+'</span>'}
@@ -1483,7 +1489,7 @@ function dungKill(){M.dead=true;M.hp=0;dungKills++;ultAdd(3);const gb=gBest(),m=
   updAll();setTimeout(()=>{if(dungOn)spawn()},320)}
 function endDung(why){const k=dungOn;if(!k)return;dungOn=null;hideDef();if(M&&!M.dead){M.dead=true;if(D3)D3.die(false)}if(dungKills>(S.dung.best[k]||0))S.dung.best[k]=dungKills;updTimer();save();const L=dungLoot,d=DUNG[k];
   const rl=Object.keys(L.runes).sort((a,b)=>b.split(':')[1]-a.split(':')[1]).map(x=>runeLbl(x)+(L.runes[x]>1?' ×'+L.runes[x]:'')).join('<br>');
-  openSheet('<div style="text-align:center"><div style="font-size:58px">'+d.i+'</div><h2>'+why+'!</h2><p class="mut">'+d.n+' · <b style="color:var(--gold)">'+dungKills+T('</b> canavar yendin · en iyi: ')+S.dung.best[k]+'</p></div>'+
+  openSheet('<div style="text-align:center"><div style="font-size:58px">'+d.i+'</div><h2>'+why+'!</h2><p class="mut">'+d.n+' · <b style="color:var(--gold)">'+dungKills+T('</b> canavar yendin · en iyi: ')+(S.dung.best[k]||0)+'</p></div>'+
    '<div class="card" style="text-align:center;font-size:15px;line-height:1.8">'+(L.gold?'💰 +'+fmt(L.gold)+T(' altın'):'')+(L.ess?'💠 +'+fmt(L.ess)+T(' Öz'):'')+(rl||'')+(L.items&&L.items.length?L.items.map(it=>'<div style="color:'+RAR[it.r].c+'">'+it.e+' '+esc(itN(it))+' · '+RAR[it.r].n+'</div>').join(''):'')+(L.air?'<div class="mut" style="font-size:13px">'+T('🫧 Hava kabarcıklarından +{0} sn',tr(L.air/1000))+'</div>':'')+(!L.gold&&!L.ess&&!rl&&!(L.items&&L.items.length)?T('<span class="mut">Bu sefer ganimet yok</span>'):'')+'</div>'+
    T('<p class="mut" style="text-align:center">Bugün kalan hak: ')+S.dung.left[k]+'/'+DUNG_N+T('</p><button class="btn pri w100" data-a="dungDone">Devam</button>'),true);confetti(Math.min(60,dungKills*4));tune([523,659,784],90)}
 
@@ -1493,7 +1499,7 @@ function league(t){let i=0;LEAGUES.forEach((l,k)=>{if(t>=l.t)i=k});return i}
 function genOpps(){const cp=cpow(),out=[],used={};for(let i=0;i<3;i++){const q=[.85,1,1.18][i]*rnd(.96,1.04),cls=pick(Object.keys(CLS)),gear={};
   for(const s of SLOTS)if(Math.random()<.85){const nm=pick(SLOT[s.k].names);gear[s.k]={e:nm[0],r:Math.min(3,Math.floor(rnd(0,2.2)+S.duel.tr/700)),up:0}}
   let nm=pick(DNAMES);while(used[nm])nm=pick(DNAMES);used[nm]=1;
-  out.push({name:nm,cls,sk:pick(['def','def','def','gold','dark','ice']),gear,q:Math.round(q*100)/100,pow:Math.round(cp*q),lvl:Math.max(1,Math.round(S.lvl*rnd(.9,1.12))),tr:Math.max(0,Math.round(S.duel.tr+rnd(-60,90)))})}
+  out.push({name:nm,cls,sk:pick(['def','def','def','gold','dark','ice','kan','firt','zum','yil']),gear,q:Math.round(q*100)/100,pow:Math.round(cp*q),lvl:Math.max(1,Math.round(S.lvl*rnd(.9,1.12))),tr:Math.max(0,Math.round(S.duel.tr+rnd(-60,90)))})}
   S.duel.opp=out;save()}
 function startDuel(i){const o=S.duel.opp&&S.duel.opp[i];if(!o||S.duel.left<=0||dead||busyMode()||!S.cls)return;S.duel.left--;calc();S.hp=P.hp;duelOn=o;closeSheet();go('battle');banner(T('⚔️ DÜELLO: ')+tn(o.name).toLocaleUpperCase(LANG),'boss');spawn();save()}
 function duelEnd(win){const o=duelOn;if(!o)return;duelOn=null;hideDef();M.dead=true;if(D3)D3.die(false);updTimer();dead=false;
@@ -1591,7 +1597,7 @@ function updBattle(){const z=ZONES[S.zone],f=S.floors[S.zone];
   $('fPrev').disabled=f<=1||busyMode();$('fNext').disabled=busyMode()||(f>=S.maxF[S.zone]&&!(f>=ZF&&!isLast(S.zone)&&S.maxF[S.zone+1]));$('autoBtn').classList.toggle('on',!!S.auto);
   updMon();updPl();updStats();
   const ab=$('aaBtn'),sb2=$('asBtn');ab.textContent=aaOpen()?T('⚔️ OTO'):T('🔒 OTO');ab.className=aaOpen()?(S.autoAtk?'on':''):'lk';sb2.textContent=asOpen()?T('✨ OTO'):T('🔒 Sv15');sb2.className=asOpen()?(S.autoSk?'on':''):'lk';
-  $('heroE').textContent=CLS[S.cls]?CLS[S.cls].e:'🤺';$('petE').textContent=S.pet?PET[S.pet].e:'';if(D3){D3.setHero(S.cls||'war',S.skin,gearOf());D3.setPet(S.pet,S.pet?petStage(S.pets[S.pet]||1):0)}}
+  $('heroE').textContent=CLS[S.cls]?CLS[S.cls].e:'🤺';$('petE').textContent=S.pet?PET[S.pet].e:'';if(D3){D3.setHero(S.cls||'war',S.skin,gearOf());if(!(R.frozen>0))D3.setAura(fateOn?'#9b6bff':aurC());D3.setPet(S.pet,S.pet?petStage(S.pets[S.pet]||1):0)}}
 function renderSkillBar(){let h='';const c=CLS[S.cls];
   for(let i=0;i<4;i++){if(!c){h+='<div></div>';continue}const s=c.sk[i],lk=S.lvl<s.lv;
     h+='<button class="skb'+(lk?' lk':'')+'" data-sk="'+i+'" aria-label="'+s.n+'">'+(lk?'🔒':(ICO.skill(s.i)||s.i))+'<i class="cd"></i><em>'+(lk?T('Sv')+s.lv:s.n.split(' ')[0])+'</em></button>'}
@@ -1687,7 +1693,7 @@ function renderHero(){const c=CLS[S.cls];let h='<div class="seg s5">'+[['stat',T
   if(heroSeg==='stat'){
     if(S.cls)h+='<button class="card row w100" style="text-align:left" data-a="titles"><span style="font-size:28px">🏷️</span><span class="grow"><b>'+T('Unvan')+'</b><div class="mut">'+(titleTxt()||T('Yok'))+' · '+T('{0}/{1} açık',TTL.filter(t=>S.titles[t.k]).length,TTL.length)+'</div></span><span class="mut">›</span></button>';
     h+='<div class="card clsCard"><div class="e">'+(c?c.e:'❔')+'</div><div class="grow"><b style="font-size:18px">'+(c?c.n:T('Sınıf yok'))+T('</b> <span class="lvb">Sv ')+S.lvl+'</span><div class="mut" style="margin-top:3px">'+(c?c.pas:'')+T('</div></div><button class="btn sm" data-a="clsChange">Değiştir</button></div>');
-    h+=T('<div class="card"><b>🎨 Kostümler</b>')+(D3?'':T(' <span class="mut">(3B grafikte görünür)</span>'))+T('<div class="mut" style="margin-top:3px">Kuşandığın eşyalar karakterin üstünde görünür. Klasik\'te eşyalar nadirlik rengini alır; kostüm seçersen renkler kostümden gelir.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">')+SKINS.map(k=>{const own=S.skins[k.k];return '<button class="btn sm '+(S.skin===k.k?'ok':own?'':'gem')+'" data-a="skin" data-v="'+k.k+'">'+k.e+' '+k.n+(S.skin===k.k?' ✓':own?'':' · 💎 '+k.gem)+'</button>'}).join('')+'</div></div>';
+    h+=T('<div class="card"><b>🎨 Kostümler</b>')+(D3?'':T(' <span class="mut">(3B grafikte görünür)</span>'))+T('<div class="mut" style="margin-top:3px">Kuşandığın eşyalar karakterin üstünde görünür. Klasik\'te eşyalar nadirlik rengini alır; kostüm seçersen renkler kostümden gelir.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">')+SKINS.map(k=>{const own=S.skins[k.k];if(k.sz&&!own)return '<button class="btn sm" disabled>🔒 '+k.n+' · '+T('Sezon')+'</button>';return '<button class="btn sm '+(S.skin===k.k?'ok':own?'':'gem')+'" data-a="skin" data-v="'+k.k+'">'+k.e+' '+k.n+(S.skin===k.k?' ✓':own?'':' · 💎 '+k.gem)+'</button>'}).join('')+'</div></div>'+cosCard();
     h=h.replace('<div class="card clsCard">',invTop()+'<div class="card clsCard">');
     const sbn=setBonus().n,sk=Object.keys(sbn);
     h+=T('<div class="card"><b>🧩 Eşya setleri</b>')+(sk.length?sk.map(k=>{const sd=SETS[k];return '<div style="margin-top:8px"><b>'+sd.i+' '+sd.n+'</b> <span class="mut">'+sbn[k]+'/6</span>'+sd.b.map(([c,b])=>'<div class="sbon '+(sbn[k]>=c?'on':'')+'">'+(sbn[k]>=c?'✅':'▫️')+' '+c+T(' parça: ')+bTxt(b)+'</div>').join('')+'</div>'}).join(''):T('<div class="mut" style="margin-top:4px">Epik ve Efsanevi eşyalar bazen bir sete ait olur (köşesinde set simgesi). Aynı setten 2, 4 ve 6 parça kuşanınca bonus kazanırsın.</div>'))+'</div>';
@@ -1907,7 +1913,7 @@ function showTitle(){titleOn=true;document.body.classList.add('ttl');const e=$('
 function titleGo(){if(!titleOn)return;titleOn=false;closeSheet();document.body.classList.remove('ttl');const e=$('title');e.classList.add('out');touched=true;
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(x){}
   setTimeout(()=>{e.classList.remove('on','out');$('tEmb').innerHTML=''},520);lastT=performance.now();lastWall=Date.now();d3Act();updAll();setTimeout(nextQ,350)}
-function clearModes(){fateOn=false;FB={};fateBar();evHide();weakHide();if(D3&&D3.setAura)D3.setAura(null);arenaOn=false;dungOn=null;duelOn=null;towerOn=false;dead=false;offPend=null;clearTimeout(spawnT);hideDef();updTimer()}
+function clearModes(){fateOn=false;FB={};fateBar();evHide();weakHide();if(D3&&D3.setAura)D3.setAura(aurC());arenaOn=false;dungOn=null;duelOn=null;towerOn=false;dead=false;offPend=null;clearTimeout(spawnT);hideDef();updTimer()}
 function bkFile(auto){const name='EfsaneAvcisi-'+(auto?'oto-':'')+'yedek-'+today()+'.txt',code=bkCode();
   if(BR&&BR.saveFile){let r='';try{r=BR.saveFile(name,code)}catch(e){}if(r){S.lastBk=Date.now();save();if(auto&&BR.pruneBackups)try{BR.pruneBackups('EfsaneAvcisi-oto-yedek-',3)}catch(e){}if(!auto)toast(T('💾 Yedek kaydedildi: ')+r,'big');return true}if(!auto)toast(T('❌ Yedek dosyası kaydedilemedi'));return false}
   if(auto)return false;try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([code],{type:'text/plain'}));a.download=name;document.body.appendChild(a);a.click();a.remove();S.lastBk=Date.now();save();toast(T('💾 Yedek indirildi'),'big');return true}catch(e){toast(T('❌ Yedek indirilemedi'));return false}}
@@ -1985,7 +1991,7 @@ function upPlan(risky,run){let g=S.gold,e=S.ess,n=0,ok=0,g0=g,e0=e;const lv={};c
   for(let k=0;k<600;k++){let best=null,bc=null;for(const it of its){const u=run?it.up:lv[it.id];if(u>=UPMAX||(!risky&&u>=5))continue;const c=upCost(Object.assign({},it,{up:u}));if(c.g>g||c.e>e)continue;if(!best||c.g<bc.g){best=it;bc=c}}
     if(!best)break;n++;g-=bc.g;e-=bc.e;if(run){if(doForge(best))ok++}else{lv[best.id]++;ok++}}
   return {n,ok,g:g0-g,e:e0-e}}
-function gearOf(){const g={};for(const s of SLOTS){const it=S.eq[s.k];if(it)g[s.k]={e:it.e,r:it.r,up:it.up>=10?10:0}}return g}
+function gearOf(){const g={};for(const s of SLOTS){const it=S.eq[s.k];if(it)g[s.k]={e:it.e,r:it.r,up:it.up>=10?10:0}}const gl=sezHex(S.cos.gs);if(gl&&g.weapon)g.glow=parseInt(gl.slice(1),16);return g}
 const rrCost=it=>({g:Math.round(price(it)*1.5),e:3+it.r*3});
 function hpKeep(fn){const ratio=P.hp?S.hp/P.hp:1;fn();calc();S.hp=Math.max(1,Math.min(P.hp,Math.round(P.hp*ratio)))}
 function classSheet(intro){openSheet((intro||T('<div style="text-align:center"><div style="font-size:50px">⚔️</div><h2>Sınıfını seç</h2></div>'))+
@@ -2071,7 +2077,7 @@ const ACT={
   clsChange:()=>{if(!S.cls)return classSheet();openSheet(T('<h2>Sınıf değiştir</h2><p class="mut">Eşyaların, seviyen ve statların korunur; yeteneklerin yeni sınıfa göre değişir (yetenek seviyeleri korunur).</p><div class="row"><button class="btn grow" data-a="close">Vazgeç</button><button class="btn gem grow" data-a="clsChangeOk" ')+(S.gems<100?'disabled':'')+T('>💎 100 ile değiştir</button></div>'))},
   clsChangeOk:()=>{if(S.gems<100)return;S.gems-=100;S.cls=null;classSheet()},
   pickCls:v=>{const rf=talCls(v);hpKeep(()=>{S.cls=v});if(rf)setTimeout(()=>toast(T('🌳 Sınıf dalındaki {0} ustalık puanı geri verildi',rf),'big'),900);S.seen=true;R.cd=[0,0,0,0];closeSheet();renderSkillBar();updAll();banner(CLS[v].e+' '+CLS[v].n.toLocaleUpperCase(LANG),'lv');confetti(40);save(true);
-    S.nv=25;if(!S.daily.claimed&&!Q.includes(loginSheet))enqueue(loginSheet);storyCheck()},
+    S.nv=33;if(!S.daily.claimed&&!Q.includes(loginSheet))enqueue(loginSheet);storyCheck()},
   set:v=>{S.set[v]=(v==='flash'||v==='shake'||v==='bgFight'||v==='autoPot'||v==='autoBk')?S.set[v]===false:!S.set[v];if(v==='shake'&&D3&&D3.setShake)D3.setShake(S.set.shake!==false);if(v==='vib')vib(40);if(v==='sound')beep(660,.1,'triangle',.06);ACT.settings();save()},
   buyPot:v=>{const n=+v,p=potPrice()*n;if(S.gold<p)return;S.gold-=p;S.potions+=n;beep(600,.1,'triangle',.05);toast('🧪 +'+n+T(' iksir'));updAll();renderSkillBar();save()},
   chest:v=>{const c=CHESTS[v];if(!c.p)return;const p=c.p(gBest());if(S.gold<p)return;if(S.inv.length>=invMax()){toast(T('🎒 Çanta dolu — önce eşya sat'));return}S.gold-=p;openChest(+v)},
@@ -2120,7 +2126,7 @@ evChest:()=>{closeSheet();if(Math.random()<.55){const it=makeItem(G()+1,rollRar(
   aaTog:()=>{S.autoAtk=!S.autoAtk;updBattle();aaSheet();save()},
   aaSp:v=>{const t=AAS[+v];if(!t||!aaTierOk(t))return;S.aaSp=+v;S.autoAtk=true;updBattle();aaSheet();save()},
   as:()=>{if(!asOpen()){toast(T('🔒 Oto yetenek 15. seviyede açılır'));return}S.autoSk=!S.autoSk;toast(S.autoSk?T('✨ Oto yetenek açık'):T('✨ Oto yetenek kapalı'));updBattle();save()},
-  skin:v=>{const k=SKINS.find(x=>x.k===v);if(!k)return;if(!S.skins[v]){if(S.gems<k.gem){toast(T('💎 Yeterli elmas yok (')+k.gem+T(' gerekli)'));return}S.gems-=k.gem;S.skins[v]=1;confetti(40);tune([523,659,784,1047],80);toast(T('🎨 Yeni kostüm: ')+k.e+' '+k.n,'big')}S.skin=v;updAll();save()},
+  skin:v=>{const k=SKINS.find(x=>x.k===v);if(!k||k.sz&&!S.skins[v])return;if(!S.skins[v]){if(S.gems<k.gem){toast(T('💎 Yeterli elmas yok (')+k.gem+T(' gerekli)'));return}S.gems-=k.gem;S.skins[v]=1;confetti(40);tune([523,659,784,1047],80);toast(T('🎨 Yeni kostüm: ')+k.e+' '+k.n,'big')}S.skin=v;updAll();save()},
   arenaDone:()=>{closeSheet();spawn();updAll()},
   reb:()=>{const g=soulGain();if(!g)return;const kept=S.inv.concat(Object.values(S.eq)).filter(i=>i&&i.lk).length;
     openSheet(T('<div style="text-align:center"><div style="font-size:56px">🌀</div><h2>Yeniden doğmak istiyor musun?</h2></div><p class="mut">Seviye 1\'den, Orman ')+(1+5*(S.reb.up.start||0))+T('. kattan başlarsın. Altın, öz ve eşyalar silinir.<br>Korunan: sınıf, elmas, yoldaşlar, yetenek seviyeleri, başarımlar ve 🔒 kilitli ')+Math.min(6,kept)+T(' eşya')+(kept>6?T(' (en güçlü 6 tanesi)'):'')+T('.</p><div class="note">Kazanacağın: <b style="color:var(--gold)">+')+g+T(' 🔮 Ruh Taşı</b> → Ruh Ağacı\'nda kalıcı güç</div><div class="row"><button class="btn grow" data-a="close">Vazgeç</button><button class="btn pri grow" data-a="rebOk">🌀 Yeniden doğ</button></div>'))},
@@ -2222,16 +2228,16 @@ function sezTable(n,b,fr){const t=Date.now()/36e5,ks=Object.keys(CLS),L=SEZR.map
   L.push({me:1,p:Math.round(S.sez.p),cls:S.cls});return L.sort((a,c)=>c.p-a.p||(a.me?-1:c.me?1:0))}
 const sezRank=()=>sezTable(S.sez.n,S.sez.b,sezFr()).findIndex(x=>x.me)+1;
 function sezCheck(){const n=sezNo(),Z=S.sez;if(Z.n===n)return;
-  if(Z.n&&Z.p>0&&S.cls){const rk=sezTable(Z.n,Z.b,1).findIndex(x=>x.me)+1,w=SEZW.find(x=>rk<=x[0]),gm=w?w[1]:0;S.gems+=gm;if(rk<=10)Z.t10=(Z.t10||0)+1;if(!Z.best||rk<Z.best)Z.best=rk;
-    Z.h.unshift({n:Z.n,p:Math.round(Z.p),rk});if(Z.h.length>12)Z.h.length=12;logEv('🏆 '+T('Sezon {0}: {1}. sıra',Z.n,rk));const o={n:Z.n,p:Math.round(Z.p),rk,gm};enqueue(()=>sezEnd(o))}
-  Z.b=Math.max(3000+S.lvl*80,Z.n&&Z.p>0?Math.round(Z.p*.95):0);Z.n=n;Z.p=0;Z.rk=0;save()}
+  if(Z.n&&Z.p>0&&S.cls){const rk=sezTable(Z.n,Z.b,1).findIndex(x=>x.me)+1,w=SEZW.find(x=>rk<=x[0]),gm=w?w[1]:0;S.gems+=gm;if(rk<=10)Z.t10=(Z.t10||0)+1;if(!Z.best||rk<Z.best)Z.best=rk;const au=[];if(rk<=3)au.push(sezT(Z.n).k);if(rk===1)au.push('tac');au.forEach(k=>{S.cos.a[k]=1;if(!S.cos.as)S.cos.as=k});
+    Z.h.unshift({n:Z.n,p:Math.round(Z.p),rk});if(Z.h.length>12)Z.h.length=12;logEv('🏆 '+T('Sezon {0}: {1}. sıra',Z.n,rk));const o={n:Z.n,p:Math.round(Z.p),rk,gm,au};enqueue(()=>sezEnd(o))}
+  Z.b=Math.max(3000+S.lvl*80,Z.n&&Z.p>0?Math.round(Z.p*.95):0);Z.n=n;Z.p=0;Z.rk=0;Z.st=0;save()}
 function sezEnd(o){openSheet('<div style="text-align:center"><div style="font-size:60px">'+(o.rk<=3?['🥇','🥈','🥉'][o.rk-1]:'🏆')+'</div><h2>'+T('Sezon {0} bitti!',o.n)+'</h2><p class="mut">'+T('{0} puanla <b>{1}.</b> oldun.',fmt(o.p),o.rk)+'</p>'+
-  (o.gm?'<div class="card" style="font-size:20px;font-weight:800;color:var(--gold)">+'+o.gm+' 💎</div>':'<p class="mut">'+T('Ödül için ilk 10\'a girmen gerekiyordu. Yeni sezon başladı, bu sefer zirveye oyna!')+'</p>')+
+  (o.gm?'<div class="card" style="font-size:20px;font-weight:800;color:var(--gold)">+'+o.gm+' 💎</div>':'<p class="mut">'+T('Ödül için ilk 10\'a girmen gerekiyordu. Yeni sezon başladı, bu sefer zirveye oyna!')+'</p>')+(o.au&&o.au.length?'<div class="card"><b>'+T('✨ Yeni hale: {0}',o.au.map(aurN).join(', '))+'</b><div class="mut">'+T('Kahraman ekranından değiştirebilirsin.')+'</div></div>':'')+
   '<button class="btn pri w100" data-a="close">'+T('Yeni sezona!')+'</button></div>');if(o.rk<=3)confetti(70)}
-function sezAdd(v){if(!S.cls)return;const Z=S.sez;if(Z.n!==sezNo())sezCheck();Z.p+=v;R.szT=(R.szT||0)+1;if(R.szT%10&&v<20)return;const r=sezRank();
+function sezAdd(v){if(!S.cls)return;const Z=S.sez;if(Z.n!==sezNo())sezCheck();Z.p+=v;sezSteps();R.szT=(R.szT||0)+1;if(R.szT%10&&v<20)return;const r=sezRank();
   if(Z.rk&&r<Z.rk){shout(T('📈 SEZON: {0}. SIRA!',r),'#ffd56a');if(r<=3)toast(T('🏆 Sezon tablosunda {0}. sıraya yükseldin!',r),'big')}Z.rk=r}
 function sezCard(){if(!S.cls)return '';if(S.sez.n!==sezNo())sezCheck();const Z=S.sez,L=sezTable(Z.n,Z.b,sezFr()),d=Math.max(1,Math.ceil(sezLeft()/864e5));
-  let h='<h3>'+T('🏆 Sezon {0} · {1} gün kaldı',Z.n,d)+'</h3><div class="card sezc">';
+  let h='<h3>'+T('🏆 Sezon {0} · {1} gün kaldı',Z.n,d)+'</h3>'+sezRoad()+'<div class="card sezc">';
   L.forEach((x,i)=>{h+='<div class="sezr'+(x.me?' me':'')+'"><b>'+(i<3?['🥇','🥈','🥉'][i]:i+1)+'</b><span class="sezi">'+(CLS[x.cls]?CLS[x.cls].e:'')+'</span><span class="grow">'+(x.me?T('Sen'):esc(tn(x.nm)))+'</span><span>'+fmt(x.p)+'</span></div>'});
   h+='<div class="mut" style="font-size:12px;margin-top:8px;line-height:1.5">'+T('Puan: canavar 1 · elit 5 · boss 25 · ezeli düşman 100 × rütbe. Sezon sonu ödülü: 1. 300 💎 · 2. 200 💎 · 3. 150 💎 · ilk 5: 100 💎 · ilk 10: 50 💎. Rakipler senin gücüne göre oluşturulan gölge avcılardır.')+'</div>'+
    (Z.h.length?'<div class="mut" style="font-size:12px;margin-top:6px">'+T('Geçmiş sezonlar: ')+Z.h.slice(0,4).map(x=>T('S{0}: {1}.',x.n,x.rk)).join(' · ')+(Z.best?' · '+T('En iyi: {0}.',Z.best):'')+'</div>':'')+'</div>';return h}
@@ -2256,7 +2262,7 @@ const nemName=n=>T('{1} {0}',NEMN[n.nm]||NEMN[0],T(nemEp(n)));
 const nemRkT=n=>T('Rütbe {0}/5 · {1}',n.rk,T(NRK[n.rk-1]));
 const nemB=()=>Math.min(40,S.nem.pw||0);
 const nemBox=(n,txt)=>'<div class="nemBox"><div class="nemE">'+n.e+'</div><b class="nemN">'+esc(nemName(n))+'</b><div class="nemR">'+nemRkT(n)+T(' · Sv ')+n.lv+'</div><p>'+txt+'</p></div>';
-function nemRankUp(n){if(n.rk>=5)return false;n.rk++;if(n.tr.length<4){const f=Object.keys(NTR).filter(k=>!n.tr.includes(k));if(f.length)n.tr.push(pick(f))}return true}
+function nemRankUp(n){if(n.rk>=5)return false;if(n.rk===4&&!nemThrone(n))return false;n.rk++;if(n.tr.length<4){const f=Object.keys(NTR).filter(k=>!n.tr.includes(k));if(f.length)n.tr.push(pick(f))}return true}
 function nemNew(b,e,lv,ep,tr){const used=S.nem.list.map(x=>x.nm),fr=NEMN.map((_,i)=>i).filter(i=>!used.includes(i));
   const n={id:S.nem.id++,b,e,nm:pick(fr.length?fr:[0]),ep,rk:1,k:1,w:0,lv:Math.max(1,lv|0),f:S.floors[S.zone],tr:tr||[pick(Object.keys(NTR))],wk:pick(Object.keys(NWK)),wr:0,t:Date.now(),lt:Date.now()};S.nem.list.push(n);return n}
 /* ölüm / süre dolması penceresinin başına eklenen kutu */
@@ -2273,12 +2279,14 @@ function nemRoll(boss){if(!TRAITS||boss||!S.cls||!S.nem.list.length||busyMode()|
   if(S.nem.cd>0)return;S.nem.cd=Math.round(rnd(45,85));const L=S.nem.list;nemPend=pick(L.concat(L.filter(x=>x.rk>=3))).id}
 function nemPrep(id){const n=nemGet(id);if(n&&Date.now()-n.lt>36e5*36&&nemRankUp(n))n.gr=1;return n}
 function nemMon(n){const g=Math.max(G(),n.lv),rk=n.rk;let mx=mHp(g)*(5+2.2*rk)*nHp(g),at=mAtk(g)*(1.1+.1*rk),it=1600;
-  if(n.tr.includes('tough'))mx*=1.4;if(n.tr.includes('brutal'))at*=1.25;if(n.tr.includes('swift'))it*=.75;n.lv=Math.max(n.lv,g);
+  if(n.tr.includes('tough'))mx*=1.4;if(n.tr.includes('brutal'))at*=1.25;if(n.tr.includes('swift'))it*=.75;mx*=1-.06*(n.sc||0);if(rk>4){const f=nemFol().length;mx*=(1+.12*f)*(1-.15*S.nem.spy);at*=1+.04*f}n.lv=Math.max(n.lv,g);
   const m={e:n.e,n:n.b,nem:n.id,max:Math.round(mx),atk:at,int:it,timer:NEM_T,rwM:1};if(n.tr.includes('vamp'))m.afx=['vamp'];setTimeout(nemIntro,0);return m}
 function nemTaunt(n){if(n.gr){n.gr=0;return T('Sen yokken güçlendim. Artık bir {0} oldum!',T(NRK[n.rk-1]))}if(n.fl){n.fl=0;return T('Geçen sefer kaçtım... Bu sefer kaçan sen olacaksın.')}
+  if(n.sc&&Math.random()<.4)return T('Bu yara izini sen bıraktın. Ödeşme vakti.');if(n.rk>4&&Math.random()<.5)return T('Tahtıma kadar geldin demek. Buradan dönüş yok.');const lo=nemLord();if(lo&&lo!==n&&Math.random()<.35)return T('Beni {0} gönderdi. Kelleni istiyor.',nemName(lo));
   return T(NTAUNT[n.k>1?Math.floor(Math.random()*6):pick([0,2,4,5])],n.f||1,n.k,CLS[S.cls]?CLS[S.cls].n:'')}
 function nemIntro(){if(!M||!M.nem||M.dead)return;const n=nemGet(M.nem);if(!n)return;M.t=-1800;M.lv=n.lv;n.w++;n.lt=Date.now();const tt=nemTaunt(n);
   banner('☠️ '+nemName(n).toLocaleUpperCase(LANG),'zone');setTimeout(()=>{if(M&&M.nem===n.id&&!M.dead)shout('«'+tt+'»','#ff7a7a')},1000);sfx('bossIn');vib([60,40,120]);scrFlash('r');
+  if(n.rk>4){const f=nemFol().length;setTimeout(()=>{if(!M||M.nem!==n.id||M.dead)return;if(f)toast(T('👑 {0} adamı ona güç veriyor: +%{1} can, +%{2} hasar',f,12*f,4*f),'big');if(S.nem.spy)toast(T('👁️ Casusların onu zayıflattı: -%{0} can',15*S.nem.spy),'big')},2200)}
   logEv('☠️ '+T('{0} pusu kurdu',nemName(n)));if(!S.nem.tip){S.nem.tip=1;toast(T('☠️ Ezeli düşmanın karşında! 35 saniyede yen. Gizli zaafını bulursan çok daha hızlı ölür'),'big')}save()}
 function nemTick(dt){const n=nemGet(M.nem);if(!n)return;
   if(n.tr.includes('regen')){M.rgN=(M.rgN||0)+dt;if(M.rgN>=1000){M.rgN=0;if(M.hp<M.max){M.hp=Math.min(M.max,M.hp+M.max*.01);updMon()}}}
@@ -2293,38 +2301,39 @@ function nemWin(){M.dead=true;M.hp=0;hideDef();updTimer();const n=nemGet(M.nem),
   S.gold+=gold;S.tot.gold+=gold;S.gems+=gm;S.ess+=es;S.tot.kills++;S.nem.win++;S.nem.pw=(S.nem.pw||0)+rk;if(rk>=5)S.nem.r5=(S.nem.r5||0)+1;
   S.nem.list=S.nem.list.filter(x=>x!==n);S.nem.dead.unshift({nm:n.nm,ep:n.ep,rk,e:n.e,t:Date.now()});if(S.nem.dead.length>20)S.nem.dead.length=20;
   const it=makeItem(g,rk>=4?3:2),got=giveItem(it,true);addXp(xp);sezAdd(100*rk);logEv('🪦 '+T('{0} yenildi',nm));
-  let br='';if(rk>=3&&Math.random()<.45&&S.nem.list.length<NEM_MAX){const k=nemNew(n.b,n.e,n.lv,'g'+Math.floor(Math.random()*8),n.tr.slice(0,1));k.k=0;
-    br=nemBox(k,T('Ölürken haykırdı. Kardeşi intikam yemini etti!'))}
+  let br=nemFall(n,rk);if(rk>=3&&Math.random()<.45&&S.nem.list.length<NEM_MAX){const k=nemNew(n.b,n.e,n.lv,'g'+Math.floor(Math.random()*8),n.tr.slice(0,1));k.k=0;
+    br+=nemBox(k,T('Ölürken haykırdı. Kardeşi intikam yemini etti!'))}
   floatTxt('+'+fmt(gold)+' 💰','g',m.x-40,m.y+30);floatTxt('+'+gm+' 💎','d',m.x+40,m.y+30);fxCoins(10);if(D3)D3.die(true);fxBoom(m.x,m.y,'#ff3a4a');sfx('kill',1.4);
   banner('🪦 '+T('EZELİ DÜŞMAN YENİLDİ'),'lv');if(tab==='battle'){confetti(80);fanfare('level');vib([40,40,80,40,160]);shake(true);scrFlash('w')}
   calc();titleCheck();save();if(tab==='battle')updAll();
   const html='<div style="text-align:center"><div style="font-size:60px">🪦</div><h2>'+T('{0} yenildi!',esc(nm))+'</h2><p class="mut" style="font-style:italic">«'+esc(T(pick(NLAST)))+'»</p>'+
     '<div class="card" style="line-height:1.9;font-weight:700">+'+fmt(gold)+' 💰 · +'+gm+' 💎 · +'+es+' 💠 · +'+fmt(xp)+' XP<br><span style="color:'+RAR[it.r].c+'">'+it.e+' '+esc(itN(it))+' ('+RAR[it.r].n+')</span>'+(got?'':'<br><span class="mut">'+T('(çanta dolu)')+'</span>')+
-    '<br><span style="color:#ff8a8a">'+T('Kalıcı güç: +%{0} hasar (toplam +%{1})',rk,nemB())+'</span></div>'+br+'<button class="btn pri w100" data-a="close">'+T('Zafer!')+'</button></div>';
+    '<br><span style="color:#ff8a8a">'+T('Kalıcı güç: +%{0} hasar (toplam +%{1})',rk,nemB())+'</span></div>'+br+(rk<5&&nemLord()&&S.nem.spy<2?'<button class="btn w100" style="margin-bottom:8px" data-a="nemSpare" data-v="'+rk+'">'+T('👁️ Bağışla: casusun olsun')+'</button><p class="mut" style="font-size:12px;margin:0 0 10px">'+T('Kalıcı güçten vazgeçersin (+%{0}); karşılığında Derebeyi\'nin zaafını öğrenir ve canını %15 düşürürsün.',rk)+'</p>':'')+'<button class="btn pri w100" data-a="close">'+T('Zafer!')+'</button></div>';
   setTimeout(()=>enqueue(()=>{openSheet(html);if(it.r>=3)lootMsg(it,false)}),1300);spawnT=setTimeout(spawn,1500)}
 function nemLose(){const n=nemGet(M.nem);hideDef();M.dead=true;R.combo=0;showCombo();R.ppo=0;S.hp=Math.max(1,Math.round(P.hp*.3));updTimer();let up='';
   if(n){n.k++;n.lv=Math.max(n.lv,M.lv|0);if(nemRankUp(n))up=' '+T('Zaferi onu güçlendirdi: artık bir <b>{0}</b>!',T(NRK[n.rk-1]));logEv('☠️ '+T('{0} seni yendi',nemName(n)))}save();updPl();
   openSheet((n?nemBox(n,T('Seni alt etti ve gülerek gölgelere çekildi.')+up):'')+'<p class="mut" style="text-align:center">'+T('Hiçbir şey kaybetmedin, katın da değişmedi. Güçlen ve intikamını al: Macera → Ezeli Düşmanlar.')+'</p><button class="btn pri w100" data-a="close">'+T('Devam et')+'</button>');
   spawnT=setTimeout(spawn,500)}
-function nemFlee(){const n=nemGet(M.nem);M.dead=true;hideDef();updTimer();if(n){n.fl=1;n.lv=Math.max(n.lv,M.lv|0)}save();
+function nemFlee(){const n=nemGet(M.nem);if(n&&M.hp<M.max*.6&&(n.sc||0)<3){n.sc=(n.sc||0)+1;toast(T('🗡️ {0} üzerinde kalıcı bir yara bıraktın: canı artık %{1} az',nemName(n),6*n.sc),'big')}M.dead=true;hideDef();updTimer();if(n){n.fl=1;n.lv=Math.max(n.lv,M.lv|0)}save();
   if(D3)D3.die(false);if(n){shout(T('☠️ {0} KAÇTI!',nemName(n).toLocaleUpperCase(LANG)),'#ff6a6a');toast(T('{0} yaralı ama kaçtı. Yine gelecek...',nemName(n)),'big')}spawnT=setTimeout(spawn,900)}
 function nemGo(id){if(!S.cls||dead||busyMode()||(M&&M.nem&&!M.dead))return;const n=nemGet(id);if(!n)return;nemPend=n.id;W=[];clearTimeout(spawnT);closeSheet();go('battle');spawn();save()}
 function nemCard(){if(!S.cls)return '';const L=S.nem.list,op=S.lvl>=8||S.reb.n;let h='<h3>'+T('☠️ Ezeli Düşmanlar')+(L.length?' · '+L.length+'/'+NEM_MAX:'')+'</h3>';
   if(!L.length)h+='<div class="card nemc"><p class="mut" style="margin:0;line-height:1.55">'+(op?T('Seni yenen canavar <b>ezeli düşmanın</b> olur: bir isim ve rütbe alır, seni hatırlar, her zaferiyle güçlenir ve en beklenmedik anda pusu kurar. Her birinin gizli bir zaafı var. Onları yen: büyük ganimet ve kalıcı güç kazan.'):T('8. seviyede açılır. Seni yenen canavarlar isim alıp ezeli düşmanın olacak.'))+'</p></div>';
   const ok=!dead&&!busyMode()&&!(M&&M.nem&&!M.dead);
-  L.forEach(n=>{const w=NWK[n.wk];h+='<div class="card nemc"><div class="row"><span class="nemI">'+n.e+'</span><div class="grow"><b style="font-size:16px;color:#ff8a8a">'+esc(nemName(n))+'</b><div class="mut" style="font-size:12px">'+nemRkT(n)+T(' · Sv ')+n.lv+' · '+T('seni {0} kez yendi',n.k)+'</div>'+
-    '<div>'+n.tr.map(k=>'<span class="nch">'+NTR[k].i+' '+T(NTR[k].n)+'</span>').join('')+'<span class="nch wk">🎯 '+T('Zaaf: {0}',n.wr?T(w.n):'???')+'</span></div></div></div>'+
+  const lord=nemLord();if(lord)h+=nemThr(lord);
+  L.slice().sort((a,b)=>b.rk-a.rk).forEach(n=>{const w=NWK[n.wk];h+='<div class="card nemc'+(n===lord?' lord':lord?' fol':'')+'"><div class="row"><span class="nemI">'+n.e+'</span><div class="grow"><b style="font-size:16px;color:#ff8a8a">'+esc(nemName(n))+'</b><div class="mut" style="font-size:12px">'+nemRkT(n)+T(' · Sv ')+n.lv+' · '+(n.k||!lord?T('seni {0} kez yendi',n.k):n===lord?T('Tahtın sahibi'):T('Derebeyi\'nin adamı'))+'</div>'+
+    '<div>'+n.tr.map(k=>'<span class="nch">'+NTR[k].i+' '+T(NTR[k].n)+'</span>').join('')+(n.sc?'<span class="nch" style="background:#5a1420">'+T('🗡️ Yara ×{0}: canı %{1} az',n.sc,6*n.sc)+'</span>':'')+'<span class="nch wk">🎯 '+T('Zaaf: {0}',n.wr?T(w.n):'???')+'</span></div></div></div>'+
     '<div class="mut" style="font-size:11.5px;margin-top:6px;line-height:1.45">'+n.tr.map(k=>T(NTR[k].n)+': '+T(NTR[k].d)).join(' · ')+(n.wr?' · '+T(w.n)+': '+T(w.d):'')+'</div>'+
     '<button class="btn w100 '+(ok?'pri':'')+'" style="margin-top:8px" data-a="nemGo" data-v="'+n.id+'" '+(ok?'':'disabled')+'>'+T('⚔️ Meydan oku')+'</button></div>'});
   if(S.nem.win)h+='<div class="card"><b>'+T('🪦 Mezarlık')+'</b><div class="mut" style="font-size:12px">'+T('{0} ezeli düşman yendin · Kalıcı güç: +%{1} hasar',S.nem.win,nemB())+'</div><div class="mut" style="font-size:12px;margin-top:4px">'+
     S.nem.dead.slice(0,5).map(x=>x.e+' '+esc(nemName(x))+' ('+T(NRK[x.rk-1])+')').join(' · ')+'</div></div>';
   return h}
-function v32San(){const N=S.nem;if(!Array.isArray(N.list))N.list=[];if(!Array.isArray(N.dead))N.dead=[];for(const k of ['id','cd','win','pw','r5','tip'])N[k]=Math.max(0,+N[k]||0);if(N.id<1)N.id=1;
+function v32San(){const N=S.nem;if(!Array.isArray(N.list))N.list=[];if(!Array.isArray(N.dead))N.dead=[];for(const k of ['id','cd','win','pw','r5','tip','rt','spy','cr'])N[k]=Math.max(0,+N[k]||0);if(N.id<1)N.id=1;
   N.list=N.list.filter(n=>n&&typeof n==='object'&&typeof n.b==='string'&&n.id>0).slice(0,NEM_MAX);
   N.list.forEach(n=>{n.rk=Math.max(1,Math.min(5,n.rk|0));n.k=Math.max(0,n.k|0);n.w=Math.max(0,n.w|0);n.lv=Math.max(1,n.lv|0);if(!Array.isArray(n.tr))n.tr=[];n.tr=n.tr.filter(k=>NTR[k]);
     if(!NWK[n.wk])n.wk='tap';if(!(n.nm>=0&&n.nm<NEMN.length))n.nm=0;if(typeof n.ep!=='string')n.ep='g0';if(typeof n.e!=='string')n.e='💀';if(!(n.lt>0))n.lt=Date.now();if(n.id>=N.id)N.id=n.id+1});
   N.dead=N.dead.filter(x=>x&&typeof x==='object'&&x.rk>=1&&x.rk<=5).slice(0,20);
-  const Z=S.sez;if(!Array.isArray(Z.h))Z.h=[];Z.h=Z.h.filter(x=>x&&x.n>0).slice(0,12);for(const k of ['n','p','b','best','rk','t10'])Z[k]=Math.max(0,+Z[k]||0)}
+  const Z=S.sez;if(!Array.isArray(Z.h))Z.h=[];Z.h=Z.h.filter(x=>x&&x.n>0).slice(0,12);for(const k of ['n','p','b','best','rk','t10','st'])Z[k]=Math.max(0,+Z[k]||0);v33San()}
 Object.assign(ACT,{nemGo:v=>nemGo(+v)});
 function news32(){S.nv=32;save();openSheet('<div style="text-align:center"><div style="font-size:56px">☠️</div><h2>'+T('Ezeli Düşmanlar geldi!')+'</h2></div><div class="card" style="font-size:13.5px;line-height:1.7">'+
   T('☠️ <b>Ezeli Düşman</b>: seni yenen canavar artık bir isim ve rütbe alıyor. Seni hatırlıyor, her zaferiyle güçleniyor, sen yokken büyüyor ve savaşın ortasında pusu kuruyor. Her birinin gizli bir <b>zaafı</b> var: bul ve yen, büyük ganimet ve kalıcı güç kazan<br>🏆 <b>Sezon tablosu</b>: 14 günlük sezonlarda gölge avcılarla yarış, ilk 10\'a gir, elmas kazan<br>🧪 <b>Yeni canavar türleri</b>: Zehirci, Yansıtıcı (ayna parlarken vurma!), Çağırıcı<br>⚡ <b>Ulti Ustalığı</b> dalı: daha güçlü ve daha hızlı dolan ulti<br>💨 <b>Kaçış serisi</b>: arka arkaya kaç, elmas ve başarım kazan')+
@@ -2335,6 +2344,50 @@ document.head.insertAdjacentHTML('beforeend','<style>.nemBox{background:linear-g
   '.nch{display:inline-block;font-size:11px;padding:2px 7px;border-radius:9px;background:#ffffff14;margin:4px 4px 0 0}.nch.wk{background:#173d33;color:#7fffd4}'+
   '.sezr{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;font-size:14px}.sezr:nth-child(odd){background:#ffffff08}.sezr.me{background:linear-gradient(90deg,#f5c24233,#f5c24211);outline:1px solid #f5c24266;font-weight:800}'+
   '.sezr b{width:26px;text-align:center}.sezr .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sezi{width:22px;text-align:center}</style>');
+
+/* ======================= v33: TAHT DÜZENİ · SEZON YOLU VE GÖRÜNÜMLERİ ======================= */
+const nemLord=()=>S.nem.list.find(x=>x.rk>4),nemFol=()=>nemLord()?S.nem.list.filter(x=>x.rk<5):[];
+const nem3d=n=>n?{rk:n.rk,sc:n.sc||0,fl:n.rk<5&&!!nemLord()}:null;
+/* tahtta tek kişi olur: 4. rütbedeki yükselirken Derebeyi ile kapışır */
+function nemThrone(n){const o=nemLord(),nm=nemName(n);if(o&&o!==n){if(Math.random()<.5){n.sc=Math.min(3,(n.sc||0)+1);logEv('👑 '+T('{0} tahta göz dikti ama {1} onu ezdi',nm,nemName(o)));return false}
+    o.rk=4;logEv('👑 '+T('{0}, {1} ile kapıştı ve tahtı aldı!',nm,nemName(o)))}else logEv('👑 '+T('{0} tahta çıktı',nm));
+  S.nem.rt=Date.now();S.nem.spy=0;toast(T('👑 {0} artık Derebeyi! Etrafına adam toplayacak.',nm),'big');return true}
+/* Derebeyi 20 saatte bir, bulunduğun bölgeden yeni bir adam toplar */
+function nemCourt(){const l=nemLord();if(!l||!S.cls||S.nem.list.length>=NEM_MAX||busyMode()||(M&&M.nem&&!M.dead)||Date.now()-S.nem.rt<20*36e5)return;S.nem.rt=Date.now();
+  const f=ZONES[S.zone].mon.filter(m=>!S.nem.list.some(x=>x.b===m[1]));if(!f.length)return;const m=pick(f),n=nemNew(m[1],m[0],l.lv,'g'+Math.floor(Math.random()*8));n.k=0;n.rk=1+Math.floor(Math.random()*2);
+  logEv('👑 '+T('{0} yeni bir adam topladı: {1}',nemName(l),nemName(n)));toast(T('👑 {0} saflarına {1} katıldı',nemName(l),nemName(n)),'big');save()}
+/* düşen düşmanın taht düzenine etkisi; pencereye eklenecek metni döndürür */
+function nemFall(n,rk){if(rk>4){const f=S.nem.list.length,g=15*f;S.nem.cr++;S.nem.spy=0;S.nem.list.forEach(x=>{x.rk=Math.max(1,x.rk-1)});S.gems+=g;
+    return '<div class="card" style="border-color:#ffcf4a88"><b style="color:var(--gold)">'+T('👑 Taht devrildi!')+'</b><div class="mut">'+(f?T('{0} adamı dağıldı ve birer rütbe kaybetti. Taht hazinesi: +{1} 💎',f,g):T('Artık kimse onun adını anmayacak.'))+'</div></div>'}
+  const l=nemLord();return l?'<div class="card"><b>'+T('⚔️ {0} bir adamını kaybetti ve zayıfladı',esc(nemName(l)))+'</b></div>':''}
+function nemThr(l){const f=nemFol().length;return '<div class="card nthr"><b>'+T('👑 Taht: {0}',esc(nemName(l)))+'</b><div class="mut" style="font-size:12.5px;line-height:1.5;margin-top:3px">'+(f?T('{0} adamı var: +%{1} can, +%{2} hasar. Önce adamlarını yen, sonra tahta yürü.',f,12*f,4*f):T('Yapayalnız kaldı. Tahtı devirmenin tam zamanı!'))+
+  (S.nem.spy?'<br>'+T('👁️ Casusların: {0}/2 · canı %{1} az',S.nem.spy,15*S.nem.spy):'')+'</div></div>'}
+/* sezon yolu: puan eşikleri; ödüller sezonun temasına göre */
+const sezT=n=>SEZT[n%SEZT.length],SEZP=[.2,.45,.75,1.1],sezGoal=i=>Math.round(Math.min(S.sez.b||3000,12000)*SEZP[i]/10)*10;
+const sezHex=k=>{const t=SEZT.find(x=>x.k===k);return t?t.c:null},aurC=()=>S.cos.as==='tac'?'#ffcf4a':sezHex(S.cos.as),aurN=k=>k==='tac'?T('Şampiyon'):(SEZT.find(x=>x.k===k)||{n:'?'}).n;
+const sezRw=t=>[{i:'💎',n:'+40'},{i:'✨',n:T('Silah parıltısı')},{i:'🏷️',n:T('Unvan')},{i:t.e,n:T('Kostüm')}];
+function sezSteps(){const Z=S.sez;while(Z.st<4&&Z.p>=sezGoal(Z.st)){const i=Z.st++,t=sezT(Z.n);let had=false;
+    if(i===0)S.gems+=40;else if(i===1){had=S.cos.g[t.k];S.cos.g[t.k]=1;if(!had&&!S.cos.gs)S.cos.gs=t.k}else if(i===2){had=S.cos.t[t.k];S.cos.t[t.k]=1;titleCheck()}else{had=S.skins[t.k];S.skins[t.k]=1}
+    if(had)S.gems+=60;const w=sezRw(t)[i];logEv('🏆 '+T('Sezon yolu {0}/4',i+1));toast('🏆 '+T('Sezon yolu {0}/4',i+1)+': '+(had?'+60 💎':w.i+' '+w.n+(i===1||i===3?' ('+t.n+')':'')),'big');
+    if(i===3&&!had)enqueue(()=>{openSheet('<div style="text-align:center"><div style="font-size:60px">'+t.e+'</div><h2>'+T('{0} kostümü senin!',t.n)+'</h2><p class="mut">'+T('Sezon yolunu bitirdin. Bu kostüm satılmaz, sadece bu sezonda kazanılır.')+'</p><button class="btn pri w100" data-a="sezWear" data-v="'+t.k+'">'+T('Hemen giy')+'</button><button class="btn w100" style="margin-top:8px" data-a="close">'+T('Sonra')+'</button></div>');confetti(70);fanfare('reward')});
+    save()}}
+function sezRoad(){const Z=S.sez,t=sezT(Z.n),mx=sezGoal(3),W4=sezRw(t);return '<div class="card szr" style="border-color:'+t.c+'66"><b>'+T('{0} sezonu',t.n)+'</b><div class="mut" style="font-size:12.5px">'+T('Puan topladıkça açılır. İlk 3 ayrıca {0} halesi, birinci Şampiyon halesi kazanır.',t.n)+'</div>'+
+  '<div class="szb"><i style="width:'+Math.min(100,Z.p/mx*100)+'%;background:'+t.c+'"></i></div><div class="szs">'+W4.map((w,i)=>'<div class="'+(Z.st>i?'ok':'')+'"><span class="szi">'+(Z.st>i?'✅':w.i)+'</span><b>'+w.n+'</b><small>'+fmt(sezGoal(i))+'</small></div>').join('')+'</div></div>'}
+function cosCard(){const b=(a,k,n,on)=>'<button class="btn sm '+(on?'ok':'')+'" data-a="'+a+'" data-v="'+k+'">'+n+(on?' ✓':'')+'</button>',C=S.cos,g=SEZT.filter(t=>C.g[t.k]),au=Object.keys(C.a).filter(k=>C.a[k]&&(k==='tac'||sezHex(k)));
+  if(!g.length&&!au.length)return '';const gr='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">';let h='<div class="card">';
+  if(g.length)h+='<b>'+T('✨ Silah parıltısı')+'</b>'+gr+b('cosG','',T('Kapalı'),!C.gs)+g.map(t=>b('cosG',t.k,t.e+' '+t.n,C.gs===t.k)).join('')+'</div>';
+  if(au.length)h+='<b style="display:block;margin-top:'+(g.length?12:0)+'px">'+T('Ayak halesi')+'</b>'+gr+b('cosA','',T('Kapalı'),!C.as)+au.map(k=>b('cosA',k,aurN(k),C.as===k)).join('')+'</div>';return h+'</div>'}
+SEZT.forEach(t=>TTL.push({k:'sz_'+t.k,n:T('{0} Avcısı',t.n),d:T('{0} sezonunun yolunda 3. basamağa ulaş',t.n),c:()=>!!S.cos.t[t.k]}));
+TTL.push({k:'taht',n:T('Taht Yıkan'),d:T('3 Derebeyi devir'),c:()=>S.nem.cr>=3});TTL.forEach(t=>{TTM[t.k]=t});
+function v33San(){const N=S.nem,C=S.cos;N.spy=Math.min(2,N.spy|0);let lord=null;N.list.forEach(n=>{n.sc=Math.max(0,Math.min(3,n.sc|0));if(n.rk>4){if(lord&&lord.lv>=n.lv)n.rk=4;else{if(lord)lord.rk=4;lord=n}}});
+  for(const k of ['g','a','t'])if(!C[k]||typeof C[k]!=='object'||Array.isArray(C[k]))C[k]={};if(!C.g[C.gs])C.gs='';if(!C.a[C.as])C.as='';S.sez.st=Math.min(4,S.sez.st|0)}
+Object.assign(ACT,{cosG:v=>{if(v&&!S.cos.g[v])return;S.cos.gs=v||'';updAll();save()},cosA:v=>{if(v&&!S.cos.a[v])return;S.cos.as=v||'';updAll();save()},sezWear:v=>{if(!S.skins[v])return;S.skin=v;closeSheet();updAll();save()},
+  nemSpare:v=>{const l=nemLord(),b=document.querySelector('#sheet [data-a=nemSpare]');if(!l||!b||S.nem.spy>=2)return;b.remove();S.nem.pw=Math.max(0,S.nem.pw-(+v||0));S.nem.spy++;l.wr=1;calc();closeSheet();updAll();toast(T('👁️ Casusun saraya sızdı. {0} için zaaf: {1}',nemName(l),T(NWK[l.wk].n)),'big');save()}});
+function news33(){S.nv=33;save();openSheet('<div style="text-align:center"><div style="font-size:56px">👑</div><h2>'+T('Taht kuruldu!')+'</h2></div><div class="card" style="font-size:13.5px;line-height:1.7">'+
+  T('👑 <b>Derebeyi</b>: 5. rütbeye çıkan ezeli düşman tahta oturur ve adam toplar. Her adamı onu güçlendirir; önce adamlarını yen, sonra tahtı devir<br>👁️ <b>Casus</b>: yendiğin adamı bağışlarsan Derebeyi\'nin zaafını söyler ve onu zayıflatır<br>🗡️ <b>Yara izi</b>: elinden kaçan düşman yaralı kalır, bir dahaki sefere daha zayıf gelir<br>🏆 <b>Sezon yolu</b>: puan topladıkça silah parıltısı, unvan ve sezona özel kostüm; ilk 3\'e ayak halesi<br>⚔️ <b>Zorluk</b>: oyun fazla kolaylaşmıştı; canavarlar daha sert vuruyor, boss\'lar daha dayanıklı')+
+  '</div><button class="btn pri w100" data-a="close">'+T('Hadi!')+'</button>')}
+document.head.insertAdjacentHTML('beforeend','<style>.nthr{background:linear-gradient(135deg,#4a3208,#241424 75%)!important;border-color:#ffcf4a66!important}.nthr>b{color:#ffd56a;font-size:16px}.nemc.lord{border-color:#ffcf4a88!important}.nemc.fol{margin-left:14px;position:relative}.nemc.fol::before{content:"";position:absolute;left:-10px;top:-12px;width:8px;height:44px;border-left:2px solid #ffcf4a55;border-bottom:2px solid #ffcf4a55;border-radius:0 0 0 8px}'+
+  '.szb{height:10px;border-radius:6px;background:#00000066;overflow:hidden;margin:10px 0 8px}.szb i{display:block;height:100%;border-radius:6px}.szs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.szs>div{text-align:center;background:#ffffff0c;border-radius:10px;padding:8px 2px;min-width:0}.szs>div.ok{background:#1f4a36}.szs .szi{display:block;font-size:24px;line-height:1.2}.szs b{display:block;font-size:11.5px;line-height:1.25;margin-top:3px}.szs small{color:var(--gold);font-size:11px}</style>');
 
 /* ======================= BAŞLAT ======================= */
 function introSheet(){classSheet('<div style="text-align:center"><div style="font-size:56px">⚔️</div><h2>'+T('Efsane Avcısı\'na hoş geldin!')+'</h2><p class="mut" style="font-size:14px;line-height:1.6">'+T('Canavarları avla, eşya topla, kahramanını efsaneye dönüştür. Gerisini oynarken öğreneceksin.')+'</p></div><h3 style="text-align:center">'+T('Sınıfını seç')+'</h3>')}
@@ -2366,7 +2419,7 @@ if(S.set.d3&&window.S3D){try{if(S3D.init(stage)){D3=S3D;stage.classList.add('td'
 if(!S.maxF[S.zone])S.zone=0;
 setStage();renderSkillBar();spawn();updAll();
 if(!S.cls)enqueue(S.seen?newsSheet:introSheet);
-giftCheck();aaCheck();if(S.cls&&S.nv<7)enqueue(news7);if(S.cls&&S.nv<8)enqueue(news8);if(S.cls&&S.nv<10)S.nv=10;if(S.cls&&S.nv<11)enqueue(news11);if(S.cls&&S.nv>=11&&S.nv<15)enqueue(news15);if(S.cls&&S.nv>=15&&S.nv<19)enqueue(news19);if(S.cls&&S.nv>=19&&S.nv<20)enqueue(news20);if(S.cls&&S.nv>=20&&S.nv<22)enqueue(news22);if(S.cls&&S.nv>=22&&S.nv<24)enqueue(news24);if(S.cls&&S.nv>=20&&S.nv<25)enqueue(news25);if(S.cls&&S.nv<32)enqueue(news32);requestAnimationFrame(()=>requestAnimationFrame(()=>{document.documentElement.classList.add('hzr');try{const A=window.AndroidBridge;if(A&&A.ready)A.ready();if(A&&A.notifTexts)A.notifTexts(ICO.strip(T('💰 Ganimetin doldu!')),T('Sen yokken kahramanın savaşmaya devam etti. Gel, ganimetini topla!'),ICO.strip(T('🎁 Günlük ödülün hazır')),T('Bugünün giriş ödülü seni bekliyor. Seriyi bozma!'))}catch(e){}}));$('weak').addEventListener('pointerdown',weakHit);document.querySelector('#coach .cb').addEventListener('click',coachTap);$('evBtn').addEventListener('click',evOpen);
+giftCheck();aaCheck();if(S.cls&&S.nv<7)enqueue(news7);if(S.cls&&S.nv<8)enqueue(news8);if(S.cls&&S.nv<10)S.nv=10;if(S.cls&&S.nv<11)enqueue(news11);if(S.cls&&S.nv>=11&&S.nv<15)enqueue(news15);if(S.cls&&S.nv>=15&&S.nv<19)enqueue(news19);if(S.cls&&S.nv>=19&&S.nv<20)enqueue(news20);if(S.cls&&S.nv>=20&&S.nv<22)enqueue(news22);if(S.cls&&S.nv>=22&&S.nv<24)enqueue(news24);if(S.cls&&S.nv>=20&&S.nv<25)enqueue(news25);if(S.cls&&S.nv<32)enqueue(news32);if(S.cls&&S.nv<33)enqueue(news33);requestAnimationFrame(()=>requestAnimationFrame(()=>{document.documentElement.classList.add('hzr');try{const A=window.AndroidBridge;if(A&&A.ready)A.ready();if(A&&A.notifTexts)A.notifTexts(ICO.strip(T('💰 Ganimetin doldu!')),T('Sen yokken kahramanın savaşmaya devam etti. Gel, ganimetini topla!'),ICO.strip(T('🎁 Günlük ödülün hazır')),T('Bugünün giriş ödülü seni bekliyor. Seriyi bozma!'))}catch(e){}}));$('weak').addEventListener('pointerdown',weakHit);document.querySelector('#coach .cb').addEventListener('click',coachTap);$('evBtn').addEventListener('click',evOpen);
 offline(Date.now()-(S.lastSeen||Date.now()));
 dailyCheck();if(S.cls&&!S.daily.claimed&&!Q.includes(loginSheet))enqueue(loginSheet);
 save(true);setTimeout(autoBk,6000);if(!window.__noTitle)showTitle();requestAnimationFrame(fpsLoop);

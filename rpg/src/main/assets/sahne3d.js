@@ -172,7 +172,7 @@ function humanoid(o){
   /* kalkan: yuvarlak gövde, altın kenar, iç halka, göbek ve haç amblem */
   if(o.shield){const Sg=G(u.armL);Sg.position.set(-.06,-.5,.14);const sm=mat(o.shield,{roughness:.5});Rz(M(cyl(.3,.3,.06,SQ(18)),sm,0,0,0,Sg),PI/2);Rz(M(torS(.3,.035),tr,0,0,0,Sg),0);
     Rz(N(torS(.19,.014),tr,0,0,.032,Sg),0);N(box(.05,.36,.02),tr,0,0,.035,Sg);N(box(.36,.05,.02),tr,0,0,.035,Sg);M(sph(.07,7,5),tr,0,0,.05,Sg)}
-  if(o.bow){const Bg=G(u.armL);Bg.position.set(0,-.6,.05);Bg.rotation.y=PI/2;Rz(M(tor(.48,.03,PI),mat(0x7a4a22),0,0,0,Bg),0,0,PI/2);M(cyl(.006,.006,.96,3),mat(0xeeeeee),0,0,0,Bg);
+  if(o.bow){const Bg=G(u.armL);Bg.position.set(0,-.6,.05);Bg.rotation.y=PI/2;Rz(M(tor(.48,.03,PI),o.bowGlow?glow(o.bowGlow,.8):mat(0x7a4a22),0,0,0,Bg),0,0,PI/2);M(cyl(.006,.006,.96,3),mat(0xeeeeee),0,0,0,Bg);
     for(const s of[-1,1])N(sph(.035,6,4),tr,0,.47*s,0,Bg);
     const Q=G(g);Q.position.set(-.16,1.22,-.25);Q.rotation.x=.3;M(cyl(.08,.065,.5,8),lt,0,0,0,Q);Rz(N(torS(.082,.015),tr,0,.24,0,Q),PI/2);for(let i=0;i<3;i++){N(cyl(.008,.008,.12,3),mat(0x8a5a2a),-.03+i*.03,.3,0,Q);N(cone(.03,.09,4),mat([0xff4040,0xffffff,0xff4040][i]),-.03+i*.03,.36,0,Q)}
     const st=G(g);st.position.set(0,1.2,0);st.rotation.z=.75;S(N(torS(.3,.02),lt,0,0,0,st),1,.78,1).rotation.x=PI/2}
@@ -408,10 +408,16 @@ function emojiSprite(e){const c=document.createElement('canvas');c.width=c.heigh
 /* ---------------- model listeleri ---------------- */
 const SKIN=0xf1c27d;
 const SK={
-  war:{gold:{cloth:0xd4af37,cape:0xfff6e0,plume:0xffffff,shield:0xd4af37,pauldron:0xfff0a0,helmet:0xd4af37,wepC:0xfff0a0},dark:{cloth:0x2a2a35,cape:0x5a0a8a,plume:0x9a3aff,shield:0x2a2a35,pauldron:0x5a5a7a,helmet:0x2a2a35,eye:0xc060ff,wepC:0x9a6aff},ice:{cloth:0xbfe6ff,cape:0x3a8ad8,plume:0x7fe7ff,shield:0x3a8ad8,pauldron:0xffffff,helmet:0xdff4ff,wepC:0xbff6ff}},
-  arc:{gold:{cloth:0xc89a2a,hood:0xc89a2a,cape:0xfff0c0,pants:0x7a5a1a},dark:{cloth:0x2a2a35,hood:0x1a1a22,cape:0x5a0a8a,pants:0x1a1a22,eye:0xc060ff},ice:{cloth:0x7ec0ec,hood:0x5aa8d8,cape:0xffffff,pants:0x3a6a9a}},
-  mag:{gold:{cloth:0xd4a017,robe:0xd4a017,hatC:0xb8860b,orb:0xfff0a0,cape:0x8a5a10},dark:{cloth:0x1a1a22,robe:0x1a1a22,hatC:0x0a0a12,cape:0x3a0a5a,orb:0xc060ff,beard:0x3a3a3a,eye:0xc060ff},ice:{cloth:0x8fd0f5,robe:0x8fd0f5,hatC:0x5aa8d8,orb:0xffffff,cape:0x3a7ac8}},
-  asn:{gold:{cloth:0x8a6a1a,hood:0xc89a2a,scarf:0xfff0c0,pants:0x5a4210,mask:0x3a2a08,glove:0x5a4210,wepC:0xfff0a0},dark:{cloth:0x0e0c14,hood:0x0a0810,scarf:0x5a0a8a,pants:0x0a0810,mask:0x050508,glove:0x0a0810,eye:0xc060ff,wepC:0x9a6aff},ice:{cloth:0x5a8ab8,hood:0x3a6a9a,scarf:0xdff4ff,pants:0x2a4a6a,mask:0xbfe6ff,glove:0x2a4a6a,wepC:0xbff6ff}}};
+  war:{gold:{cloth:0xd4af37,cape:0xfff6e0,plume:0xffffff,shield:0xd4af37,pauldron:0xfff0a0,helmet:0xd4af37,wepC:0xfff0a0},dark:{cloth:0x2a2a35,cape:0x5a0a8a,plume:0x9a3aff,shield:0x2a2a35,pauldron:0x5a5a7a,helmet:0x2a2a35,eye:0xc060ff,wepC:0x9a6aff},ice:{cloth:0xbfe6ff,cape:0x3a8ad8,plume:0x7fe7ff,shield:0x3a8ad8,pauldron:0xffffff,helmet:0xdff4ff,wepC:0xbff6ff},
+    kan:{cloth:0x5a0c18,cape:0xd01830,plume:0xff3a4a,shield:0x3a0a12,pauldron:0xd8b0a0,helmet:0x3a1018,eye:0xff4a4a,wepC:0xff5a6a},firt:{cloth:0x24386a,cape:0x3a8aff,plume:0xbfeaff,shield:0x1a2a5a,pauldron:0xc8dcf4,helmet:0x2a4a8a,eye:0x7fdcff,wepC:0x8ae4ff},
+    zum:{cloth:0x0f5a3a,cape:0x0a3a28,plume:0xffd23d,shield:0x147a4a,pauldron:0xd4af37,helmet:0x1a7a4c,eye:0x7aff9a,wepC:0x7affb0},yil:{cloth:0x3a2470,cape:0x1a1040,plume:0xffe6a0,shield:0x5a3ab0,pauldron:0xf0d8ff,helmet:0x6a4ac8,eye:0xffe6a0,wepC:0xe0b0ff}},
+  arc:{gold:{cloth:0xc89a2a,hood:0xc89a2a,cape:0xfff0c0,pants:0x7a5a1a},dark:{cloth:0x2a2a35,hood:0x1a1a22,cape:0x5a0a8a,pants:0x1a1a22,eye:0xc060ff},ice:{cloth:0x7ec0ec,hood:0x5aa8d8,cape:0xffffff,pants:0x3a6a9a},
+    kan:{cloth:0x6a0e1c,hood:0x4a0a14,cape:0xc01830,pants:0x2a0a10,eye:0xff4a4a},firt:{cloth:0x2a4a9a,hood:0x1c3470,cape:0x4aa0ff,pants:0x182848,eye:0x7fdcff},zum:{cloth:0x12784a,hood:0x0c5234,cape:0xd4af37,pants:0x0a3422,eye:0x7aff9a},yil:{cloth:0x4a2e9a,hood:0x34207a,cape:0xe6c8ff,pants:0x1e1448,eye:0xffe6a0}},
+  mag:{gold:{cloth:0xd4a017,robe:0xd4a017,hatC:0xb8860b,orb:0xfff0a0,cape:0x8a5a10},dark:{cloth:0x1a1a22,robe:0x1a1a22,hatC:0x0a0a12,cape:0x3a0a5a,orb:0xc060ff,beard:0x3a3a3a,eye:0xc060ff},ice:{cloth:0x8fd0f5,robe:0x8fd0f5,hatC:0x5aa8d8,orb:0xffffff,cape:0x3a7ac8},
+    kan:{cloth:0x5a0c18,robe:0x5a0c18,hatC:0x3a0810,orb:0xff4a5a,cape:0xb01428,eye:0xff4a4a},firt:{cloth:0x223a7a,robe:0x223a7a,hatC:0x162a5a,orb:0x8ae4ff,cape:0x3a8aff,eye:0x7fdcff},zum:{cloth:0x0f5a3a,robe:0x0f5a3a,hatC:0x0a3c28,orb:0x7affb0,cape:0xd4af37},yil:{cloth:0x2e1c66,robe:0x2e1c66,hatC:0x1c1044,orb:0xffe6a0,cape:0x7a4ad8}},
+  asn:{gold:{cloth:0x8a6a1a,hood:0xc89a2a,scarf:0xfff0c0,pants:0x5a4210,mask:0x3a2a08,glove:0x5a4210,wepC:0xfff0a0},dark:{cloth:0x0e0c14,hood:0x0a0810,scarf:0x5a0a8a,pants:0x0a0810,mask:0x050508,glove:0x0a0810,eye:0xc060ff,wepC:0x9a6aff},ice:{cloth:0x5a8ab8,hood:0x3a6a9a,scarf:0xdff4ff,pants:0x2a4a6a,mask:0xbfe6ff,glove:0x2a4a6a,wepC:0xbff6ff},
+    kan:{cloth:0x4a0a14,hood:0x2e060c,scarf:0xff2a3a,pants:0x20060a,mask:0x140406,glove:0x2e060c,eye:0xff4a4a,wepC:0xff5a6a},firt:{cloth:0x1e3468,hood:0x14244a,scarf:0x5ac8ff,pants:0x101c38,mask:0x0a1428,glove:0x14244a,eye:0x7fdcff,wepC:0x8ae4ff},
+    zum:{cloth:0x0e4a30,hood:0x0a3422,scarf:0xffd23d,pants:0x08281a,mask:0x061c12,glove:0x0a3422,eye:0x7aff9a,wepC:0x7affb0},yil:{cloth:0x2e1c66,hood:0x1c1044,scarf:0xffe6a0,pants:0x140c30,mask:0x0e0824,glove:0x1c1044,eye:0xffe6a0,wepC:0xe0b0ff}}};
 const HB={
   war:{hero:1,hs2:1.1,cloth:0x9aa3b0,metal:1,pants:0x4a4f5c,helmet:0xb8c0cc,plume:0xd62828,weapon:'sword',shield:0xb22222,cape:0xb22222,tabard:1,pauldron:0xd4af37,belt:0xd4af37,sleeve:1,glove:0x6b4a2a,b:1.06},
   arc:{hero:1,hs2:1.1,cloth:0x2f7d32,pants:0x5a4a32,hood:0x2f7d32,hoodTip:1,bow:1,cape:0x3e5f2a,capeH:.85,glove:0x6b4a2a,sleeve:1,hair:0x8a4a1e,bracer:1,tunic:1,belt:0x8a6a3a},
@@ -423,8 +429,8 @@ const fe=e=>String(e||'').replace(/\uFE0F/g,'');
 const WT={'🗡':'sword','🪓':'axe','🔨':'hammer','🔱':'spear','🏹':'bow','🪄':'staff','🔪':'sword','⚔':'sword','📖':'staff'},AT={'🦺':'plate','🥋':'gi','👘':'robe','🧥':'robe'};
 /* kuşanılan eşyalar karakterin üstünde görünür; kostüm seçiliyse renkler kostümden, şekiller eşyadan gelir */
 function applyGear(o,g,col){if(!g)return o;
-  const w=g.weapon;if(w){const t=o.dual?'dagger':WT[fe(w.e)]||'sword';if(t==='bow'){o.bow=1;delete o.weapon;delete o.shield}else{delete o.bow;o.weapon=t}
-    if(col||!o.wepC)o.wepC=RC[w.r];if(t==='staff')o.orb=col||!o.orb?RC[w.r]:o.orb;o.wepGlow=w.r>=2;o.wepLight=w.r>=3||w.up>=10}
+  const w=g.weapon;if(w){const t=o.dual?'dagger':WT[fe(w.e)]||'sword';if(t==='bow'){o.bow=1;o.bowGlow=g.glow;delete o.weapon;delete o.shield}else{delete o.bow;o.weapon=t}
+    if(col||!o.wepC)o.wepC=RC[w.r];if(t==='staff')o.orb=col||!o.orb?RC[w.r]:o.orb;o.wepGlow=w.r>=2;o.wepLight=w.r>=3||w.up>=10;if(g.glow){o.wepC=g.glow;o.wepGlow=o.wepLight=1;if(t==='staff')o.orb=g.glow}}
   const a=g.armor;if(a){const t=AT[fe(a.e)]||'plate',c=col?RM[a.r]:o.cloth;o.cloth=c;o.sleeve=1;
     if(t==='plate'){o.metal=1;delete o.robe;o.pauldron=col?(a.r>=2?0xd4af37:RM[a.r]):(o.pauldron||c)}else if(t==='gi'){o.metal=0;delete o.robe;delete o.pauldron;o.belt=0x1a1a1a}else{o.metal=0;o.robe=c;delete o.pauldron}}
   const h=g.helmet;if(h){const e=fe(h.e),c=col?RM[h.r]:(o.helmet||o.hood||o.hatC||o.cloth);delete o.helmet;delete o.plume;delete o.hood;delete o.hoodTip;delete o.hat;delete o.crown;
@@ -794,6 +800,7 @@ function idle(dt){
   if(petRoot&&petRoot.userData.evo){const e=petRoot.userData.evo;e.orb.rotation.y+=dt*(e.st>=2?1.6:1.1);e.orb.position.y+=Math.sin(t*2)*.002;if(e.halo){e.halo.position.y+=Math.sin(t*2.2+1)*.0015;e.halo.rotation.y+=dt*.8}
     e.wings.forEach((w,i)=>{w.rotation.y=(i?-1:1)*(.2+Math.sin(t*2.6)*.35)})}
   if(monM&&!monM.userData.dying)monIdle(monM,dt,t);
+  if(monM&&monM.userData.crown){const c=monM.userData.crown;c.rotation.y+=dt*.9;c.rotation.z=Math.sin(t*1.6)*.06}
   if(eliteFx){eliteFx.rotation.z+=dt;const s=1+Math.sin(t*4)*.06;eliteFx.scale.set(s,s,1)}
   if(buff.shield&&buff.shield.visible){buff.shield.rotation.y+=dt;const s=1+Math.sin(t*5)*.03;buff.shield.scale.setScalar(s)}
   if(buff.buff&&buff.buff.visible)buff.buff.rotation.z+=dt*2;if(buff.crit&&buff.crit.visible)buff.crit.rotation.z-=dt*2.5}
@@ -1055,9 +1062,23 @@ API.setPet=function(k,st){st=st||0;const id=k?k+'/'+st:null;if(id===petK)return;
   if(st>=1){const a=new T.Mesh(new T.TorusGeometry(.55+.1*st,.035,6,32),new T.MeshBasicMaterial({color:st>=2?0xffd56a:0x9fe8ff,transparent:true,opacity:.85,blending:T.AdditiveBlending}));a.rotation.x=PI/2;a.position.y=.06;petRoot.add(a);
     if(st>=2){const l=PL(0xffd56a,1.2,3.5);l.position.y=.9;petRoot.add(l)}}
   relight();const pr=petRoot;anim(.4,q=>{const s=q<.7?q/.7*1.15:1.15-(q-.7)/.3*.15;pr.scale.setScalar(s)})};
+/* v33: ezeli düşman süsleri: rütbe tacı (2-5), canavarın yüzeyine oturan yara izleri, Derebeyi sancağı. Model ölçeklenmeden önce çağrılır. */
+function nemDeco(m,o){const D=G(),bx=q=>new T.Box3().setFromObject(q);m.updateMatrixWorld(true);const all=bx(m),as=all.getSize(V(0,0,0)),hd=m.userData.head,hb=hd?bx(hd):all,hs=hb.getSize(V(0,0,0)),hc=hb.getCenter(V(0,0,0));
+  const w=Math.max(as.y*.11,Math.min(hs.x*.46,as.y*.15)),rk=o.rk||1;
+  if(rk>1){const c=G(D);c.position.set(hc.x,all.max.y+w*.15,hc.z);const col=[0,0,0x7a7f8c,0xc07a3a,0xdfe6ef,0xffc83a][rk],cm=rk>4?glow(col,.55,{metalness:.6,roughness:.25}):metal(col),n=[0,0,4,5,7,9][rk],h=w*[0,0,.35,.5,.7,1][rk];
+    Rz(M(new T.TorusGeometry(w,w*.13,6,24),cm,0,0,0,c),PI/2);for(let i=0;i<n;i++){const a=i/n*PI*2;M(cone(w*.17,h,4),cm,Math.sin(a)*w,h*.5,Math.cos(a)*w,c);if(rk>4)M(sph(w*.12,8,6),glow(i%2?0xff2a4a:0xffe9a0,1.6),Math.sin(a)*w,h+w*.05,Math.cos(a)*w,c)}
+    if(rk>4){const l=PL(0xffb52a,1.6,4);l.position.y=w;c.add(l)}D.userData.crown=c}
+  if(o.sc>0){const ray=new T.Raycaster(),ms=new T.MeshBasicMaterial({color:0x3a0006,side:T.DoubleSide}),mg=new T.MeshBasicMaterial({color:0xd01828,side:T.DoubleSide});
+    const cy=all.min.y+as.y*.55,cx=(all.min.x+all.max.x)/2,sp=[[hc.x+hs.x*.12,hc.y,.5],[cx-as.x*.1,cy,-.6],[cx+as.x*.1,cy-as.y*.14,.4]],L=as.y*.17;
+    for(let i=0;i<Math.min(3,o.sc);i++)for(let j=-1;j<=1;j++){ray.set(V(sp[i][0]+j*L*.24,sp[i][1],all.max.z+2),V(0,0,-1));const hit=ray.intersectObject(m,true)[0];if(!hit)continue;
+      const s=G(D);s.position.copy(hit.point);s.position.z+=.02;const q=hit.face?hit.face.normal.clone().transformDirection(hit.object.matrixWorld):V(0,0,1);if(q.z<.25)q.set(0,0,1);s.lookAt(s.position.clone().add(q));s.rotateZ(sp[i][2]);
+      const g=new T.CircleGeometry(.5,4);N(g,mg,0,0,0,s).scale.set(L*.2,L*1.35*(j?.8:1),1);N(g,ms,0,0,.008,s).scale.set(L*.08,L*1.1*(j?.8:1),1)}}
+  if(rk>4||o.fl){const b=G(D),H=as.y*(rk>4?1.3:1.05),pw=as.y*.012;b.position.set(all.min.x+as.x*.3,all.min.y,all.min.z);b.rotation.set(-.1,0,.12);M(cyl(pw,pw,H,6),mat(0x3a2414),0,H/2,0,b);
+    const cl=M(clothGeo(as.y*.26,H*.42,as.y*.02,.1),mat(rk>4?0x9a0f22:0x5a1420,{side:T.DoubleSide}),as.y*.13,H*.98,0,b);M(cyl(pw*.8,pw*.8,as.y*.3,6),metal(0xd4af37),as.y*.12,H*.98,0,b).rotation.z=PI/2;M(cone(pw*2.4,as.y*.07,4),metal(0xd4af37),0,H+as.y*.03,0,b);cl.castShadow=false}
+  return D}
 API.spawn=function(name,emoji,o){o=o||{};let fw=null;try{if(!o.boss&&!o.arena&&!o.hero)fw=wvTake(name)}catch(e){}remove(monRoot);eliteFx=null;FX.sOn=false;FX.wSet=false;
-  const f=o.hero?()=>(HERO[o.hero]||HERO.war)(o.skin||'def',o.gear):MON[name];monM=f?f():emojiSprite(emoji);prep(monM);monRoot=G(scene);monRoot.position.copy(MP);monRoot.add(monM);
-  const big=o.boss||o.arena;fit(monM,(o.arena?3.4:big?3.0:o.hero?1.85:2.1)*(o.scale||1),(big?4.2:2.8)*(o.scale||1));face(monRoot,HP);
+  const f=o.hero?()=>(HERO[o.hero]||HERO.war)(o.skin||'def',o.gear):MON[name];monM=f?f():emojiSprite(emoji);let nd=null;if(o.nem&&f)try{nd=nemDeco(monM,o.nem)}catch(e){}prep(monM);monRoot=G(scene);monRoot.position.copy(MP);monRoot.add(monM);
+  const big=o.boss||o.arena;fit(monM,(o.arena?3.4:big?3.0:o.hero?1.85:2.1)*(o.scale||1),(big?4.2:2.8)*(o.scale||1));face(monRoot,HP);if(nd){monM.add(nd);monM.userData.crown=nd.userData.crown}
   FX.bOn=!!big;if(big&&FX.bd){const c=o.arena?0xffb030:0xff3040;FX.bd.userData.ms.forEach((m,i)=>m.color.set(i===3?(o.arena?0xffe08a:0xff9070):c))}
   if(o.elite||big){const c=o.elite?(o.aura||0xc45bff):o.arena?0xffcf4a:0xff3040;eliteFx=new T.Mesh(new T.TorusGeometry(big?2:1.4,.06,6,48),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.85,blending:T.AdditiveBlending}));
     eliteFx.rotation.x=PI/2;eliteFx.position.y=.1;monRoot.add(eliteFx);const l=PL(c,o.elite?1.6:2.2,6);l.position.set(0,1.5,.8);monRoot.add(l)}
