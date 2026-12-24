@@ -1,0 +1,13 @@
+// Müzik ve ses efektlerini çevrimdışı ses kartında çalar; tepe/ortalama dB yazar, dinlemek için wav bırakır. tests/ içinden: node ../rpg/araclar/ses-olc.mjs <mutlak index.html> <çıktı klasörü>
+import { createRequire } from 'module';import fs from 'fs';const require=createRequire(''+process.cwd()+'/x.mjs');const {chromium}=require('playwright');
+const [html,out]=process.argv.slice(2);const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',x=>console.log('HATA',String(x)));
+await p.addInitScript(()=>{window.__noTitle=1;window.__allTabs=1;window.__noAnim=1});await p.goto('file://'+html);await p.waitForTimeout(1200);
+const r=await p.evaluate(async()=>{ACT.pickCls('war');S.set.music=false;const res=[];S.set.sound=true;tab='battle';
+ const run=async(ad,sn,f)=>{const o=new OfflineAudioContext(1,44100*sn,44100);Object.defineProperty(o,'state',{get:()=>'running'});const sv=AC;AC=o;MC=GS=GM=NB=null;let er='';const st=window.setTimeout;window.setTimeout=(g,ms)=>{return 0};try{f()}catch(e){er=String(e)}window.setTimeout=st;const d=(await o.startRendering()).getChannelData(0);AC=sv;MC=GS=GM=NB=null;let pk=0,q=0,n=0;for(const v of d){const a=Math.abs(v);if(a>pk)pk=a;if(a>.002){q+=v*v;n++}}
+  let bin='';if(window.__wav){const i16=new Int16Array(d.length);for(let i=0;i<d.length;i++)i16[i]=Math.max(-1,Math.min(1,d[i]))*32767;const u=new Uint8Array(i16.buffer);for(let i=0;i<u.length;i+=8192)bin+=String.fromCharCode(...u.subarray(i,i+8192));bin=btoa(bin)}
+  res.push([ad,+(20*Math.log10(pk||1e-6)).toFixed(1),+(20*Math.log10(Math.sqrt(q/(n||1))||1e-6)).toFixed(1),er,bin])};
+ window.__wav=1;const BB=typeof BZ!=='undefined';
+ for(const z of [0,4,2,7])for(const bs of [0,1]){await run('muz'+z+(bs?'boss':''),bs?16:32,()=>{const Z=bs&&BB?BZ[z]:MZ[z],st=60/(Z.tp*(bs&&!BB?1.15:1))/4;for(let i=0;i*st<(bs?15:31);i++)musStep(.05+i*st,i,Z,z,!!bs,false)})}
+ for(const k of ['swing','arrow','magic','hit','crit','heavy','kill','block','hurt','coin','bossIn','phase','dead','zip','charge'])await run('sfx_'+k,2,()=>sfx(k));
+ for(const k of ['level','reward','unlock'])if(BB)await run('fan_'+k,2,()=>fanfare(k));return res});await b.close();
+fs.mkdirSync(out,{recursive:true});for(const [a,pk,rm,er,w] of r){console.log(a.padEnd(12),'tepe',pk,'ort',rm,er);if(w){const d=Buffer.from(w,'base64'),h=Buffer.alloc(44);h.write('RIFF');h.writeUInt32LE(36+d.length,4);h.write('WAVEfmt ',8);h.writeUInt32LE(16,16);h.writeUInt16LE(1,20);h.writeUInt16LE(1,22);h.writeUInt32LE(44100,24);h.writeUInt32LE(88200,28);h.writeUInt16LE(2,32);h.writeUInt16LE(16,34);h.write('data',36);h.writeUInt32LE(d.length,40);fs.writeFileSync(out+'/'+a+'.wav',Buffer.concat([h,d]))}}

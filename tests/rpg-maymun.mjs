@@ -31,8 +31,9 @@ await Promise.all([...Array(+kac)].map(async (_, i) => {
     son = r.ad; denenen.add(r.ad.split(':')[0]); top++; r.k.forEach(k => ekle(k, r.ad)); await p.waitForTimeout(25);
   }
   // oyun hâlâ yürüyor mu? (pencereler kapanınca savaş sürmeli)
-  await p.evaluate(() => { const kapat = () => { for (let k = 0; k < 25; k++) { if (document.querySelector('#leg.on')) ACT.legClose(); if (!document.querySelector('#sheetBg.on')) break; const d = sheetLock && [...document.querySelectorAll('#sheet [data-a]')].pop(); d ? d.click() : closeSheet() } }; window.__kapat = kapat; kapat(); if (busyMode()) { clearModes(); spawn() } if (dead) ACT.revive(); go('battle'); S.autoAtk = true; P.atk = 1e30; window.__k = S.tot.kills });
-  await p.waitForTimeout(6000); const y = await p.evaluate(() => { __kapat(); return { k: S.tot.kills - __k, m: M && { n: M.n, hp: M.hp, dead: M.dead }, dead, busy: busyMode() } });
+  await p.evaluate(() => { const kapat = () => { for (let k = 0; k < 25; k++) { if (document.querySelector('#leg.on')) ACT.legClose(); if (!document.querySelector('#sheetBg.on')) break; const d = sheetLock && [...document.querySelectorAll('#sheet [data-a]')].pop(); d ? d.click() : closeSheet() } }; window.__kapat = kapat; kapat(); if (busyMode()) { clearModes(); spawn() } if (dead) ACT.revive(); go('battle'); S.autoAtk = true; P.atk = 1e30; window.__k = S.tot.kills; if (!aaOpen()) window.__vur = setInterval(() => attack(1), 500) }); // kayıt sıfırlandıysa oto saldırı kilitli: elle vur
+  await p.waitForTimeout(6000); const y = await p.evaluate(() => { __kapat(); return { k: S.tot.kills - __k, lvl: S.lvl, aa: aaOpen(), paused: paused(),  m: M && { n: M.n, hp: M.hp, dead: M.dead }, dead, busy: busyMode() } });
+  console.log('son durum', JSON.stringify(y));
   if (!y.k && !y.busy) ekle('TAKILMA savaş yürümüyor', JSON.stringify(y));
 }));
 console.log(top + ' dokunuş, ' + denenen.size + ' farklı düğme'); for (const [k, d] of bulgu) console.log('- ' + k.slice(0, 200) + '  ← ' + d.slice(0, 300)); console.log(bulgu.size ? 'errors ' + bulgu.size : 'errors []'); await b.close();
