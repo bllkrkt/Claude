@@ -16,5 +16,8 @@ class CanliTest {
     @Test fun openMeteo() = canli("Open-Meteo") { ozet(OpenMeteo(ag).al(KADIKOY, System.currentTimeMillis())) }
     @Test fun metNorway() = canli("MET Norway") { ozet(MetNorway(ag).al(KADIKOY, System.currentTimeMillis(), null)) }
     @Test fun havaKalitesi() = canli("Hava kalitesi") { "endeks " + HavaKalitesiServisi(ag).al(KADIKOY)!!.endeks }
+    @Test fun deniz() = canli("Deniz") { val kiyi = DenizServisi(ag).al(KADIKOY, 0).dalga; val ankara = DenizServisi(ag).al(KADIKOY.copy(enlem = 39.93, boylam = 32.85), 0).dalga; assertTrue(kiyi.isNotEmpty() && ankara.isEmpty()); "$kiyi" }
+    @Test fun polen() = canli("Polen") { "${HavaKalitesiServisi(ag).al(KADIKOY)!!.polen.also { assertTrue(it.size == 6) }}" }
+    @Test fun ceyrek() = canli("Çeyrek") { val t = OpenMeteo(ag).al(KADIKOY, System.currentTimeMillis()); assertTrue(t.ceyrekler.size >= 40); YagisAkisi.kur(t, System.currentTimeMillis())!!.cumle() }
     @Test fun arama() = canli("Arama") { SehirArama(ag).ara("Kadıköy İstanbul").first().let { "${it.ad}, ${it.altSatir}" } }
 }

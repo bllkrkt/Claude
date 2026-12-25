@@ -62,7 +62,7 @@ class WidgetAyarActivity : ComponentActivity() {
 @Composable
 fun WidgetAyarEkrani(a: Ayarlar, tahminler: Map<String, Tahmin>, id: Int, tur: Tur, an: Long, geri: () -> Unit, sehirEkle: () -> Unit, gece: (Boolean) -> Unit = {}, kaydet: (WidgetAyari) -> Unit) {
     val ilk = remember { a.widgetIcin(id).second }
-    var sehirId by remember { mutableStateOf(ilk.sehirId) }; var stil by remember { mutableStateOf(ilk.stil) }; var saat by remember { mutableStateOf(ilk.saat) }
+    var sehirId by remember { mutableStateOf(ilk.sehirId) }; var stil by remember { mutableStateOf(ilk.stil) }; var saat by remember { mutableStateOf(ilk.saat) }; var canli by remember { mutableStateOf(ilk.canli) }
     val sehir = a.sehirler.firstOrNull { it.id == sehirId } ?: a.sehirler.lastOrNull(); val t = sehir?.let { tahminler[it.id] }
     val isik = isikFor(stil, t, an); val g = remember(stil, isik.hava, isik.faz) { Gorunum(isik) }; LaunchedEffect(g.gece) { gece(g.gece) }
     val c = LocalContext.current; val (en, boy) = when (tur) { Tur.KUCUK -> 170f to 170f; Tur.GENIS -> 340f to 165f; Tur.BUYUK -> 340f to 340f }
@@ -86,10 +86,15 @@ fun WidgetAyarEkrani(a: Ayarlar, tahminler: Map<String, Tahmin>, id: Int, tur: T
                     Row(Modifier.fillMaxWidth().toggleable(saat, role = Role.Switch) { saat = it }.heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("Saat ve tarih", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall); Switch(saat, null)
                     }
+                    HorizontalDivider(color = g.cizgi)
+                    Row(Modifier.fillMaxWidth().toggleable(canli, role = Role.Switch) { canli = it }.heightIn(min = 60.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) { Text("Hareketli widget", style = MaterialTheme.typography.titleSmall); Text("Yağmur, kar, bulut ve fener oynar. Ana ekran açıkken biraz pil harcar.", style = MaterialTheme.typography.bodySmall, color = g.yaziSoluk) }
+                        Spacer(Modifier.width(12.dp)); Switch(canli, null)
+                    }
                 }
                 Kart("Stil", modifier = Modifier.fillMaxWidth()) { StilSecici(stil, isik) { stil = it } }
             }
-            Button({ sehir?.let { kaydet(WidgetAyari(it.id, stil, saat)) } }, enabled = sehir != null, modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().navigationBarsPadding().padding(14.dp).height(52.dp)) { Text("Kaydet") }
+            Button({ sehir?.let { kaydet(WidgetAyari(it.id, stil, saat, canli)) } }, enabled = sehir != null, modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().navigationBarsPadding().padding(14.dp).height(52.dp)) { Text("Kaydet") }
         }
     }
 }

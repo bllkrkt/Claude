@@ -42,7 +42,7 @@ class WidgetVerisi(
             // Üç saatten eski tahminin saati yazılır: internetsiz kaldığı anlaşılsın.
             val eski = if (an - t.alindi > 3 * SA) " · ${Zaman.guncelleme(t.alindi, an)}" else ""
             return WidgetVerisi(
-                s.ad, Birim.derece(simdi.sicaklik, b), HavaKodu.ad(simdi.kod, isik.faz != Faz.GECE) + eski,
+                s.ad, Birim.derece(simdi.sicaklik, b), (if (eski.isEmpty()) YagisAkisi.kur(t, an)?.kisa() else null) ?: (HavaKodu.ad(simdi.kod, isik.faz != Faz.GECE) + eski),
                 gun?.let { "Yüksek ${Birim.derece(max(it.enYuksek, simdi.sicaklik), b)}" }, gun?.let { "Düşük ${Birim.derece(min(it.enDusuk, simdi.sicaklik), b)}" },
                 t.saatler.filter { it.an > an }.take(6).map { SaatOzeti(Zaman.saat(it.an, z), Birim.derece(it.sicaklik, b), HavaKodu.hava(it.kod), !it.gunduz) },
                 t.gunler.filter { it.gun > bugun }.take(5).map { GunOzeti(Zaman.gunAdi(it.gun, kisa = true), Birim.derece(it.enYuksek, b), Birim.derece(it.enDusuk, b), HavaKodu.hava(it.kod)) }, isik,
@@ -73,14 +73,18 @@ class SaatYeri(val x: Float, val saatTaban: Float, val saatBoy: Float, val tarih
 }
 
 /** Referanstaki small/wide/large/flat yerleşimleri. Sahne ve yazı tek resme çizilir. */
-class WidgetResmi(private val d: WidgetVerisi, private val yt: YaziTipleri, private val saatli: Boolean = false, /** Önizlemede resme yazılacak saat. */ private val ornekAn: Long? = null, /** Gece feneri dönsün: ışık resme çizilmez, yeri [huzmeYeri]'ne yazılır. */ private val donen: Boolean = false) {
+class WidgetResmi(private val d: WidgetVerisi, private val yt: YaziTipleri, private val saatli: Boolean = false, /** Önizlemede resme yazılacak saat. */ private val ornekAn: Long? = null, /** Gece feneri dönsün: ışık resme çizilmez, yeri [huzmeYeri]'ne yazılır. */ private val donen: Boolean = false, /** Bulut ve yağış ayrı katman olsun; ön plan ve yazılar [ustResim]'e çizilir. */ private val canli: Boolean = false) {
     var huzmeYeri: HuzmeYeri? = null; private set
     /** [ciz] sonrası dolar; saat kapalıysa boş. */
     var saatYeri: SaatYeri? = null; private set
     private var olcek = 1f
+    var ustResim: Bitmap? = null; private set
+    var sahnesi: Sahne? = null; private set
+    private lateinit var alt: Bitmap
     private enum class Kalip(val en: Float, val boy: Float) { KUCUK(170f, 160f), GENIS(340f, 160f), BUYUK(340f, 300f), YASSI(260f, 96f) }
 
     private lateinit var c: Canvas
+    private lateinit var ustHazirla: (Canvas) -> Unit
     private val p = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG)
     private val murekkep = d.isik.murekkep.int()
 
@@ -88,7 +92,7 @@ class WidgetResmi(private val d: WidgetVerisi, private val yt: YaziTipleri, priv
     fun ciz(tur: Tur, enDp: Float, boyDp: Float, yogunluk: Float, enCokPiksel: Float, koseDp: Float = 0f): Bitmap {
         val en = enDp.coerceAtLeast(40f); val boy = boyDp.coerceAtLeast(40f)
         val o = min(yogunluk, sqrt(enCokPiksel / (en * boy)))
-        val b = Bitmap.createBitmap((en * o).toInt().coerceAtLeast(1), (boy * o).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888); c = Canvas(b)
+        val b = Bitmap.createBitmap((en * o).toInt().coerceAtLeast(1), (boy * o).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888); c = Canvas(b); alt = b
         val kalip = when {
             boy < 135 && en > 1.6f * boy -> Kalip.YASSI
             tur == Tur.KUCUK -> if (en > 1.6f * boy) Kalip.GENIS else Kalip.KUCUK
@@ -97,9 +101,8 @@ class WidgetResmi(private val d: WidgetVerisi, private val yt: YaziTipleri, priv
             else -> Kalip.KUCUK
         }
         val k = min(en / kalip.en, boy / kalip.boy); val w = en / k; val h = boy / k
-        c.scale(b.width / en, b.height / boy)
-        if (koseDp > 0) c.clipPath(Path().apply { addRoundRect(RectF(0f, 0f, en, boy), koseDp, koseDp, Path.Direction.CW) })
-        c.scale(k, k); olcek = k
+        fun hazirla(q: Canvas) { q.scale(b.width / en, b.height / boy); if (koseDp > 0) q.clipPath(Path().apply { addRoundRect(RectF(0f, 0f, en, boy), koseDp, koseDp, Path.Direction.CW) }); q.scale(k, k) }
+        hazirla(c); olcek = k; ustHazirla = ::hazirla
         if (saatli) when (kalip) { Kalip.KUCUK -> kucukSaat(w, h); Kalip.GENIS -> genisSaat(w, h); Kalip.BUYUK -> buyuk(w, h); Kalip.YASSI -> yassiSaat(w, h) }
         else when (kalip) { Kalip.KUCUK -> kucuk(w, h); Kalip.GENIS -> genis(w, h); Kalip.BUYUK -> buyuk(w, h); Kalip.YASSI -> yassi(w, h) }
         return b
@@ -108,7 +111,10 @@ class WidgetResmi(private val d: WidgetVerisi, private val yt: YaziTipleri, priv
     private fun sahne(w: Float, h: Float, y: Yerlesim) {
         c.drawColor(d.isik.zemin.int()); val sh = Sahne.kur(w, h, d.isik, y)
         huzmeYeri = sh.fener?.takeIf { donen && d.isik.gece }?.let { HuzmeYeri((it.x / w * 100).roundToInt(), it.y * olcek, it.s * olcek) }?.takeIf { it.yuzde in HuzmeYeri.EN_AZ..HuzmeYeri.EN_COK }
-        sh.ciz(c, huzmeYeri == null); p.color = murekkep
+        sahnesi = sh
+        if (canli) { sh.cizArka(c); val b = Bitmap.createBitmap(alt.width, alt.height, Bitmap.Config.ARGB_8888); ustResim = b; c = Canvas(b); ustHazirla(c); sh.cizOn(c, huzmeYeri == null) }
+        else sh.ciz(c, huzmeYeri == null)
+        p.color = murekkep
         // Yazıların arkasına havanın renginden hafif bir örtü: her sahnede okunur.
         val ortu = karis(d.isik.gok[1], if (d.isik.gece) rgb(14, 22, 54) else KAGIT, if (d.isik.gece) .45f else .55f)
         // Saatliyken derece ufuk hizasına iner; koyu tepelerin önüne sabah sisi gibi daha yoğun örtü gerekir.

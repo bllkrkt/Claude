@@ -35,7 +35,7 @@ class EkranTest {
     private val z = ZoneId.of("Europe/Istanbul")
     @org.junit.Before fun dilim() = java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Europe/Istanbul"))
     private fun an(s: Int, d: Int = 20) = LocalDateTime.of(2026, 12, 25, s, d).atZone(z).toInstant().toEpochMilli()
-    private fun tahmin(saat: Int, kod: Int, taban: Double = 9.0) = OpenMeteo.cevir(omYaniti(saat = saat, kod = kod, taban = taban, gunduz = if (saat in 8..17) 1 else 0), an(saat)).copy(havaKalitesi = HavaKalitesiServisi.cevir(kaynak("kalite.json")))
+    private fun tahmin(saat: Int, kod: Int, taban: Double = 9.0) = OpenMeteo.cevir(omYaniti(saat = saat, kod = kod, taban = taban, gunduz = if (saat in 8..17) 1 else 0), an(saat)).copy(havaKalitesi = HavaKalitesiServisi.cevir(kaynak("kalite.json"))!!.copy(polen = mapOf(Polen.CIMEN to 32.0, Polen.ZEYTIN to 20.0, Polen.HUS to 0.0)), deniz = Deniz(an(saat), (0..7).associate { LocalDate.of(2026, 12, 25).toEpochDay() + it to .3 + it * .2 }))
     private object Bos : AnaIslem { override fun yenile(id: String) {}; override fun sec(id: String) {}; override fun sehirler() {}; override fun ayarlar() {}; override fun gun(id: String, gun: Long) {}; override fun konum() {}; override fun konumAyari() {} }
 
     private fun durum(stil: Stil, saat: Int, t: Tahmin?, s: Sehir = KADIKOY.copy(konumdan = true), hata: Hata? = null, b: SicaklikBirimi = SicaklikBirimi.C, an: Long = an(saat)) =
@@ -45,7 +45,7 @@ class EkranTest {
     private fun cek(ad: String) { k.waitForIdle(); kaydet(k.onRoot().captureToImage().asAndroidBitmap(), "ekran-$ad") }
     private fun kaydir(oran: Float) { k.onRoot().performTouchInput { swipe(androidx.compose.ui.geometry.Offset(centerX, height * .9f), androidx.compose.ui.geometry.Offset(centerX, height * (.9f - oran)), 900) }; k.waitForIdle() }
 
-    @Test fun fenerGunduz() { goster { AnaEkran(durum(Stil.FENER, 13, tahmin(13, 0)), Bos) }; k.onAllNodesWithText("Kadıköy")[0].assertIsDisplayed(); k.onNodeWithText("Güneşli").assertIsDisplayed(); cek("fener-1"); kaydir(.8f); cek("fener-2"); kaydir(.8f); cek("fener-3"); kaydir(.8f); cek("fener-4") }
+    @Test fun fenerGunduz() { goster { AnaEkran(durum(Stil.FENER, 13, tahmin(13, 0)), Bos) }; k.onAllNodesWithText("Kadıköy")[0].assertIsDisplayed(); k.onNodeWithText("Güneşli").assertIsDisplayed(); cek("fener-1"); kaydir(.8f); cek("fener-2"); kaydir(.8f); cek("fener-3"); kaydir(.8f); cek("fener-4"); kaydir(.8f); cek("fener-5"); k.onNodeWithText("Ne giysem?", substring = true).assertExists(); k.onNodeWithText("Hangi gün neye uygun?").assertExists(); k.onNodeWithText("Polen").assertExists() }
     @Test fun fenerGeceYagmur() { goster { AnaEkran(durum(Stil.FENER, 21, tahmin(21, 63)), Bos) }; cek("fener-gece"); kaydir(.7f); cek("fener-gece-2"); kaydir(.8f); cek("fener-gece-3") }
     @Test fun vadi() { goster { AnaEkran(durum(Stil.VADI, 17, tahmin(17, 2)), Bos) }; cek("vadi"); kaydir(.6f); cek("vadi-2") }
     @Test fun piksel() { goster { AnaEkran(durum(Stil.PIKSEL, 21, tahmin(21, 71, -9.0)), Bos) }; cek("piksel"); kaydir(.6f); cek("piksel-2") }

@@ -30,7 +30,8 @@ fun GunEkrani(s: Sehir, t: Tahmin, gun: Long, a: Ayarlar, an: Long, geri: () -> 
                             Text("${Birim.derece(x.enYuksek, a.sicaklik)} / ${Birim.derece(x.enDusuk, a.sicaklik)}", style = tip.headlineLarge)
                             Text(HavaKodu.ad(x.kod, true), style = tip.titleMedium)
                             val r = x.ruzgar?.let { "Rüzgâr en çok ${Birim.hizYazi(it, a.hiz)}" }; val y = "Yağış ${x.yagisIhtimali?.let { "%$it, " } ?: ""}${Birim.yagis(x.yagis ?: 0.0)}"
-                            listOfNotNull(y, r).forEach { Text(it, style = tip.bodyMedium, color = g.yaziSoluk) }
+                            val dalga = t.deniz?.dalga?.get(gun)?.let { "Denizde dalga en çok ${Birim.ondalik((it * 10).roundToInt() / 10.0)} m" }
+                            listOfNotNull(y, r, dalga).forEach { Text(it, style = tip.bodyMedium, color = g.yaziSoluk) }
                         }
                         HavaSimgesi(x.kod, true, 96.dp)
                     }

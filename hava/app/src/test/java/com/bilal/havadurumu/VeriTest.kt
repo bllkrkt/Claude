@@ -77,6 +77,10 @@ class VeriTest {
         assertEquals(t, depo.data.first().tahminler["1"]); assertEquals(an, t.alindi)
     }
 
+    @Test fun ceyrekReddedilirseOnsuzAlinir() = runBlocking {
+        val ag = SahteAg { u, _ -> if ("minutely_15" in u) Yanit(400, """{"error":true}""") else Yanit(200, omYaniti()) }; val t = OpenMeteo(ag).al(KADIKOY, an); assertEquals(Kaynak.OPEN_METEO, t.kaynak); assertTrue(t.ceyrekler.isEmpty()); assertEquals(2, ag.istekler.size)
+    }
+
     @Test fun yeniTahminVarkenAgaCikmaz() = runBlocking {
         val ag = SahteAg { a, _ -> if ("//api.open-meteo" in a) Yanit(200, omYaniti()) else Yanit(500, "") }; val (d, _) = depo(ag)
         d.yenile(KADIKOY); simdi += 30_000; d.yenile(KADIKOY); assertEquals(1, ag.say("//api.open-meteo"))

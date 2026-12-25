@@ -78,6 +78,30 @@ class WidgetTest {
         dok("widget-fener", 2790, resimler)
     }
 
+    /** Katmanlar üst üste konunca durgun resimle aynı sahne çıkar; yağış ve bulut kayar, yağış her anda bütün widget'ı kaplar, bellek sınırı aşılmaz. */
+    @Test fun canliWidget() {
+        val resimler = mutableListOf<Bitmap>()
+        for ((stil, kod, saat) in listOf(Triple(Stil.FENER, 63, 13), Triple(Stil.FENER, 73, 21), Triple(Stil.VADI, 63, 13), Triple(Stil.VADI, 73, 17), Triple(Stil.PIKSEL, 63, 21), Triple(Stil.PIKSEL, 73, 13), Triple(Stil.SADE, 95, 13), Triple(Stil.FENER, 2, 13))) {
+            val v0 = WidgetVerisi.kur(KADIKOY, tahmin(saat, kod, 6.0), stil, SicaklikBirimi.C, an(saat)); val yt = YaziTipleri.al(c, stil)
+            val r = WidgetResmi(v0, yt, true, an(saat), canli = true); val alt = r.ciz(Tur.GENIS, 340f, 182f, 2f, 1_000_000f); val ust = r.ustResim!!; val l = canliKatmanlar(c, r.sahnesi!!)
+            assertEquals("$stil $kod", if (stil == Stil.SADE || kod == 2) 1 else 2, l.size)
+            val kap = android.widget.FrameLayout(c); for (q in l) kap.addView(q.apply(c, kap))
+            org.robolectric.Robolectric.buildActivity(android.app.Activity::class.java).setup().get().setContentView(kap, android.view.ViewGroup.LayoutParams(alt.width, alt.height)); org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            val ek = android.view.View::class.java.getDeclaredField("mAttachInfo").apply { isAccessible = true }.get(kap)!!; val saatAlani = ek.javaClass.getDeclaredField("mDrawingTime").apply { isAccessible = true }
+            fun cek(): Bitmap { saatAlani.setLong(ek, android.os.SystemClock.uptimeMillis()); return Bitmap.createBitmap(alt.width, alt.height, Bitmap.Config.ARGB_8888).also { kap.draw(Canvas(it)) } }
+            cek(); val kareler = List(4) { n -> if (n > 0) org.robolectric.shadows.ShadowLooper.idleMainLooper(if (kod == 73) 2300 else 310, java.util.concurrent.TimeUnit.MILLISECONDS); cek() }
+            assertFalse("$stil $kod oynuyor", kareler[0].sameAs(kareler[3]))
+            if (kod != 2 && stil == Stil.SADE) for (b in kareler) for (dilim in 0 until 4) { // boş şerit kalmaz
+                val boy = b.height / 4; val px = IntArray(b.width * boy).also { b.getPixels(it, 0, b.width, 0, dilim * boy, b.width, boy) }; assertTrue("$stil şerit $dilim", px.count { it ushr 24 > 40 } > 150)
+            }
+            for (b in listOf(kareler[0], kareler[2])) resimler += alt.copy(Bitmap.Config.ARGB_8888, true).also { q -> Canvas(q).run { drawBitmap(b, 0f, 0f, null); drawBitmap(ust, 0f, 0f, null) } }
+        }
+        dok("widget-hareket", 2790, resimler)
+        // RemoteViews sınırı: ekranın 1,5 katı × 4 bayt. En büyük widget, kar ve fener birlikte.
+        val m = c.resources.displayMetrics; val r = WidgetResmi(WidgetVerisi.kur(KADIKOY, tahmin(21, 73, -2.0), Stil.FENER, SicaklikBirimi.C, an(21)), YaziTipleri.al(c, Stil.FENER), true, donen = true, canli = true); val b = r.ciz(Tur.BUYUK, 390f, 420f, 3.5f, c.resimSiniri() * .7f)
+        val toplam = 2L * b.byteCount + 3 * (c.resimSiniri() * .25f * 4).toLong() + 2 * 390 * 420 * 4; assertTrue("bellek $toplam", toplam < 6L * m.widthPixels * m.heightPixels * .9)
+    }
+
     /** Telefonda görüldü: uygulama ekran yoğunluğunu yarı sanınca (1.0.106) tarih saate bindi. Ölçüler ana ekranın kendi yoğunluğuyla çözülmeli. */
     @Test fun yogunlukYanlissaDaYerindeKalir() {
         val yarim = c.createConfigurationContext(android.content.res.Configuration(c.resources.configuration).apply { densityDpi = c.resources.configuration.densityDpi / 2 })
@@ -137,8 +161,8 @@ class WidgetTest {
     @Test fun ayarEkrani() {
         val b = KADIKOY.copy(id = "2", ad = "Ankara", il = "Ankara"); val t = tahmin(13, 1, 9.0); var kayit: WidgetAyari? = null
         kural.setContent { WidgetAyarEkrani(Ayarlar(sehirler = listOf(KADIKOY, b), seciliId = "1"), mapOf("1" to t, "2" to t), 9, Tur.GENIS, an(13), {}, {}) { kayit = it } }
-        kural.onNodeWithText("Ankara").performScrollTo().performClick(); kural.onNodeWithText("Piksel köy").performScrollTo().performClick(); kural.onNodeWithText("Saat ve tarih").performScrollTo().performClick(); kural.waitForIdle()
+        kural.onNodeWithText("Ankara").performScrollTo().performClick(); kural.onNodeWithText("Piksel köy").performScrollTo().performClick(); kural.onNodeWithText("Saat ve tarih").performScrollTo().performClick(); kural.onNodeWithText("Hareketli widget").performScrollTo().performClick(); kural.waitForIdle()
         kaydet(kural.onRoot().captureToImage().let { it.asAndroidBitmap() }, "widget-ayar")
-        kural.onNodeWithText("Kaydet").performClick(); assertEquals(WidgetAyari("2", Stil.PIKSEL, saat = false), kayit)
+        kural.onNodeWithText("Kaydet").performClick(); assertEquals(WidgetAyari("2", Stil.PIKSEL, saat = false, canli = false), kayit)
     }
 }

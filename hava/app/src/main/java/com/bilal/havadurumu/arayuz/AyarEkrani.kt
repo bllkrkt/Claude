@@ -121,7 +121,7 @@ private fun WidgetKarti(a: Ayarlar) {
 private val KAYNAKLAR = listOf(
     Triple("Open-Meteo", "Ana tahmin ve şehir arama kaynağı. Lisans: CC BY\u00A04.0", "https://open-meteo.com/"),
     Triple("MET Norway", "Yedek tahmin kaynağı: Norveç Meteoroloji Enstitüsü. Lisans: CC BY 4.0 ve NLOD 2.0", "https://api.met.no/"),
-    Triple("CAMS (Copernicus)", "Hava kalitesi verisi, Open-Meteo üzerinden", "https://atmosphere.copernicus.eu/"),
+    Triple("CAMS (Copernicus)", "Hava kalitesi ve polen verisi, Open-Meteo üzerinden", "https://atmosphere.copernicus.eu/"),
     Triple("GeoNames", "Yer adları, Open-Meteo üzerinden. Lisans: CC BY 4.0", "https://www.geonames.org/"),
     Triple("Yazı tipleri", "Fraunces, Baloo 2, Pixelify Sans ve Figtree. Lisans: SIL Open Font License 1.1", "https://openfontlicense.org/"),
 )

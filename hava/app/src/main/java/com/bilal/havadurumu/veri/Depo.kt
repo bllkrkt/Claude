@@ -14,7 +14,7 @@ import java.io.InputStream
 import java.io.OutputStream
 
 @Serializable
-data class WidgetAyari(val sehirId: String, val stil: Stil, /** Saat ve tarih de yazılsın. */ val saat: Boolean = true)
+data class WidgetAyari(val sehirId: String, val stil: Stil, /** Saat ve tarih de yazılsın. */ val saat: Boolean = true, /** Yağış, bulut ve fener ışığı hareket etsin. */ val canli: Boolean = true)
 
 @Serializable
 data class Ayarlar(

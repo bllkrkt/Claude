@@ -62,8 +62,10 @@ fun AyrintiKartlari(t: Tahmin, s: Saat, bugun: Gun?, saatler: List<Saat>, z: Zon
             Deger("${h.endeks}", Birim.havaKalitesi(h.endeks)); Olcek(h.endeks / 120f, HavaRenkleri, Modifier.padding(vertical = 10.dp))
             Not(listOfNotNull(h.pm25?.let { "PM2.5: ${it.roundToInt()}" }, h.pm10?.let { "PM10: ${it.roundToInt()}" }, h.ozon?.let { "Ozon: ${it.roundToInt()}" }, h.no2?.let { "NO₂: ${it.roundToInt()}" }).joinToString("   ") + " µg/m³")
             Not("Avrupa endeksi, düşük olan iyidir")
+            Text(Birim.disariTavsiyesi(h.endeks), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))
         }
     }
+    t.havaKalitesi?.let { PolenKarti(it) }
     val d = bugun?.dogus; val b = bugun?.batis
     if (d != null && b != null) Kart("Gün doğumu ve batımı", Simge.Gunes, Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
         GunesYayi(d, b, an)

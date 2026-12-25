@@ -68,7 +68,17 @@ data class HavaKalitesi(
     val pm10: Double? = null,
     val ozon: Double? = null,
     val no2: Double? = null,
+    /** Metreküpte polen tanesi. Yalnız Avrupa ve çevresi için gelir. */
+    val polen: Map<Polen, Double> = emptyMap(),
 )
+
+/** Denizdeki günlük en yüksek dalga (metre), gün numarasına göre. Yakında deniz yoksa boş. */
+@Serializable
+data class Deniz(val an: Long, val dalga: Map<Long, Double> = emptyMap())
+
+/** [an] ile başlayan 15 dakikadaki yağış, mm. */
+@Serializable
+data class Ceyrek(val an: Long, val yagis: Double)
 
 @Serializable
 data class Tahmin(
@@ -83,4 +93,7 @@ data class Tahmin(
     val saatler: List<Saat>,
     val gunler: List<Gun>,
     val havaKalitesi: HavaKalitesi? = null,
+    /** Önümüzdeki 12 saatin 15 dakikalık yağışı; yedek kaynakta yok. */
+    val ceyrekler: List<Ceyrek> = emptyList(),
+    val deniz: Deniz? = null,
 )

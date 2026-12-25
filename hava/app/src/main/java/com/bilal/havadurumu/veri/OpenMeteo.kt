@@ -14,13 +14,14 @@ fun koordinat(v: Double): String = String.format(Locale.ROOT, "%.4f", v).trimEnd
 
 class OpenMeteo(private val ag: Ag) {
     suspend fun al(s: Sehir, an: Long): Tahmin {
-        val y = ag.al(
-            "https://api.open-meteo.com/v1/forecast?latitude=${koordinat(s.enlem)}&longitude=${koordinat(s.boylam)}" +
+        fun adres(ceyrek: String) = "https://api.open-meteo.com/v1/forecast?latitude=${koordinat(s.enlem)}&longitude=${koordinat(s.boylam)}" +
                 "&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,is_day,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m" +
                 "&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,precipitation,weather_code,pressure_msl,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day" +
                 "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_sum,precipitation_probability_max,uv_index_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant" +
-                "&wind_speed_unit=ms&timeformat=unixtime&timezone=auto&forecast_days=8", emptyMap(),
-        )
+                ceyrek + "&wind_speed_unit=ms&timeformat=unixtime&timezone=auto&forecast_days=8"
+        var y = ag.al(adres("&minutely_15=precipitation&forecast_minutely_15=48"), emptyMap())
+        // 15 dakikalık yağış olmazsa olmaz değil: istek reddedilirse onsuz alınır.
+        if (y.kod == 400) y = ag.al(adres(""), emptyMap())
         if (y.kod != 200) throw SunucuHatasi(y.kod, y.govde.take(200))
         return cevir(y.govde, an)
     }
@@ -56,11 +57,14 @@ class OpenMeteo(private val ag: Ag) {
                 yagisIhtimali = en.yagisIhtimali, yagis = en.yagis, kod = c.kod ?: en.kod, basinc = c.basinc ?: en.basinc, gorus = en.gorus,
                 ruzgar = c.ruzgar ?: en.ruzgar, yon = c.yon ?: en.yon, hamle = c.hamle ?: en.hamle, uv = en.uv, gunduz = c.gunduz?.let { it != 0 } ?: en.gunduz,
             )
-            return Tahmin(Kaynak.OPEN_METEO, an, an + 60_000L, null, dilim, simdi, saatler, gunler)
+            // 15 dakikalık yağış da "önceki 15 dakika" için verilir.
+            val ceyrek = r.ceyrek?.let { q -> q.time.indices.mapNotNull { i -> q.yagis.getOrNull(i)?.let { Ceyrek((q.time[i] - 900) * 1000, it) } } }.orEmpty()
+            return Tahmin(Kaynak.OPEN_METEO, an, an + 60_000L, null, dilim, simdi, saatler, gunler, ceyrekler = ceyrek)
         }
     }
 
-    @Serializable class Cevap(val timezone: String = "UTC", @SerialName("utc_offset_seconds") val fark: Int = 0, val current: Anlik, val hourly: Saatlik, val daily: Gunluk)
+    @Serializable class Cevap(val timezone: String = "UTC", @SerialName("utc_offset_seconds") val fark: Int = 0, val current: Anlik, val hourly: Saatlik, val daily: Gunluk, @SerialName("minutely_15") val ceyrek: Ceyreklik? = null)
+    @Serializable class Ceyreklik(val time: List<Long> = emptyList(), @SerialName("precipitation") val yagis: List<Double?> = emptyList())
 
     @Serializable class Anlik(
         val time: Long, @SerialName("temperature_2m") val sicaklik: Double? = null, @SerialName("apparent_temperature") val hissedilen: Double? = null,
@@ -91,7 +95,7 @@ class HavaKalitesiServisi(private val ag: Ag) {
     suspend fun al(s: Sehir): HavaKalitesi? {
         val y = ag.al(
             "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${koordinat(s.enlem)}&longitude=${koordinat(s.boylam)}" +
-                "&current=european_aqi,pm10,pm2_5,ozone,nitrogen_dioxide&timeformat=unixtime&timezone=auto", emptyMap(),
+                "&current=european_aqi,pm10,pm2_5,ozone,nitrogen_dioxide,alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen&timeformat=unixtime&timezone=auto", emptyMap(),
         )
         if (y.kod != 200) throw SunucuHatasi(y.kod, y.govde.take(200))
         return cevir(y.govde)
@@ -99,7 +103,7 @@ class HavaKalitesiServisi(private val ag: Ag) {
 
     companion object {
         fun cevir(govde: String): HavaKalitesi? = JSON.decodeFromString<Cevap>(govde).current.let { c ->
-            c.endeks?.let { HavaKalitesi(c.time * 1000, it.toInt(), c.pm25, c.pm10, c.ozon, c.no2) }
+            c.endeks?.let { HavaKalitesi(c.time * 1000, it.toInt(), c.pm25, c.pm10, c.ozon, c.no2, listOf(Polen.KIZILAGAC to c.kizilagac, Polen.HUS to c.hus, Polen.CIMEN to c.cimen, Polen.PELIN to c.pelin, Polen.ZEYTIN to c.zeytin, Polen.AMBROSIA to c.ambrosia).mapNotNull { (p, v) -> v?.let { p to it } }.toMap()) }
         }
     }
 
@@ -107,5 +111,28 @@ class HavaKalitesiServisi(private val ag: Ag) {
     @Serializable class Anlik(
         val time: Long, @SerialName("european_aqi") val endeks: Double? = null, @SerialName("pm2_5") val pm25: Double? = null,
         val pm10: Double? = null, @SerialName("ozone") val ozon: Double? = null, @SerialName("nitrogen_dioxide") val no2: Double? = null,
+        @SerialName("alder_pollen") val kizilagac: Double? = null, @SerialName("birch_pollen") val hus: Double? = null, @SerialName("grass_pollen") val cimen: Double? = null,
+        @SerialName("mugwort_pollen") val pelin: Double? = null, @SerialName("olive_pollen") val zeytin: Double? = null, @SerialName("ragweed_pollen") val ambrosia: Double? = null,
     )
+}
+
+/** En yakın deniz noktasının dalgası. Uzaktaysa (30 km) boş döner: iç şehirde "dalga" yazmasın. */
+class DenizServisi(private val ag: Ag) {
+    suspend fun al(s: Sehir, an: Long): Deniz {
+        val y = ag.al("https://marine-api.open-meteo.com/v1/marine?latitude=${koordinat(s.enlem)}&longitude=${koordinat(s.boylam)}&daily=wave_height_max&timeformat=unixtime&timezone=auto&forecast_days=8&cell_selection=sea", emptyMap())
+        if (y.kod != 200) throw SunucuHatasi(y.kod, y.govde.take(200))
+        return cevir(y.govde, s, an)
+    }
+
+    companion object {
+        fun cevir(govde: String, s: Sehir, an: Long): Deniz {
+            val r = JSON.decodeFromString<Cevap>(govde); val z = Zaman.dilim(r.timezone)
+            val dy = (r.latitude - s.enlem) * 111; val dx = (r.longitude - s.boylam) * 111 * kotlin.math.cos(Math.toRadians(s.enlem))
+            if (dx * dx + dy * dy > 30 * 30) return Deniz(an)
+            return Deniz(an, r.daily.time.indices.mapNotNull { i -> r.daily.dalga.getOrNull(i)?.let { Zaman.gunNo(r.daily.time[i] * 1000 + 6 * 3_600_000L, z) to it } }.toMap())
+        }
+    }
+
+    @Serializable class Cevap(val latitude: Double, val longitude: Double, val timezone: String = "UTC", val daily: Gunluk)
+    @Serializable class Gunluk(val time: List<Long> = emptyList(), @SerialName("wave_height_max") val dalga: List<Double?> = emptyList())
 }

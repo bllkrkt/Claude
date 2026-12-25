@@ -42,6 +42,28 @@ abstract class Sahne(val w: Float, val h: Float, val l: Isik, val y: Yerlesim) {
         if (huzmeli) fener?.let { f -> huzmeCiz(c(2), f.x, f.y, f.s, l, f.erim, 120 * f.s) }
     }
 
+    /** Canlı widget'ın arka katmanı: bulutlar ve yağış ayrı resimdir, [on] öndeki resme çizilir. */
+    fun cizArka(canvas: Canvas) { arka(Cizer(canvas, 54, duz)); yildiz(Cizer(canvas, 1, duz)) }
+    fun cizOn(canvas: Canvas, huzmeli: Boolean) { on(Cizer(canvas, 21, duz)); if (huzmeli) fener?.let { f -> huzmeCiz(Cizer(canvas, 2, duz), f.x, f.y, f.s, l, f.erim, 120 * f.s) } }
+    fun cizBulutlar(canvas: Canvas) = bulutlar.forEach { bulut(Cizer(canvas, it.tohum, duz), it) }
+
+    /** Kendini yukarıdan aşağı yineleyen yağış: üst üste iki kopyası kayınca kesintisiz yağar. */
+    fun cizYagis(canvas: Canvas, yakin: Boolean) {
+        val c = Cizer(canvas, 1, true); val r = Rastgele(if (yakin) 31 else 57); val s = y.s.coerceIn(.7f, 1.4f)
+        val n = (w * h / 54_400 * (if (l.kar) 34 else if (l.hava == Hava.FIRTINA) 40 else 28)).toInt().coerceIn(14, 90)
+        repeat(n) { i ->
+            var x = r.sonraki() * w; var y0 = r.sonraki() * h; val q = r.sonraki(); val k = if (yakin) 1f else .65f; val a = if (yakin) .8f else .5f
+            for (kay in -1..1) {
+                var yy = y0 + kay * h
+                when {
+                    l.stil == Stil.PIKSEL -> { x = izgara(x); yy = izgara(yy); c.kutu(x, yy, PIKSEL * k, PIKSEL * k * (if (l.kar) 1 else 3), pikselYagisRengi(l), a) }
+                    l.kar -> c.benek(x, yy, (1.6f + q * q * 2.6f) * s * k * 1.35f, if (l.stil == Stil.FENER) KAGIT else BEYAZ, a)
+                    else -> { val renk = if (l.stil == Stil.FENER) yagmurRengi(l, i % 2) else if (l.gece) rgb(140, 176, 232) else rgb(66, 122, 184); val ll = (8 + q * 10) * s * k; c.cizgi(iz(floatArrayOf(x, yy, x, yy + ll), acik = true), renk, a * .8f, 1.2f * k + .2f, true) }
+                }
+            }
+        }
+    }
+
     companion object {
         fun kur(w: Float, h: Float, l: Isik, y: Yerlesim): Sahne = when (l.stil) {
             Stil.FENER -> FenerSahnesi(w, h, l, y); Stil.VADI -> VadiSahnesi(w, h, l, y); Stil.PIKSEL -> PikselSahnesi(w, h, l, y); Stil.SADE -> SadeSahnesi(w, h, l, y)

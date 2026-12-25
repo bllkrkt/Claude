@@ -92,6 +92,25 @@ fun huzmeGorunumu(c: Context, y: HuzmeYeri, enDp: Float, boyDp: Float): RemoteVi
     }
 }
 
+/**
+ * Sahnenin hareketli katmanları: widget boyunda resimler, ana ekranın kendi oynattığı `layoutAnimation` ile kayar.
+ * Yağış iki derinlikte, her biri üst üste iki eş resim (a yukarıdan görünür, b onun üstünden gelir). Bulutlar ağır ağır gidip gelir.
+ */
+fun canliKatmanlar(c: Context, s: Sahne): List<RemoteViews> {
+    val o = minOf(1.5f, kotlin.math.sqrt(c.resimSiniri() * .25f / (s.w * s.h)))
+    fun resim(ciz: (Canvas) -> Unit) = Bitmap.createBitmap((s.w * o).roundToInt(), (s.h * o).roundToInt(), Bitmap.Config.ARGB_8888).also { b -> ciz(Canvas(b).apply { scale(b.width / s.w, b.height / s.h) }) }
+    return listOfNotNull(
+        // Bulut katmanı oynarken 1,1 kat genişletilir ki kenarı görünmesin; burada aynı oranda daraltılır.
+        if (s.bulutlar.isEmpty()) null else RemoteViews(c.packageName, R.layout.widget_bulut).apply { setImageViewBitmap(R.id.widget_bulut, resim { k -> k.scale(1 / 1.1f, 1f, s.w / 2, 0f); s.cizBulutlar(k) }) },
+        when (s.l.hava) { Hava.YAGMUR, Hava.FIRTINA -> R.layout.widget_yagmur; Hava.KAR -> R.layout.widget_kar; else -> null }?.let { d -> RemoteViews(c.packageName, d).apply {
+            val yakin = resim { s.cizYagis(it, true) }; val uzak = resim { s.cizYagis(it, false) }
+            setImageViewBitmap(R.id.widget_yagis_ua, uzak); setImageViewBitmap(R.id.widget_yagis_ub, uzak); setImageViewBitmap(R.id.widget_yagis_ya, yakin); setImageViewBitmap(R.id.widget_yagis_yb, yakin)
+        } },
+    )
+}
+
+private class WidgetKatmanlari(val alt: Bitmap, val canli: List<RemoteViews>, val on: Bitmap?, val soyle: String, val ust: List<RemoteViews>)
+
 abstract class HavaWidget(private val tur: Tur) : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
@@ -107,16 +126,18 @@ abstract class HavaWidget(private val tur: Tur) : GlanceAppWidget() {
     @Composable
     private fun Icerik(s: Sehir?, t: Tahmin?, w: WidgetAyari, a: Ayarlar, an: Long) {
         val c = LocalContext.current; val b = LocalSize.current; val dakika = an / 60_000
-        val (resim, soyle, ustler) = remember(s, t, w, a.sicaklik, b, dakika) {
+        val k = remember(s, t, w, a.sicaklik, b, dakika) {
             val v = WidgetVerisi.kur(s, t, w.stil, a.sicaklik, an)
-            val yt = YaziTipleri.al(c, w.stil); val r = WidgetResmi(v, yt, w.saat, donen = Settings.Global.getFloat(c.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f)
-            val b2 = r.ciz(tur, b.width.value, b.height.value, c.resources.displayMetrics.density.coerceAtLeast(2.5f), c.resimSiniri(), if (Build.VERSION.SDK_INT < 31) 20f else 0f)
-            Triple(b2, v.soyle, listOfNotNull(r.huzmeYeri?.let { huzmeGorunumu(c, it, b.width.value, b.height.value) }, r.saatYeri?.let { saatGorunumu(c, it, yt, w.stil, v.isik.murekkep.int()) }))
+            val yt = YaziTipleri.al(c, w.stil); val hareket = w.canli && Settings.Global.getFloat(c.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f; val canli = hareket && Build.VERSION.SDK_INT >= 31; val r = WidgetResmi(v, yt, w.saat, donen = hareket, canli = canli)
+            val b2 = r.ciz(tur, b.width.value, b.height.value, c.resources.displayMetrics.density.coerceAtLeast(2.5f), c.resimSiniri() * (if (canli) .7f else 1f), if (Build.VERSION.SDK_INT < 31) 20f else 0f)
+            WidgetKatmanlari(b2, if (canli) canliKatmanlar(c, r.sahnesi!!) else emptyList(), r.ustResim, v.soyle, listOfNotNull(r.huzmeYeri?.let { huzmeGorunumu(c, it, b.width.value, b.height.value) }, r.saatYeri?.let { saatGorunumu(c, it, yt, w.stil, v.isik.murekkep.int()) }))
         }
         val kose = if (Build.VERSION.SDK_INT >= 31) GlanceModifier.cornerRadius(android.R.dimen.system_app_widget_background_radius) else GlanceModifier
         Box(GlanceModifier.fillMaxSize().appWidgetBackground().then(kose).clickable(actionStartActivity(sehirNiyeti(c, s?.id)))) {
-            Image(ImageProvider(resim), soyle, GlanceModifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
-            for (g in ustler) AndroidRemoteViews(g, GlanceModifier.fillMaxSize())
+            Image(ImageProvider(k.alt), k.soyle, GlanceModifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+            for (g in k.canli) AndroidRemoteViews(g, GlanceModifier.fillMaxSize())
+            k.on?.let { Image(ImageProvider(it), null, GlanceModifier.fillMaxSize(), contentScale = ContentScale.FillBounds) }
+            for (g in k.ust) AndroidRemoteViews(g, GlanceModifier.fillMaxSize())
         }
     }
 }

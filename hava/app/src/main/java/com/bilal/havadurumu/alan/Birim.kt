@@ -44,6 +44,11 @@ object Birim {
         v < 2.5 -> "Düşük"; v < 5.5 -> "Orta"; v < 7.5 -> "Yüksek"; v < 10.5 -> "Çok yüksek"; else -> "Aşırı"
     }
 
+    fun disariTavsiyesi(e: Int): String = when {
+        e <= 40 -> "Dışarıda spor yapmak için uygun."; e <= 60 -> "Çoğu kişi için sorun yok; astımın varsa uzun koşuyu kısalt."
+        e <= 80 -> "Dışarıda ağır spor yapma, pencereyi uzun süre açık bırakma."; else -> "Dışarıda olabildiğince az kal, pencereleri kapalı tut."
+    }
+
     /** Avrupa Hava Kalitesi Endeksi basamakları. */
     fun havaKalitesi(e: Int): String = when {
         e <= 20 -> "İyi"; e <= 40 -> "Makul"; e <= 60 -> "Orta"; e <= 80 -> "Kötü"; e <= 100 -> "Çok kötü"; else -> "Aşırı kötü"

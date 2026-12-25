@@ -208,9 +208,11 @@ private fun TahminKartlari(s: Sehir, t: Tahmin, simdi: Saat?, a: Ayarlar, an: Lo
     val z = remember(t.dilim) { Zaman.dilim(t.dilim) }; val bugun = Zaman.gunNo(an, z)
     val yirmiDort = remember(t, an) { t.saatler.filter { it.an > an - it.sure * 3_600_000L && it.an < an + 24 * 3_600_000L }.take(24) }
     val gunler = remember(t, bugun) { t.gunler.filter { it.gun >= bugun }.take(7) }
+    if (simdi != null) OzetKarti(t, a, an)
     if (yirmiDort.isNotEmpty()) Kart("24 saat", ic = 0.dp, modifier = Modifier.fillMaxWidth().padding(0.dp)) { SaatSeridi(yirmiDort, z, a, an) }
     if (yirmiDort.size > 1) Kart("Sıcaklık ve yağış", modifier = Modifier.fillMaxWidth()) { SicaklikYagisGrafigi(yirmiDort, z, a) }
     if (gunler.isNotEmpty()) Kart("${gunler.size} gün", modifier = Modifier.fillMaxWidth()) { GunListesi(gunler, bugun, a, gunAc) }
+    if (simdi != null) UygunGunKarti(t, a, an, bugun)
     simdi?.let { AyrintiKartlari(t, it, gunler.firstOrNull { g -> g.gun == bugun }, yirmiDort, z, a, an, tek = w < 340.dp || buyume > 1.3f) }
 }
 

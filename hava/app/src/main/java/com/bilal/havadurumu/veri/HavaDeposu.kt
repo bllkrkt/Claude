@@ -15,7 +15,7 @@ class HavaHatasi(val tur: Hata, neden: Throwable?) : Exception(neden)
 
 /** Önce Open-Meteo, olmazsa MET Norway. Son iyi tahmin her zaman saklanır. */
 class HavaDeposu(private val onbellek: DataStore<Onbellek>, ag: Ag, private val saat: () -> Long = System::currentTimeMillis) {
-    private val om = OpenMeteo(ag); private val met = MetNorway(ag); private val hk = HavaKalitesiServisi(ag)
+    private val om = OpenMeteo(ag); private val met = MetNorway(ag); private val hk = HavaKalitesiServisi(ag); private val ds = DenizServisi(ag)
     private val kilitler = ConcurrentHashMap<String, Mutex>()
 
     val akis = onbellek.data
@@ -27,6 +27,8 @@ class HavaDeposu(private val onbellek: DataStore<Onbellek>, ag: Ag, private val 
         coroutineScope {
             // Hava kalitesi olmazsa olmaz değil: gelmezse eskisi (3 saatten yeniyse) kalır.
             val kalite = async { dene { hk.al(s) } ?: eski?.havaKalitesi?.takeIf { an - it.an < 3 * 3_600_000L } }
+            // Dalga yavaş değişir, altı saatte bir yeter.
+            val deniz = async { eski?.deniz?.takeIf { an - it.an in 0 until 6 * 3_600_000L } ?: dene { ds.al(s, an) } ?: eski?.deniz?.takeIf { an - it.an < 24 * 3_600_000L } }
             var bekle = b.omBekle
             val t = try {
                 if (an < bekle) throw SunucuHatasi(429, "bekleniyor")
@@ -34,12 +36,12 @@ class HavaDeposu(private val onbellek: DataStore<Onbellek>, ag: Ag, private val 
             } catch (e: CancellationException) { throw e } catch (e: Exception) {
                 if (e is SunucuHatasi && e.kod == 429 && an >= bekle) bekle = an + 3_600_000L
                 try { met.al(s, an, eski) } catch (e2: CancellationException) { throw e2 } catch (e2: Exception) {
-                    kalite.cancel()
+                    kalite.cancel(); deniz.cancel()
                     if (bekle != b.omBekle) onbellek.updateData { it.copy(omBekle = bekle) }
                     throw HavaHatasi(if (e2 is SunucuHatasi || e is SunucuHatasi && e.kod != 429) Hata.SUNUCU else Hata.INTERNET_YOK, e2)
                 }
             }
-            val son = t.copy(havaKalitesi = kalite.await())
+            val son = t.copy(havaKalitesi = kalite.await(), deniz = deniz.await())
             onbellek.updateData { it.copy(tahminler = it.tahminler + (s.id to son), omBekle = bekle) }
             son
         }
