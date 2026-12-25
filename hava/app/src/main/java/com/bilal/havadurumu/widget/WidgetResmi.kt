@@ -16,6 +16,7 @@ import com.bilal.havadurumu.arayuz.isikFor
 import com.bilal.havadurumu.sahne.*
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 enum class Tur(val ad: String) { KUCUK("Küçük"), GENIS("Geniş"), BUYUK("Büyük") }
@@ -63,8 +64,8 @@ class YaziTipleri(val baslik: Typeface, val sayi: Typeface, val govde: Typeface,
     }
 }
 
-/** Dönen ışığın lambası (dp) ve ölçeği; [iki] değilse sol kol yazıya düşeceğinden yalnız sağ kol görünür. */
-class HuzmeYeri(val x: Float, val y: Float, val s: Float, val iki: Boolean)
+/** Dönen ışığın lambasının yeri (yüzde, dp) ve sahne ölçeği. */
+class HuzmeYeri(/** Lambanın widget genişliğindeki yeri, yüzde. */ val yuzde: Int, val y: Float, val s: Float) { companion object { const val EN_AZ = 55; const val EN_COK = 90 } }
 
 /** Saat ve tarihin yeri, dp. Saat resme yazılmaz: üstüne konan TextClock'u Android kendisi ilerletir, uygulama uyanmaz. */
 class SaatYeri(val x: Float, val saatTaban: Float, val saatBoy: Float, val tarihTaban: Float, val tarihBoy: Float, val kisa: Boolean) {
@@ -106,7 +107,7 @@ class WidgetResmi(private val d: WidgetVerisi, private val yt: YaziTipleri, priv
 
     private fun sahne(w: Float, h: Float, y: Yerlesim) {
         c.drawColor(d.isik.zemin.int()); val sh = Sahne.kur(w, h, d.isik, y)
-        huzmeYeri = sh.fener?.takeIf { donen && d.isik.gece }?.let { HuzmeYeri(it.x * olcek, it.y * olcek, it.s * olcek, it.erim > 35 * it.s) }
+        huzmeYeri = sh.fener?.takeIf { donen && d.isik.gece }?.let { HuzmeYeri((it.x / w * 100).roundToInt(), it.y * olcek, it.s * olcek) }?.takeIf { it.yuzde in HuzmeYeri.EN_AZ..HuzmeYeri.EN_COK }
         sh.ciz(c, huzmeYeri == null); p.color = murekkep
         // Yazıların arkasına havanın renginden hafif bir örtü: her sahnede okunur.
         val ortu = karis(d.isik.gok[1], if (d.isik.gece) rgb(14, 22, 54) else KAGIT, if (d.isik.gece) .45f else .55f)

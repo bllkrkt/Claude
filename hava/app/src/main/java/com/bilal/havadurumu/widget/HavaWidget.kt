@@ -10,7 +10,12 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.util.TypedValue
-import androidx.annotation.RequiresApi
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.RadialGradient
+import android.graphics.Shader
+import com.bilal.havadurumu.sahne.*
+import com.bilal.havadurumu.alan.*
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -72,22 +77,19 @@ fun saatGorunumu(c: Context, s: SaatYeri, yt: YaziTipleri, stil: Stil, renk: Int
     }
 }
 
-/** Işık resimlerinin lambadan yanlara ve yukarı-aşağı uzanımı, sahne birimi. */
-const val HUZME_EN = 128f
-const val HUZME_BOY = 36f
-const val PARLA = 56f
-
-/** Resmin üstünde dönen fener ışığı; ayrıntı widget_huzme_*.xml içinde. Ölçüleri ana ekran dp'den kendisi çözer. */
-@RequiresApi(31)
-fun huzmeGorunumu(c: Context, y: HuzmeYeri, enDp: Float, boyDp: Float): RemoteViews = RemoteViews(c.packageName, if (y.iki) R.layout.widget_huzme_iki else R.layout.widget_huzme_sag).apply {
-    val dp = TypedValue.COMPLEX_UNIT_DIP; val dx = y.x - enDp / 2; val dy = y.y - boyDp / 2
-    fun koy(id: Int, a: Float, b: Float) {
-        setViewLayoutWidth(id, 2 * a * y.s, dp); setViewLayoutHeight(id, 2 * b * y.s, dp)
-        // Resim ortalı durur, kenar boşluğu onu lambaya iter; hiçbiri eksi olmaz.
-        setViewLayoutMargin(id, RemoteViews.MARGIN_LEFT, dx.coerceAtLeast(0f), dp); setViewLayoutMargin(id, RemoteViews.MARGIN_RIGHT, (-dx).coerceAtLeast(0f), dp)
-        setViewLayoutMargin(id, RemoteViews.MARGIN_TOP, dy.coerceAtLeast(0f), dp); setViewLayoutMargin(id, RemoteViews.MARGIN_BOTTOM, (-dy).coerceAtLeast(0f), dp)
+/**
+ * Resmin üstünde dönen fener ışığı. Işık, widget boyunda saydam bir resme lambanın üstüne çizilir; ana ekran yalnız o resmi lambanın düşey ekseninde daraltır.
+ * Yer hiçbir zaman dolgu/kenar boşluğu/hizayla VERİLMEZ: kullanıcının telefonu bunları uygulamadı, ışık widget'ın ortasında döndü.
+ */
+fun huzmeGorunumu(c: Context, y: HuzmeYeri, enDp: Float, boyDp: Float): RemoteViews {
+    val dizi = c.resources.obtainTypedArray(R.array.huzme_duzenleri); val duzen = dizi.getResourceId(y.yuzde - HuzmeYeri.EN_AZ, 0); dizi.recycle()
+    val x = enDp * y.yuzde / 100
+    fun resim(ciz: (Canvas) -> Unit) = Bitmap.createBitmap(enDp.roundToInt(), boyDp.roundToInt(), Bitmap.Config.ARGB_8888).also { b -> ciz(Canvas(b).apply { scale(b.width / enDp, b.height / boyDp) }) }
+    val isik = Isik(Stil.FENER, Hava.ACIK, Faz.GECE); val uz = minOf(120 * y.s, x, enDp - x)
+    return RemoteViews(c.packageName, duzen).apply {
+        setImageViewBitmap(R.id.widget_huzme_kol, resim { k -> k.saveLayerAlpha(null, 217); for (yon in listOf(-1, 1)) huzmeKolu(Cizer(k, 2, false), x, y.y, y.s, isik, yon * uz, 0f, 150 * y.s); k.restore() })
+        val r = 56 * y.s; setImageViewBitmap(R.id.widget_huzme_parla, resim { k -> k.drawCircle(x, y.y, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = RadialGradient(x, y.y, r, 0xC0FFF1C0.toInt(), 0x00FFF1C0, Shader.TileMode.CLAMP) }) })
     }
-    koy(R.id.widget_huzme_kol, HUZME_EN, HUZME_BOY); koy(R.id.widget_huzme_parla, PARLA, PARLA)
 }
 
 abstract class HavaWidget(private val tur: Tur) : GlanceAppWidget() {
@@ -107,9 +109,9 @@ abstract class HavaWidget(private val tur: Tur) : GlanceAppWidget() {
         val c = LocalContext.current; val b = LocalSize.current; val dakika = an / 60_000
         val (resim, soyle, ustler) = remember(s, t, w, a.sicaklik, b, dakika) {
             val v = WidgetVerisi.kur(s, t, w.stil, a.sicaklik, an)
-            val yt = YaziTipleri.al(c, w.stil); val r = WidgetResmi(v, yt, w.saat, donen = Build.VERSION.SDK_INT >= 31 && Settings.Global.getFloat(c.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f)
+            val yt = YaziTipleri.al(c, w.stil); val r = WidgetResmi(v, yt, w.saat, donen = Settings.Global.getFloat(c.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f)
             val b2 = r.ciz(tur, b.width.value, b.height.value, c.resources.displayMetrics.density.coerceAtLeast(2.5f), c.resimSiniri(), if (Build.VERSION.SDK_INT < 31) 20f else 0f)
-            Triple(b2, v.soyle, listOfNotNull(r.huzmeYeri?.takeIf { Build.VERSION.SDK_INT >= 31 }?.let { huzmeGorunumu(c, it, b.width.value, b.height.value) }, r.saatYeri?.let { saatGorunumu(c, it, yt, w.stil, v.isik.murekkep.int()) }))
+            Triple(b2, v.soyle, listOfNotNull(r.huzmeYeri?.let { huzmeGorunumu(c, it, b.width.value, b.height.value) }, r.saatYeri?.let { saatGorunumu(c, it, yt, w.stil, v.isik.murekkep.int()) }))
         }
         val kose = if (Build.VERSION.SDK_INT >= 31) GlanceModifier.cornerRadius(android.R.dimen.system_app_widget_background_radius) else GlanceModifier
         Box(GlanceModifier.fillMaxSize().appWidgetBackground().then(kose).clickable(actionStartActivity(sehirNiyeti(c, s?.id)))) {

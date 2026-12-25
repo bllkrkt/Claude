@@ -52,56 +52,48 @@ class WidgetTest {
         dok("widget-saat-3", 2100, Stil.entries.flatMap { s -> listOf(ciz(Tur.BUYUK, 340f, 360f, s, 13, 61, saatli = true)) } + ciz(Tur.BUYUK, 340f, 300f, Stil.FENER, 21, 1, -14.0, "Afyonkarahisar", saatli = true))
     }
 
-    /** Dönen ışığın resimleri; drawable-nodpi/huzme_*.webp bunlardan yapılır. */
-    @Test fun huzmeResimleri() {
-        val o = 1.5f; val isik = Isik(Stil.FENER, Hava.ACIK, Faz.GECE)
-        for (iki in listOf(true, false)) {
-            val b = Bitmap.createBitmap((HUZME_EN * 2 * o).toInt(), (HUZME_BOY * 2 * o).toInt(), Bitmap.Config.ARGB_8888); val k = Canvas(b); k.scale(o, o); k.translate(HUZME_EN, HUZME_BOY)
-            k.saveLayerAlpha(null, 217); huzmeKolu(Cizer(k, 2, false), 0f, 0f, 1f, isik, 120f, 0f, 165f); if (iki) huzmeKolu(Cizer(k, 2, false), 0f, 0f, 1f, isik, -120f, 0f, 165f); k.restore()
-            kaydet(b, if (iki) "huzme_kol_iki" else "huzme_kol_sag")
-        }
-        val b = Bitmap.createBitmap((PARLA * 2 * o).toInt(), (PARLA * 2 * o).toInt(), Bitmap.Config.ARGB_8888); val k = Canvas(b); k.scale(o, o)
-        k.drawCircle(PARLA, PARLA, PARLA, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { shader = android.graphics.RadialGradient(PARLA, PARLA, PARLA, 0xC0FFF1C0.toInt(), 0x00FFF1C0, android.graphics.Shader.TileMode.CLAMP) }); kaydet(b, "huzme_parla")
-    }
-
-    /** Işık oynuyor, lambanın üstünde duruyor ve hiçbir dolgu eksi değil. */
+    /** Işık dönüyor ve her anda lambanın üstünde: ışık katmanı tek başına çizilip ağırlık merkezi ölçülür. Yer, uygulamanın gördüğü yoğunluktan bağımsız. */
     @Test fun fenerWidgettaDoner() {
-        val resimler = mutableListOf<Bitmap>()
-        for ((tur, o) in listOf(Tur.GENIS to (340 to 180), Tur.KUCUK to (170 to 180), Tur.BUYUK to (340 to 360), Tur.GENIS to (300 to 96))) {
-            val r = WidgetResmi(WidgetVerisi.kur(KADIKOY, tahmin(21, 3, 9.0), Stil.FENER, SicaklikBirimi.C, an(21)), YaziTipleri.al(c, Stil.FENER), true, an(21), true)
-            val zemin = r.ciz(tur, o.first.toFloat(), o.second.toFloat(), 2f, 1_000_000f); val y = r.huzmeYeri!!; assertEquals(tur != Tur.KUCUK, y.iki)
-            val kap = android.widget.FrameLayout(c); val v = huzmeGorunumu(c, y, o.first.toFloat(), o.second.toFloat()).apply(c, kap); kap.addView(v)
-            org.robolectric.Robolectric.buildActivity(android.app.Activity::class.java).setup().get().setContentView(kap, android.view.ViewGroup.LayoutParams(o.first * 2, o.second * 2)); org.robolectric.shadows.ShadowLooper.idleMainLooper()
-            assertEquals(o.first * 2, v.width)
-            for (id in listOf(R.id.widget_huzme_kol, R.id.widget_huzme_parla)) { val r2 = v.findViewById<android.view.View>(id); val yer = IntArray(2); var q: android.view.View = r2; while (q !== kap) { yer[0] += q.left; yer[1] += q.top; q = q.parent as android.view.View }
-                assertEquals(y.x * 2, yer[0] + r2.width / 2f, 1.5f); assertEquals(y.y * 2, yer[1] + r2.height / 2f, 1.5f) }
+        val resimler = mutableListOf<Bitmap>(); val yarim = c.createConfigurationContext(android.content.res.Configuration(c.resources.configuration).apply { densityDpi /= 2 })
+        for ((tur, o) in listOf(Tur.GENIS to (340 to 182), Tur.KUCUK to (170 to 180), Tur.BUYUK to (340 to 360), Tur.GENIS to (300 to 96), Tur.GENIS to (411 to 200))) {
+            val v0 = WidgetVerisi.kur(KADIKOY, tahmin(21, 3, 9.0), Stil.FENER, SicaklikBirimi.C, an(21)); val yt = YaziTipleri.al(c, Stil.FENER)
+            val r = WidgetResmi(v0, yt, true, an(21), true); val zemin = r.ciz(tur, o.first.toFloat(), o.second.toFloat(), 2f, 1_000_000f); val y = r.huzmeYeri!!
+            val kap = android.widget.FrameLayout(c); kap.addView(huzmeGorunumu(yarim, y, o.first.toFloat(), o.second.toFloat()).apply(c, kap))
+            org.robolectric.Robolectric.buildActivity(android.app.Activity::class.java).setup().get().setContentView(kap, android.view.ViewGroup.LayoutParams(zemin.width, zemin.height)); org.robolectric.shadows.ShadowLooper.idleMainLooper()
             // Robolectric'te ekran kendisi çizilmediğinden çizim saati ilerlemez; gerçek telefonda her karede sistem yazar.
             val ek = android.view.View::class.java.getDeclaredField("mAttachInfo").apply { isAccessible = true }.get(kap)!!; val saat = ek.javaClass.getDeclaredField("mDrawingTime").apply { isAccessible = true }
-            fun cek() = zemin.copy(Bitmap.Config.ARGB_8888, true).also { saat.setLong(ek, android.os.SystemClock.uptimeMillis()); kap.draw(Canvas(it)) }
-            cek(); val ilk = cek(); resimler += ilk
-            repeat(3) { org.robolectric.shadows.ShadowLooper.idleMainLooper(1200, java.util.concurrent.TimeUnit.MILLISECONDS); resimler += cek() }
-            assertFalse("ışık döndü", ilk.sameAs(resimler.last()))
+            val enler = mutableListOf<Int>()
+            fun cek(kaydet: Boolean) {
+                saat.setLong(ek, android.os.SystemClock.uptimeMillis()); val isik = Bitmap.createBitmap(zemin.width, zemin.height, Bitmap.Config.ARGB_8888); kap.draw(Canvas(isik))
+                val px = IntArray(isik.width * isik.height).also { isik.getPixels(it, 0, isik.width, 0, 0, isik.width, isik.height) }
+                val satir = (y.y * 2).toInt() * isik.width; val dolu = (0 until isik.width).filter { px[satir + it] ushr 24 > 60 }
+                assertEquals("$tur $o ışığın ortası lambada", y.yuzde / 100f * isik.width, (dolu.first() + dolu.last()) / 2f, 3f); enler += dolu.last() - dolu.first()
+                val enParlak = (0 until isik.height).maxBy { sy -> (0 until isik.width).sumOf { px[sy * isik.width + it] ushr 24 } }; assertEquals("$tur $o ışık lamba hizasında", y.y * 2, enParlak.toFloat(), 4f)
+                if (kaydet) resimler += zemin.copy(Bitmap.Config.ARGB_8888, true).also { Canvas(it).drawBitmap(isik, 0f, 0f, null) }
+            }
+            cek(false); cek(true); repeat(8) { org.robolectric.shadows.ShadowLooper.idleMainLooper(1200, java.util.concurrent.TimeUnit.MILLISECONDS); cek(it in 0..2) }
+            assertTrue("ışık daralıp açılıyor: $enler", enler.min() < enler.max() * .75f)
         }
         assertNull("gündüz ışık yok", WidgetResmi(WidgetVerisi.kur(KADIKOY, tahmin(13, 3, 9.0), Stil.FENER, SicaklikBirimi.C, an(13)), YaziTipleri.al(c, Stil.FENER), true, donen = true).also { it.ciz(Tur.GENIS, 340f, 170f, 2f, 1_000_000f) }.huzmeYeri)
         dok("widget-fener", 2790, resimler)
     }
 
-    /** Telefonda görüldü: uygulama ekran yoğunluğunu yarı sanınca (1.0.106) ışık kaydı, tarih saate bindi. Ölçüler ana ekranın kendi yoğunluğuyla çözülmeli. */
+    /** Telefonda görüldü: uygulama ekran yoğunluğunu yarı sanınca (1.0.106) tarih saate bindi. Ölçüler ana ekranın kendi yoğunluğuyla çözülmeli. */
     @Test fun yogunlukYanlissaDaYerindeKalir() {
         val yarim = c.createConfigurationContext(android.content.res.Configuration(c.resources.configuration).apply { densityDpi = c.resources.configuration.densityDpi / 2 })
         val g = c.resources.displayMetrics.density; assertEquals(g / 2, yarim.resources.displayMetrics.density, .01f)
         for ((tur, o) in listOf(Tur.GENIS to (340 to 180), Tur.KUCUK to (170 to 180), Tur.BUYUK to (340 to 360), Tur.GENIS to (300 to 96))) {
             val yt = YaziTipleri.al(c, Stil.FENER); val r = WidgetResmi(WidgetVerisi.kur(KADIKOY, tahmin(21, 3, 9.0), Stil.FENER, SicaklikBirimi.C, an(21)), yt, true, donen = true)
-            val zemin = r.ciz(tur, o.first.toFloat(), o.second.toFloat(), g, 1_000_000f); val y = r.huzmeYeri!!; val sy = r.saatYeri!!
+            val zemin = r.ciz(tur, o.first.toFloat(), o.second.toFloat(), g, 1_000_000f); val sy = r.saatYeri!!
             fun yerler(k: android.content.Context): List<Int> {
                 val kap = android.widget.FrameLayout(c)
-                for (v in listOf(huzmeGorunumu(k, y, o.first.toFloat(), o.second.toFloat()), saatGorunumu(k, sy, yt, Stil.FENER, -1))) kap.addView(v.apply(c, kap))
+                for (v in listOf(saatGorunumu(k, sy, yt, Stil.FENER, -1))) kap.addView(v.apply(c, kap))
                 org.robolectric.Robolectric.buildActivity(android.app.Activity::class.java).setup().get().setContentView(kap, android.view.ViewGroup.LayoutParams((o.first * g).toInt(), (o.second * g).toInt())); org.robolectric.shadows.ShadowLooper.idleMainLooper()
                 if (k === yarim) kaydet(zemin.copy(Bitmap.Config.ARGB_8888, true).also { kap.draw(Canvas(it)) }, "yarim-${o.first}-${o.second}")
-                return listOf(R.id.widget_huzme_kol, R.id.widget_huzme_parla, R.id.widget_saat, R.id.widget_tarih).flatMap { id -> val v = kap.findViewById<android.view.View>(id); var l = v.paddingLeft; var t = v.paddingTop; var q = v; while (q !== kap) { l += q.left; t += q.top; q = q.parent as android.view.View }; listOf(l, t, v.width - v.paddingLeft - v.paddingRight) }
+                return listOf(R.id.widget_saat, R.id.widget_tarih).flatMap { id -> val v = kap.findViewById<android.view.View>(id); var l = v.paddingLeft; var t = v.paddingTop; var q = v; while (q !== kap) { l += q.left; t += q.top; q = q.parent as android.view.View }; listOf(l, t, v.width - v.paddingLeft - v.paddingRight) }
             }
             val d = yerler(c); assertEquals("$tur $o", d, yerler(yarim))
-            assertEquals(sy.x * g, d[6].toFloat(), 1.5f); assertTrue("tarih saatin altında", d[10] > d[7] + sy.saatBoy * g * .5f)
+            assertEquals(sy.x * g, d[0].toFloat(), 1.5f); assertTrue("tarih saatin altında", d[4] > d[1] + sy.saatBoy * g * .5f)
         }
     }
 

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="noHideDescendants">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layoutAnimation="@anim/huzme_parla_duzen">
+        <ImageView android:id="@+id/widget_huzme_parla" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" />
+    </FrameLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layoutAnimation="@anim/huzme_84_duzen">
+        <ImageView android:id="@+id/widget_huzme_kol" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" />
+    </FrameLayout>
+</FrameLayout>
