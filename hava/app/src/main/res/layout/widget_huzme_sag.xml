@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dönen fener ışığı: widget'ta kendiliğinden oynayan tek öğe ProgressBar. Ana ekran görünmezken durur. Yeri koddan verilir. -->
-<ProgressBar xmlns:android="http://schemas.android.com/apk/res/android" style="@android:style/Widget.ProgressBar" android:id="@+id/widget_huzme" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/huzme_sag" android:importantForAccessibility="no" />
+<!-- Dönen fener ışığı. Ana ekran layoutAnimation'ı kendisi oynatır, görünmezken durur. Dış dolgu 800dp'lik kutuların ortasını lambaya getirir;
+     iç dolgu resmin boyunu verir. Eksi dolgu KULLANMA: bazı telefonlar sıfıra çeker, ışık lambadan kayar. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_huzme" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:clipChildren="false" android:importantForAccessibility="noHideDescendants">
+    <FrameLayout android:layout_width="800dp" android:layout_height="800dp" android:layout_gravity="center" android:clipChildren="false" android:layoutAnimation="@anim/huzme_parla_duzen">
+        <ImageView android:id="@+id/widget_huzme_parla" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/huzme_parla" />
+    </FrameLayout>
+    <FrameLayout android:layout_width="800dp" android:layout_height="800dp" android:layout_gravity="center" android:clipChildren="false" android:layoutAnimation="@anim/huzme_sag_duzen">
+        <ImageView android:id="@+id/widget_huzme_kol" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/huzme_kol_sag" />
+    </FrameLayout>
+</FrameLayout>

@@ -52,37 +52,35 @@ class WidgetTest {
         dok("widget-saat-3", 2100, Stil.entries.flatMap { s -> listOf(ciz(Tur.BUYUK, 340f, 360f, s, 13, 61, saatli = true)) } + ciz(Tur.BUYUK, 340f, 300f, Stil.FENER, 21, 1, -14.0, "Afyonkarahisar", saatli = true))
     }
 
-    /** Dönen ışığın kareleri; drawable-nodpi/huzme_*.webp bunlardan yapılır. Hesap SahneKatmani'ndakiyle aynı. */
-    @Test fun huzmeKareleri() {
-        val o = .75f; val isik = Isik(Stil.FENER, Hava.ACIK, Faz.GECE); val kol = Bitmap.createBitmap(528, 528, Bitmap.Config.ARGB_8888)
-        Canvas(kol).let { k -> k.scale(4f, 4f); huzmeKolu(Cizer(k, 2, false), 4f, 66f, 1f, isik, 120f, 0f, 165f) }
-        for (iki in listOf(true, false)) for (i in 0 until 100) {
-            val aci = i / 100.0 * 2 * Math.PI; val cs = Math.cos(aci).toFloat(); val m = Math.abs(cs); if (m > .4f && i > 50) continue
+    /** Dönen ışığın resimleri; drawable-nodpi/huzme_*.webp bunlardan yapılır. */
+    @Test fun huzmeResimleri() {
+        val o = 1.5f; val isik = Isik(Stil.FENER, Hava.ACIK, Faz.GECE)
+        for (iki in listOf(true, false)) {
             val b = Bitmap.createBitmap((HUZME_EN * 2 * o).toInt(), (HUZME_BOY * 2 * o).toInt(), Bitmap.Config.ARGB_8888); val k = Canvas(b); k.scale(o, o); k.translate(HUZME_EN, HUZME_BOY)
-            for (yon in floatArrayOf(-1f, 1f)) {
-                val boy = cs * yon; if (m < .06f || !iki && boy < 0) continue
-                k.save(); k.rotate(if (boy < 0) -13f else -9f); k.scale(boy, 1f + .5f * (1 - m)); k.translate(-4f, -66f); k.scale(.25f, .25f)
-                k.drawBitmap(kol, 0f, 0f, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG).apply { alpha = ((.35f + .5f * m) * 255).toInt() }); k.restore()
-            }
-            val p = (1 - m) * (1 - m) * (1 - m) * (if (Math.sin(aci) > 0) 1f else .35f); val r = 26 + 34 * p
-            k.drawCircle(0f, 0f, r, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { shader = android.graphics.RadialGradient(0f, 0f, r, 0xCCFFF1C0.toInt(), 0x00FFF1C0, android.graphics.Shader.TileMode.CLAMP); alpha = ((.35f + .6f * p) * 255).toInt() })
-            kaydet(b, "huzme_${if (iki) "iki" else "sag"}_%02d".format(i))
+            k.saveLayerAlpha(null, 217); huzmeKolu(Cizer(k, 2, false), 0f, 0f, 1f, isik, 120f, 0f, 165f); if (iki) huzmeKolu(Cizer(k, 2, false), 0f, 0f, 1f, isik, -120f, 0f, 165f); k.restore()
+            kaydet(b, if (iki) "huzme_kol_iki" else "huzme_kol_sag")
         }
+        val b = Bitmap.createBitmap((PARLA * 2 * o).toInt(), (PARLA * 2 * o).toInt(), Bitmap.Config.ARGB_8888); val k = Canvas(b); k.scale(o, o)
+        k.drawCircle(PARLA, PARLA, PARLA, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { shader = android.graphics.RadialGradient(PARLA, PARLA, PARLA, 0xC0FFF1C0.toInt(), 0x00FFF1C0, android.graphics.Shader.TileMode.CLAMP) }); kaydet(b, "huzme_parla")
     }
 
-    /** Işık gerçek ProgressBar'da oynuyor, kare değişiyor ve lambanın üstünde duruyor. */
+    /** Işık oynuyor, lambanın üstünde duruyor ve hiçbir dolgu eksi değil. */
     @Test fun fenerWidgettaDoner() {
         val resimler = mutableListOf<Bitmap>()
         for ((tur, o) in listOf(Tur.GENIS to (340 to 180), Tur.KUCUK to (170 to 180), Tur.BUYUK to (340 to 360), Tur.GENIS to (300 to 96))) {
             val r = WidgetResmi(WidgetVerisi.kur(KADIKOY, tahmin(21, 3, 9.0), Stil.FENER, SicaklikBirimi.C, an(21)), YaziTipleri.al(c, Stil.FENER), true, an(21), true)
             val zemin = r.ciz(tur, o.first.toFloat(), o.second.toFloat(), 2f, 1_000_000f); val y = r.huzmeYeri!!; assertEquals(tur != Tur.KUCUK, y.iki)
-            val kap = android.widget.FrameLayout(c); val v = huzmeGorunumu(c, y, o.first.toFloat(), o.second.toFloat()).apply(c, kap) as android.widget.ProgressBar; kap.addView(v)
+            val kap = android.widget.FrameLayout(c); val v = huzmeGorunumu(c, y, o.first.toFloat(), o.second.toFloat()).apply(c, kap); kap.addView(v)
             org.robolectric.Robolectric.buildActivity(android.app.Activity::class.java).setup().get().setContentView(kap, android.view.ViewGroup.LayoutParams(o.first * 2, o.second * 2)); org.robolectric.shadows.ShadowLooper.idleMainLooper()
-            assertEquals(o.first * 2, v.width); val an = v.indeterminateDrawable as android.graphics.drawable.AnimationDrawable; assertEquals(100, an.numberOfFrames)
-            fun cek() = zemin.copy(Bitmap.Config.ARGB_8888, true).also { kap.draw(Canvas(it)) }
-            val ilk = cek(); assertTrue("oynuyor", an.isRunning); resimler += ilk
+            assertEquals(o.first * 2, v.width)
+            for (id in listOf(R.id.widget_huzme_kol, R.id.widget_huzme_parla)) { val r2 = v.findViewById<android.view.View>(id); val yer = IntArray(2); var q: android.view.View = r2; while (q !== kap) { yer[0] += q.left; yer[1] += q.top; q = q.parent as android.view.View }
+                assertEquals(y.x * 2, yer[0] + r2.width / 2f, 1.5f); assertEquals(y.y * 2, yer[1] + r2.height / 2f, 1.5f) }
+            // Robolectric'te ekran kendisi çizilmediğinden çizim saati ilerlemez; gerçek telefonda her karede sistem yazar.
+            val ek = android.view.View::class.java.getDeclaredField("mAttachInfo").apply { isAccessible = true }.get(kap)!!; val saat = ek.javaClass.getDeclaredField("mDrawingTime").apply { isAccessible = true }
+            fun cek() = zemin.copy(Bitmap.Config.ARGB_8888, true).also { saat.setLong(ek, android.os.SystemClock.uptimeMillis()); kap.draw(Canvas(it)) }
+            cek(); val ilk = cek(); resimler += ilk
             repeat(3) { org.robolectric.shadows.ShadowLooper.idleMainLooper(1200, java.util.concurrent.TimeUnit.MILLISECONDS); resimler += cek() }
-            assertFalse("kare değişti", ilk.sameAs(resimler.last()))
+            assertFalse("ışık döndü", ilk.sameAs(resimler.last()))
         }
         assertNull("gündüz ışık yok", WidgetResmi(WidgetVerisi.kur(KADIKOY, tahmin(13, 3, 9.0), Stil.FENER, SicaklikBirimi.C, an(13)), YaziTipleri.al(c, Stil.FENER), true, donen = true).also { it.ciz(Tur.GENIS, 340f, 170f, 2f, 1_000_000f) }.huzmeYeri)
         dok("widget-fener", 2790, resimler)

@@ -69,16 +69,18 @@ fun saatGorunumu(c: Context, s: SaatYeri, yt: YaziTipleri, stil: Stil, renk: Int
     }
 }
 
-/** Bir karenin lambadan yanlara ve yukarı-aşağı uzanımı, sahne birimi. */
+/** Işık resimlerinin lambadan yanlara ve yukarı-aşağı uzanımı, sahne birimi. */
 const val HUZME_EN = 128f
-const val HUZME_BOY = 64f
+const val HUZME_BOY = 36f
+const val PARLA = 56f
 
-/** Resmin üstünde dönen fener ışığı. Kareler, lamba ortaya gelecek biçimde dolguyla yerine oturtulur; taşan kısım kesilir. */
+/** Resmin üstünde dönen fener ışığı; ayrıntı widget_huzme_*.xml içinde. */
 fun huzmeGorunumu(c: Context, y: HuzmeYeri, enDp: Float, boyDp: Float): RemoteViews {
-    val yog = c.resources.displayMetrics.density; fun px(v: Float) = (v * yog).roundToInt()
+    val yog = c.resources.displayMetrics.density; fun px(v: Float) = (v * yog).roundToInt().coerceAtLeast(0)
     return RemoteViews(c.packageName, if (y.iki) R.layout.widget_huzme_iki else R.layout.widget_huzme_sag).apply {
-        val a = HUZME_EN * y.s; val u = HUZME_BOY * y.s
-        setViewPadding(R.id.widget_huzme, px(y.x - a), px(y.y - u), px(enDp - y.x - a), px(boyDp - y.y - u))
+        setViewPadding(R.id.widget_huzme, px(2 * y.x - enDp), px(2 * y.y - boyDp), px(enDp - 2 * y.x), px(boyDp - 2 * y.y))
+        fun boy(id: Int, a: Float, b: Float) { val u = px(400 - a * y.s); val v = px(400 - b * y.s); setViewPadding(id, u, v, u, v) }
+        boy(R.id.widget_huzme_kol, HUZME_EN, HUZME_BOY); boy(R.id.widget_huzme_parla, PARLA, PARLA)
     }
 }
 

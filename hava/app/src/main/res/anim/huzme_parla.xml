@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kollar daralınca (ışık bize dönünce) lamba parlar. -->
+<alpha xmlns:android="http://schemas.android.com/apk/res/android" android:duration="2500" android:fromAlpha="0.15" android:toAlpha="0.75" android:repeatCount="infinite" android:repeatMode="reverse" android:interpolator="@android:anim/accelerate_interpolator" />
