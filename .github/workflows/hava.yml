@@ -33,6 +33,19 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      # En başta: eksik ya da bozuk anahtar, testler beklenmeden hemen anlaşılsın.
+      - name: İmza anahtarını hazırla
+        env:
+          ANAHTAR: ${{ secrets.HAVA_ANAHTAR_BASE64 }}
+          SIFRE: ${{ secrets.HAVA_ANAHTAR_SIFRE }}
+        run: |
+          hata() { echo "::error title=İmza anahtarı::$1 Settings > Secrets and variables > Actions bölümünden düzelt, sonra çalışmayı yeniden başlat."; exit 1; }
+          [ -n "$ANAHTAR" ] || hata "HAVA_ANAHTAR_BASE64 eksik."
+          [ -n "$SIFRE" ] || hata "HAVA_ANAHTAR_SIFRE eksik."
+          printf '%s' "$ANAHTAR" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/hava.p12" || hata "HAVA_ANAHTAR_BASE64 tam yapıştırılmamış."
+          openssl asn1parse -inform DER -in "$RUNNER_TEMP/hava.p12" > /dev/null 2>&1 || hata "HAVA_ANAHTAR_BASE64 tam yapıştırılmamış."
+          keytool -list -keystore "$RUNNER_TEMP/hava.p12" -storepass:env SIFRE -alias hava > /dev/null 2>&1 || hata "HAVA_ANAHTAR_SIFRE yanlış ya da fazladan karakter içeriyor."
+
       - name: Gradle önbelleği
         uses: actions/cache@v4
         with:
@@ -51,17 +64,6 @@ jobs:
         env:
           HAVA_CANLI: '1'
         run: bash gradlew --no-daemon :app:testDebugUnitTest --tests '*CanliTest' -i | grep -E 'CANLI|PASSED|FAILED|SKIPPED'
-
-      - name: İmza anahtarını hazırla
-        env:
-          ANAHTAR: ${{ secrets.HAVA_ANAHTAR_BASE64 }}
-          SIFRE: ${{ secrets.HAVA_ANAHTAR_SIFRE }}
-        run: |
-          if [ -z "$ANAHTAR" ] || [ -z "$SIFRE" ]; then
-            echo "::error title=İmza anahtarı eksik::Settings > Secrets and variables > Actions bölümüne HAVA_ANAHTAR_BASE64 ve HAVA_ANAHTAR_SIFRE eklenmeli. Sonra bu çalışmayı yeniden başlat."
-            exit 1
-          fi
-          printf '%s' "$ANAHTAR" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/hava.p12"
 
       - name: APK üret
         env:
