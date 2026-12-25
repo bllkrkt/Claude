@@ -86,6 +86,25 @@ class WidgetTest {
         dok("widget-fener", 2790, resimler)
     }
 
+    /** Telefonda görüldü: uygulama ekran yoğunluğunu yarı sanınca (1.0.106) ışık kaydı, tarih saate bindi. Ölçüler ana ekranın kendi yoğunluğuyla çözülmeli. */
+    @Test fun yogunlukYanlissaDaYerindeKalir() {
+        val yarim = c.createConfigurationContext(android.content.res.Configuration(c.resources.configuration).apply { densityDpi = c.resources.configuration.densityDpi / 2 })
+        val g = c.resources.displayMetrics.density; assertEquals(g / 2, yarim.resources.displayMetrics.density, .01f)
+        for ((tur, o) in listOf(Tur.GENIS to (340 to 180), Tur.KUCUK to (170 to 180), Tur.BUYUK to (340 to 360), Tur.GENIS to (300 to 96))) {
+            val yt = YaziTipleri.al(c, Stil.FENER); val r = WidgetResmi(WidgetVerisi.kur(KADIKOY, tahmin(21, 3, 9.0), Stil.FENER, SicaklikBirimi.C, an(21)), yt, true, donen = true)
+            val zemin = r.ciz(tur, o.first.toFloat(), o.second.toFloat(), g, 1_000_000f); val y = r.huzmeYeri!!; val sy = r.saatYeri!!
+            fun yerler(k: android.content.Context): List<Int> {
+                val kap = android.widget.FrameLayout(c)
+                for (v in listOf(huzmeGorunumu(k, y, o.first.toFloat(), o.second.toFloat()), saatGorunumu(k, sy, yt, Stil.FENER, -1))) kap.addView(v.apply(c, kap))
+                org.robolectric.Robolectric.buildActivity(android.app.Activity::class.java).setup().get().setContentView(kap, android.view.ViewGroup.LayoutParams((o.first * g).toInt(), (o.second * g).toInt())); org.robolectric.shadows.ShadowLooper.idleMainLooper()
+                if (k === yarim) kaydet(zemin.copy(Bitmap.Config.ARGB_8888, true).also { kap.draw(Canvas(it)) }, "yarim-${o.first}-${o.second}")
+                return listOf(R.id.widget_huzme_kol, R.id.widget_huzme_parla, R.id.widget_saat, R.id.widget_tarih).flatMap { id -> val v = kap.findViewById<android.view.View>(id); var l = v.paddingLeft; var t = v.paddingTop; var q = v; while (q !== kap) { l += q.left; t += q.top; q = q.parent as android.view.View }; listOf(l, t, v.width - v.paddingLeft - v.paddingRight) }
+            }
+            val d = yerler(c); assertEquals("$tur $o", d, yerler(yarim))
+            assertEquals(sy.x * g, d[6].toFloat(), 1.5f); assertTrue("tarih saatin altında", d[10] > d[7] + sy.saatBoy * g * .5f)
+        }
+    }
+
     /** Widget seçicide görünen küçük resimler; onizleme klasörüne yazılır. */
     @Test fun onizlemeler() { for ((t, o) in listOf(Tur.KUCUK to (170f to 170f), Tur.GENIS to (340f to 165f), Tur.BUYUK to (340f to 340f))) kaydet(ciz(t, o.first, o.second, Stil.FENER, 13, 1, saatli = true), "onizleme_${t.name.lowercase()}") }
 
