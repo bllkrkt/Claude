@@ -1,0 +1,104 @@
+package com.bilal.havadurumu.widget
+
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.glance.GlanceId
+import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
+import androidx.glance.LocalSize
+import androidx.glance.action.clickable
+import androidx.glance.appwidget.*
+import androidx.glance.appwidget.action.actionStartActivity
+import androidx.glance.layout.Box
+import androidx.glance.layout.ContentScale
+import androidx.glance.layout.fillMaxSize
+import com.bilal.havadurumu.alan.Sehir
+import com.bilal.havadurumu.alan.Tahmin
+import com.bilal.havadurumu.arayuz.MainActivity
+import com.bilal.havadurumu.arka.Planlayici
+import com.bilal.havadurumu.uygulama
+import com.bilal.havadurumu.veri.Ayarlar
+import com.bilal.havadurumu.veri.WidgetAyari
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+
+/** Widget'ın ayarı yoksa ya da şehri silindiyse uygulamada seçili şehir ve stil kullanılır. */
+fun Ayarlar.widgetIcin(id: Int): Pair<Sehir?, WidgetAyari> {
+    val w = widgetlar[id]; val s = sehirler.firstOrNull { it.id == w?.sehirId } ?: sehirler.firstOrNull { it.id == seciliId } ?: sehirler.firstOrNull()
+    return s to WidgetAyari(s?.id ?: "", w?.stil ?: stil)
+}
+
+fun sehirNiyeti(c: Context, id: String?): Intent = Intent(c, MainActivity::class.java).setAction(Intent.ACTION_VIEW)
+    .apply { if (id != null) data = Uri.Builder().scheme("havadurumu").authority("sehir").appendPath(id).build() }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+/** Aynı anda gösterilen resimlerin toplamı ekranın 1,5 katını geçemez; dikey ve yatay iki resim olduğundan her biri yarım ekranda tutulur. */
+fun Context.resimSiniri(): Float = resources.displayMetrics.let { it.widthPixels.toFloat() * it.heightPixels * .5f }.coerceIn(150_000f, 1_100_000f)
+
+abstract class HavaWidget(private val tur: Tur) : GlanceAppWidget() {
+    override val sizeMode = SizeMode.Exact
+
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val u = context.uygulama; val no = GlanceAppWidgetManager(context).getAppWidgetId(id); val a0 = u.ayarlar.data.first(); val o0 = u.hava.akis.first()
+        provideContent {
+            val a by u.ayarlar.data.collectAsState(a0); val o by u.hava.akis.collectAsState(o0); val tik by Widgetlar.an.collectAsState()
+            val (s, w) = a.widgetIcin(no)
+            Icerik(s, s?.let { o.tahminler[it.id] }, w, a, maxOf(tik, System.currentTimeMillis()))
+        }
+    }
+
+    @Composable
+    private fun Icerik(s: Sehir?, t: Tahmin?, w: WidgetAyari, a: Ayarlar, an: Long) {
+        val c = LocalContext.current; val b = LocalSize.current; val dakika = an / 60_000
+        val (resim, soyle) = remember(s, t, w, a.sicaklik, b, dakika) {
+            val v = WidgetVerisi.kur(s, t, w.stil, a.sicaklik, an)
+            WidgetResmi(v, YaziTipleri.al(c, w.stil)).ciz(tur, b.width.value, b.height.value, c.resources.displayMetrics.density, c.resimSiniri(), if (Build.VERSION.SDK_INT < 31) 20f else 0f) to v.soyle
+        }
+        val kose = if (Build.VERSION.SDK_INT >= 31) GlanceModifier.cornerRadius(android.R.dimen.system_app_widget_background_radius) else GlanceModifier
+        Box(GlanceModifier.fillMaxSize().appWidgetBackground().then(kose).clickable(actionStartActivity(sehirNiyeti(c, s?.id)))) {
+            Image(ImageProvider(resim), soyle, GlanceModifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+        }
+    }
+}
+class KucukWidget : HavaWidget(Tur.KUCUK)
+class GenisWidget : HavaWidget(Tur.GENIS)
+class BuyukWidget : HavaWidget(Tur.BUYUK)
+
+abstract class HavaAlici : GlanceAppWidgetReceiver() {
+    override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) { super.onUpdate(c, m, ids); arkada { Planlayici.kur(c); Planlayici.hemen(c) } }
+    override fun onDeleted(c: Context, ids: IntArray) {
+        super.onDeleted(c, ids)
+        arkada { c.uygulama.ayarlar.updateData { it.copy(widgetlar = it.widgetlar - ids.toSet()) }; Planlayici.kur(c) }
+    }
+    private fun arkada(f: suspend () -> Unit) { val s = goAsync(); CoroutineScope(Dispatchers.Default).launch { try { f() } finally { runCatching { s?.finish() } } } }
+}
+class KucukAlici : HavaAlici() { override val glanceAppWidget = KucukWidget() }
+class GenisAlici : HavaAlici() { override val glanceAppWidget = GenisWidget() }
+class BuyukAlici : HavaAlici() { override val glanceAppWidget = BuyukWidget() }
+
+object Widgetlar {
+    /** Çizimin "şimdi"si; artınca açık widget oturumları da yeniden çizer. */
+    val an = MutableStateFlow(0L)
+    private val TURLER = listOf(Tur.KUCUK to KucukAlici::class.java, Tur.GENIS to GenisAlici::class.java, Tur.BUYUK to BuyukAlici::class.java)
+
+    fun hepsi(c: Context): List<Pair<Int, Tur>> = AppWidgetManager.getInstance(c)?.let { m -> TURLER.flatMap { (t, k) -> m.getAppWidgetIds(ComponentName(c, k)).map { it to t } } }.orEmpty()
+    fun tur(c: Context, id: Int): Tur = hepsi(c).firstOrNull { it.first == id }?.second ?: Tur.KUCUK
+
+    suspend fun tazele(c: Context) {
+        val turler = hepsi(c).map { it.second }.toSet(); if (turler.isEmpty()) return
+        an.value = System.currentTimeMillis()
+        for (t in turler) when (t) { Tur.KUCUK -> KucukWidget().updateAll(c); Tur.GENIS -> GenisWidget().updateAll(c); Tur.BUYUK -> BuyukWidget().updateAll(c) }
+    }
+}

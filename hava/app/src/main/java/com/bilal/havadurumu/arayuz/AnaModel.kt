@@ -8,7 +8,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.bilal.havadurumu.alan.Sehir
 import com.bilal.havadurumu.alan.Tahmin
+import com.bilal.havadurumu.arka.Planlayici
 import com.bilal.havadurumu.uygulama
+import com.bilal.havadurumu.widget.Widgetlar
 import com.bilal.havadurumu.veri.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
@@ -51,6 +53,12 @@ class AnaModel(app: Application) : AndroidViewModel(app) {
         emit(try { u.arama.ara(q).let { if (it.isEmpty()) AramaDurumu.Bulunamadi(q) else AramaDurumu.Sonuc(it) } }
         catch (e: CancellationException) { throw e } catch (e: Exception) { AramaDurumu.Hatali(if (e is SunucuHatasi) Hata.SUNUCU else Hata.INTERNET_YOK) })
     }.stateIn(viewModelScope, SharingStarted.Eagerly, AramaDurumu.Bos)
+
+    init {
+        // Ayar ya da tahmin değişince ekrandaki widget'lar da değişsin.
+        viewModelScope.launch { veri.filterNotNull().distinctUntilChanged().debounce(700).collect { Widgetlar.tazele(app) } }
+        viewModelScope.launch { u.ayarlar.data.map { Triple(it.siklik, it.bildirimVar, it.widgetlar.keys) }.distinctUntilChanged().collect { Planlayici.kur(app) } }
+    }
 
     fun ara(s: String) { aramaYazisi = s; sorgu.value = s to sorgu.value.second }
     fun yenidenAra() { sorgu.value = sorgu.value.first to sorgu.value.second + 1 }

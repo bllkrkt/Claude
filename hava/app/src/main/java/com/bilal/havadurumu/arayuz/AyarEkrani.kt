@@ -24,7 +24,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import android.appwidget.AppWidgetManager
+import android.content.Intent
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.bilal.havadurumu.BuildConfig
+import com.bilal.havadurumu.widget.*
 import com.bilal.havadurumu.alan.*
 import com.bilal.havadurumu.sahne.*
 import com.bilal.havadurumu.veri.Ayarlar
@@ -83,6 +88,7 @@ fun AyarEkrani(a: Ayarlar, isik: Isik, degis: ((Ayarlar) -> Ayarlar) -> Unit, ge
                 Text("Uygulamayı açtığında tahmin zaten yenilenir. Widget ya da bildirim kullanmıyorsan arka planda hiç çalışmaz.", style = tip.bodyMedium, color = g.yaziSoluk)
             }
             bildirimler()
+            WidgetKarti(a)
             Kart("Hakkında") {
                 Text("Hava Durumu ${BuildConfig.VERSION_NAME}", style = tip.titleMedium)
                 Text("Reklam, üyelik ve takip yok. Konumun yalnız hava tahmini istemek için yaklaşık olarak kullanılır; ayarların ve şehirlerin telefonunda kalır.", style = tip.bodyMedium, color = g.yaziSoluk, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp))
@@ -93,6 +99,22 @@ fun AyarEkrani(a: Ayarlar, isik: Isik, degis: ((Ayarlar) -> Ayarlar) -> Unit, ge
                 Text("Veriler uygulamada yuvarlanır ve birimi çevrilir. Tahminler bilgi amaçlıdır; resmî uyarılar için Meteoroloji Genel Müdürlüğü'nü izle.", style = tip.bodyMedium, color = g.yaziSoluk, modifier = Modifier.padding(top = 6.dp))
             }
         }
+    }
+}
+
+/** Ekrandaki widget'lar buradan da düzenlenir: eski telefonlarda basılı tutunca düzenleme çıkmaz. */
+@Composable
+private fun WidgetKarti(a: Ayarlar) {
+    val c = LocalContext.current; val g = LocalGorunum.current; val tip = MaterialTheme.typography
+    var liste by remember { mutableStateOf(Widgetlar.hepsi(c)) }; LifecycleResumeEffect(a.widgetlar) { liste = Widgetlar.hepsi(c); onPauseOrDispose {} }
+    Kart("Widget'lar", modifier = Modifier.fillMaxWidth()) {
+        for ((id, tur) in liste) { val (s, w) = a.widgetIcin(id)
+            Row(Modifier.fillMaxWidth().clickable(onClickLabel = "Düzenle") { c.startActivity(Intent(c, WidgetAyarActivity::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)) }.heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) { Text("${tur.ad}: ${s?.ad ?: "şehir seçilmedi"}", style = tip.titleSmall); Text(w.stil.ad, style = tip.bodyMedium, color = g.yaziSoluk) }
+                Text("Düzenle", style = tip.labelLarge, color = g.vurgu)
+            }
+        }
+        Text("Eklemek için ana ekranda boş bir yere basılı tut, Widget'lar'ı aç ve Hava Durumu'nu bul. Her widget'ın şehri ve stili ayrı seçilir.", style = tip.bodyMedium, color = g.yaziSoluk)
     }
 }
 

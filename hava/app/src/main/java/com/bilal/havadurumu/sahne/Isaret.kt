@@ -10,8 +10,8 @@ fun Cizer.isaret(x: Float, y: Float, s: Float, hava: Hava, ay: Boolean, gece: Bo
     val parcali = hava == Hava.PARCALI; val soluk = duz && !gece && kartta
     val k = when (hava) {
         Hava.YAGMUR -> rgb(164, 180, 208); Hava.FIRTINA -> rgb(146, 156, 190)
-        Hava.BULUTLU -> if (soluk) rgb(172, 186, 212) else rgb(226, 230, 240)
-        else -> if (soluk) rgb(184, 198, 222) else KAGIT
+        Hava.BULUTLU -> if (soluk) rgb(150, 168, 202) else rgb(226, 230, 240)
+        else -> if (soluk) rgb(166, 184, 214) else KAGIT
     }
     val damlaR = if (gece) rgb(156, 200, 244) else rgb(44, 104, 170)
     at(x, y, s) {
