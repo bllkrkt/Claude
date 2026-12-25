@@ -58,6 +58,16 @@ class EkranTest {
     @Test @Config(qualifiers = KUCUK) fun kucukEkranBuyukYazi() { goster(2f) { AnaEkran(durum(Stil.FENER, 13, tahmin(13, 96, -16.0), KADIKOY.copy(ad = "Afyonkarahisar Merkez")), Bos) }; cek("kucuk-buyukyazi"); kaydir(.8f); cek("kucuk-buyukyazi-2"); kaydir(.8f); kaydir(.8f); cek("kucuk-buyukyazi-3") }
     @Test @Config(qualifiers = "w852dp-h393dp-xhdpi") fun yatay() { goster { AnaEkran(durum(Stil.FENER, 13, tahmin(13, 3)), Bos) }; cek("yatay") }
 
+    /** Yana kaydırma hızlı ve yavaş hareketle çalışır, seçimi kaydeder; dışarıdan seçim (widget) sayfayı değiştirir. */
+    @Test fun sehirlerArasiKaydirma() {
+        val ilk = durum(Stil.SADE, 13, tahmin(13, 0)); val d = androidx.compose.runtime.mutableStateOf(ilk); val secilen = mutableListOf<String>()
+        fun sec(id: String) { secilen += id; d.value = d.value.copy(veri = d.value.veri.copy(ayarlar = d.value.veri.ayarlar.copy(seciliId = id))) }
+        goster { AnaEkran(d.value, object : AnaIslem by Bos { override fun sec(id: String) = sec(id) }) }
+        fun yana(ms: Long, sola: Boolean) { k.onRoot().performTouchInput { val y = height * .4f; swipe(androidx.compose.ui.geometry.Offset(width * if (sola) .9f else .1f, y), androidx.compose.ui.geometry.Offset(width * if (sola) .1f else .9f, y), ms) }; k.waitForIdle() }
+        yana(120, true); k.onNodeWithContentDescription("2. şehir, toplam 3").assertExists(); yana(700, true); k.onNodeWithContentDescription("3. şehir, toplam 3").assertExists(); yana(120, false); assertEquals(listOf("x", "y", "x"), secilen)
+        k.runOnIdle { sec("1") }; k.waitForIdle(); k.onNodeWithContentDescription("1. şehir, toplam 3").assertExists()
+    }
+
     @Test fun internetsiz() { goster { AnaEkran(durum(Stil.FENER, 13, tahmin(13, 3), hata = Hata.INTERNET_YOK, an = an(16)), Bos) }; k.onNodeWithText("İnternet yok").assertExists(); k.onNodeWithText("Son güncelleme: 13:20").assertExists(); cek("internetsiz") }
     @Test fun verisizHata() { goster { AnaEkran(durum(Stil.VADI, 13, null, hata = Hata.INTERNET_YOK), Bos) }; k.onNodeWithText("Yeniden dene").assertExists(); cek("verisiz") }
     @Test fun bekleme() { goster { AnaEkran(durum(Stil.PIKSEL, 13, null), Bos) }; k.onNodeWithText("Tahmin alınıyor…").assertExists(); cek("bekleme") }

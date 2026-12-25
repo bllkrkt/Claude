@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -84,15 +85,18 @@ fun Kok(model: AnaModel, cubuklar: (Boolean) -> Unit) {
 
     HavaTemasi(g) {
         Box(Modifier.fillMaxSize().background(g.zemin)) {
-            AnaEkran(d, object : AnaIslem {
-                override fun yenile(id: String) { model.yenile(id, true) }
-                override fun sec(id: String) = model.sec(id)
-                override fun sehirler() { ekran = SEHIRLER }
-                override fun ayarlar() { ekran = AYARLAR }
-                override fun gun(id: String, gun: Long) { ekran = "gun/$gun/$id" }
-                override fun konum() = konum()
-                override fun konumAyari() = konumAyari()
-            })
+            // Üstünde başka ekran varken ekran okuyucu alttakini okumasın.
+            Box(if (ekran == ANA) Modifier else Modifier.clearAndSetSemantics {}) {
+                AnaEkran(d, object : AnaIslem {
+                    override fun yenile(id: String) { model.yenile(id, true) }
+                    override fun sec(id: String) = model.sec(id)
+                    override fun sehirler() { ekran = SEHIRLER }
+                    override fun ayarlar() { ekran = AYARLAR }
+                    override fun gun(id: String, gun: Long) { ekran = "gun/$gun/$id" }
+                    override fun konum() = konum()
+                    override fun konumAyari() = konumAyari()
+                })
+            }
             AnimatedContent(ekran, transitionSpec = { (fadeIn(tween(200)) + slideInHorizontally(tween(260)) { it / 8 }) togetherWith (fadeOut(tween(150)) + slideOutHorizontally(tween(200)) { it / 8 }) }, label = "ekran") { e ->
                 if (e == ANA) return@AnimatedContent
                 Box(Modifier.fillMaxSize().background(g.zemin).yut()) {

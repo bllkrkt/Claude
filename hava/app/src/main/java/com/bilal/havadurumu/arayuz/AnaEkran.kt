@@ -38,7 +38,7 @@ import java.time.ZoneId
 import kotlin.math.max
 import kotlin.math.min
 
-class AnaDurum(val veri: EkranVerisi, val yenilenen: Set<String>, val hatalar: Map<String, Hata>, val konumAraniyor: Boolean, val konumSorunu: KonumSonucu?, val an: Long)
+data class AnaDurum(val veri: EkranVerisi, val yenilenen: Set<String>, val hatalar: Map<String, Hata>, val konumAraniyor: Boolean, val konumSorunu: KonumSonucu?, val an: Long)
 
 interface AnaIslem {
     fun yenile(id: String); fun sec(id: String); fun sehirler(); fun ayarlar(); fun gun(id: String, gun: Long); fun konum(); fun konumAyari()

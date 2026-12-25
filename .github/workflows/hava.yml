@@ -45,6 +45,13 @@ jobs:
       - name: Testler
         run: bash gradlew --no-daemon :app:testDebugUnitTest
 
+      # Bilgi amaçlı: sunucular yanıt vermezse APK yine üretilir.
+      - name: Canlı kaynak denemesi
+        continue-on-error: true
+        env:
+          HAVA_CANLI: '1'
+        run: bash gradlew --no-daemon :app:testDebugUnitTest --tests '*CanliTest' -i | grep -E 'CANLI|PASSED|FAILED|SKIPPED'
+
       - name: İmza anahtarını hazırla
         env:
           ANAHTAR: ${{ secrets.HAVA_ANAHTAR_BASE64 }}

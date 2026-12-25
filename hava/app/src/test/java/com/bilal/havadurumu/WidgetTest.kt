@@ -5,6 +5,9 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.glance.appwidget.compose
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import com.bilal.havadurumu.alan.*
@@ -60,6 +63,18 @@ class WidgetTest {
         val t = tahmin(13, 61, 9.0); val v = WidgetVerisi.kur(KADIKOY, t, Stil.FENER, SicaklikBirimi.C, an(13)); assertEquals(6, v.saatler.size); assertEquals("14:00", v.saatler[0].ad); assertEquals(5, v.gunler.size); assertEquals("Cmt", v.gunler[0].ad); assertTrue(v.soyle, "12 derece" in v.soyle)
         assertTrue(WidgetVerisi.kur(KADIKOY, t, Stil.FENER, SicaklikBirimi.C, an(18)).durum.endsWith("13:20"))
         assertEquals("–", WidgetVerisi.kur(KADIKOY, t, Stil.FENER, SicaklikBirimi.C, an(13) + 30L * 86_400_000).derece)
+    }
+
+    /** Glance'ın ürettiği gerçek RemoteViews: resim yerinde, ekran okuyucu metni ve dokunma niyeti doğru. */
+    @OptIn(androidx.glance.ExperimentalGlanceApi::class)
+    @Test fun gercekWidgetGorunumu() = runBlocking {
+        c.uygulama.ayarlar.updateData { Ayarlar(sehirler = listOf(KADIKOY), seciliId = "1") }; c.uygulama.hava.let { d -> c.uygulama.ag = SahteAg { a, _ -> if ("//api.open-meteo" in a) Yanit(200, omYaniti(LocalDate.now(ZoneId.of("Europe/Istanbul")), java.time.LocalTime.now(ZoneId.of("Europe/Istanbul")).hour)) else Yanit(500, "") }; d.yenile(KADIKOY) }
+        for ((w, b) in listOf(KucukWidget() to DpSize(170.dp, 180.dp), GenisWidget() to DpSize(340.dp, 170.dp), BuyukWidget() to DpSize(340.dp, 380.dp))) {
+            val r = w.compose(c, size = b); val v = r.apply(c, android.widget.FrameLayout(c)); val l = mutableListOf<android.widget.ImageView>()
+            fun gez(x: android.view.View) { if (x is android.widget.ImageView && x.drawable != null) l += x; if (x is android.view.ViewGroup) for (i in 0 until x.childCount) gez(x.getChildAt(i)) }; gez(v)
+            val i = l.single { it.contentDescription != null }; assertTrue("${i.contentDescription}", i.contentDescription.startsWith("Kadıköy, 12 derece")); assertTrue(i.drawable.intrinsicWidth > 100)
+        }
+        val n = sehirNiyeti(c, "konum"); assertEquals("konum", n.data!!.lastPathSegment); assertEquals("havadurumu", n.data!!.scheme)
     }
 
     @Test fun ayarEkrani() {
