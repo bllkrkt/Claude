@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -61,7 +62,7 @@ class WidgetAyarActivity : ComponentActivity() {
 @Composable
 fun WidgetAyarEkrani(a: Ayarlar, tahminler: Map<String, Tahmin>, id: Int, tur: Tur, an: Long, geri: () -> Unit, sehirEkle: () -> Unit, gece: (Boolean) -> Unit = {}, kaydet: (WidgetAyari) -> Unit) {
     val ilk = remember { a.widgetIcin(id).second }
-    var sehirId by remember { mutableStateOf(ilk.sehirId) }; var stil by remember { mutableStateOf(ilk.stil) }
+    var sehirId by remember { mutableStateOf(ilk.sehirId) }; var stil by remember { mutableStateOf(ilk.stil) }; var saat by remember { mutableStateOf(ilk.saat) }
     val sehir = a.sehirler.firstOrNull { it.id == sehirId } ?: a.sehirler.lastOrNull(); val t = sehir?.let { tahminler[it.id] }
     val isik = isikFor(stil, t, an); val g = remember(stil, isik.hava, isik.faz) { Gorunum(isik) }; LaunchedEffect(g.gece) { gece(g.gece) }
     val c = LocalContext.current; val (en, boy) = when (tur) { Tur.KUCUK -> 170f to 170f; Tur.GENIS -> 340f to 165f; Tur.BUYUK -> 340f to 340f }
@@ -69,8 +70,8 @@ fun WidgetAyarEkrani(a: Ayarlar, tahminler: Map<String, Tahmin>, id: Int, tur: T
         Column(Modifier.fillMaxSize().background(g.zemin), horizontalAlignment = Alignment.CenterHorizontally) {
             UstCubuk("${tur.ad} widget", geri)
             Column(Modifier.weight(1f).widthIn(max = 720.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                val resim by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, sehir, t, stil, a.sicaklik) {
-                    value = withContext(Dispatchers.Default) { WidgetResmi(WidgetVerisi.kur(sehir, t, stil, a.sicaklik, an), YaziTipleri.al(c, stil)).ciz(tur, en, boy, 2f, c.resimSiniri()).asImageBitmap() }
+                val resim by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, sehir, t, stil, saat, a.sicaklik) {
+                    value = withContext(Dispatchers.Default) { WidgetResmi(WidgetVerisi.kur(sehir, t, stil, a.sicaklik, an), YaziTipleri.al(c, stil), saat, an).ciz(tur, en, boy, 2f, c.resimSiniri()).asImageBitmap() }
                 }
                 Box(Modifier.widthIn(max = en.dp).fillMaxWidth().aspectRatio(en / boy).clip(RoundedCornerShape(24.dp)).background(g.cizgi)) { resim?.let { Image(it, "Widget önizlemesi", Modifier.fillMaxSize()) } }
                 Kart("Şehir", modifier = Modifier.fillMaxWidth()) {
@@ -81,9 +82,14 @@ fun WidgetAyarEkrani(a: Ayarlar, tahminler: Map<String, Tahmin>, id: Int, tur: T
                     }
                     TextButton(sehirEkle, contentPadding = PaddingValues(0.dp)) { Text("Başka şehir ekle") }
                 }
+                Kart(null, modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.fillMaxWidth().toggleable(saat, role = Role.Switch) { saat = it }.heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("Saat ve tarih", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall); Switch(saat, null)
+                    }
+                }
                 Kart("Stil", modifier = Modifier.fillMaxWidth()) { StilSecici(stil, isik) { stil = it } }
             }
-            Button({ sehir?.let { kaydet(WidgetAyari(it.id, stil)) } }, enabled = sehir != null, modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().navigationBarsPadding().padding(14.dp).height(52.dp)) { Text("Kaydet") }
+            Button({ sehir?.let { kaydet(WidgetAyari(it.id, stil, saat)) } }, enabled = sehir != null, modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().navigationBarsPadding().padding(14.dp).height(52.dp)) { Text("Kaydet") }
         }
     }
 }

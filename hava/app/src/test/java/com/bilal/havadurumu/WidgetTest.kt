@@ -32,8 +32,8 @@ class WidgetTest {
     private val c = ApplicationProvider.getApplicationContext<Application>()
     private fun an(saat: Int) = LocalDate.of(2026, 12, 25).atTime(saat, 20).atZone(ZoneId.of("Europe/Istanbul")).toInstant().toEpochMilli()
     private fun tahmin(saat: Int, kod: Int, taban: Double) = runBlocking { OpenMeteo(SahteAg { _, _ -> Yanit(200, omYaniti(saat = saat, kod = kod, taban = taban, gunduz = if (saat in 8..17) 1 else 0)) }).al(KADIKOY, an(saat)) }
-    private fun ciz(tur: Tur, en: Float, boy: Float, stil: Stil, saat: Int, kod: Int, taban: Double = 9.0, ad: String = "Kadıköy", b: SicaklikBirimi = SicaklikBirimi.C, bosMu: Boolean = false): Bitmap {
-        val v = WidgetVerisi.kur(KADIKOY.copy(ad = ad), if (bosMu) null else tahmin(saat, kod, taban), stil, b, an(saat)); return WidgetResmi(v, YaziTipleri.al(c, stil)).ciz(tur, en, boy, 2f, 1_000_000f, 22f)
+    private fun ciz(tur: Tur, en: Float, boy: Float, stil: Stil, saat: Int, kod: Int, taban: Double = 9.0, ad: String = "Kadıköy", b: SicaklikBirimi = SicaklikBirimi.C, bosMu: Boolean = false, saatli: Boolean = false): Bitmap {
+        val v = WidgetVerisi.kur(KADIKOY.copy(ad = ad), if (bosMu) null else tahmin(saat, kod, taban), stil, b, an(saat)); return WidgetResmi(v, YaziTipleri.al(c, stil), saatli, an(saat)).ciz(tur, en, boy, 2f, 1_000_000f, 22f)
     }
     private fun dok(ad: String, en: Int, l: List<Bitmap>) {
         var x = 10; var y = 10; var satir = 0; val b = Bitmap.createBitmap(en, 2400, Bitmap.Config.ARGB_8888); val k = Canvas(b); k.drawColor(0xFF555B66.toInt())
@@ -46,8 +46,14 @@ class WidgetTest {
     @Test fun buyukler() = dok("widget-buyuk", 2100, Stil.entries.flatMap { s -> listOf(ciz(Tur.BUYUK, 340f, 360f, s, 13, 61), ciz(Tur.BUYUK, 340f, 360f, s, 21, 1, -14.0, b = SicaklikBirimi.C)) })
     @Test fun ozelDurumlar() = dok("widget-ozel", 1500, listOf(ciz(Tur.KUCUK, 170f, 180f, Stil.FENER, 13, 2, bosMu = true), ciz(Tur.BUYUK, 290f, 430f, Stil.FENER, 13, 45), ciz(Tur.GENIS, 380f, 200f, Stil.VADI, 13, 2, b = SicaklikBirimi.F, taban = 38.0), ciz(Tur.BUYUK, 340f, 170f, Stil.SADE, 13, 2), ciz(Tur.GENIS, 300f, 96f, Stil.FENER, 13, 2), ciz(Tur.KUCUK, 110f, 110f, Stil.PIKSEL, 13, 2)))
 
+    @Test fun saatliler() {
+        dok("widget-saat-1", 1420, Stil.entries.flatMap { s -> listOf(ciz(Tur.GENIS, 340f, 170f, s, 17, 3, saatli = true), ciz(Tur.GENIS, 340f, 170f, s, 21, 63, -30.0, "Llanfairpwllgwyngyll", saatli = true)) })
+        dok("widget-saat-2", 1480, Stil.entries.flatMap { s -> listOf(ciz(Tur.KUCUK, 170f, 180f, s, 13, 2, saatli = true), ciz(Tur.KUCUK, 170f, 160f, s, 21, 95, -12.0, "Afyonkarahisar", saatli = true)) } + listOf(ciz(Tur.KUCUK, 110f, 110f, Stil.PIKSEL, 13, 2, saatli = true), ciz(Tur.GENIS, 300f, 96f, Stil.FENER, 13, 2, saatli = true), ciz(Tur.GENIS, 340f, 170f, Stil.FENER, 13, 2, bosMu = true, saatli = true)))
+        dok("widget-saat-3", 2100, Stil.entries.flatMap { s -> listOf(ciz(Tur.BUYUK, 340f, 360f, s, 13, 61, saatli = true)) } + ciz(Tur.BUYUK, 340f, 300f, Stil.FENER, 21, 1, -14.0, "Afyonkarahisar", saatli = true))
+    }
+
     /** Widget seçicide görünen küçük resimler; onizleme klasörüne yazılır. */
-    @Test fun onizlemeler() { for ((t, o) in listOf(Tur.KUCUK to (170f to 170f), Tur.GENIS to (340f to 165f), Tur.BUYUK to (340f to 340f))) kaydet(ciz(t, o.first, o.second, Stil.FENER, 13, 1), "onizleme_${t.name.lowercase()}") }
+    @Test fun onizlemeler() { for ((t, o) in listOf(Tur.KUCUK to (170f to 170f), Tur.GENIS to (340f to 165f), Tur.BUYUK to (340f to 340f))) kaydet(ciz(t, o.first, o.second, Stil.FENER, 13, 1, saatli = true), "onizleme_${t.name.lowercase()}") }
 
     @Test fun resimBellekSinirindaKalir() { val b = ciz(Tur.BUYUK, 800f, 900f, Stil.SADE, 13, 2); assertTrue(b.width * b.height <= 1_005_000); assertTrue(c.resimSiniri() <= c.resources.displayMetrics.let { it.widthPixels * it.heightPixels * .5f }) }
 
@@ -57,6 +63,7 @@ class WidgetTest {
         assertEquals("silinen şehir yerine seçili", "Kadıköy" to Stil.VADI, a.widgetIcin(6).let { it.first!!.ad to it.second.stil })
         assertEquals("ayarsız widget", "Kadıköy" to Stil.SADE, a.widgetIcin(7).let { it.first!!.ad to it.second.stil })
         assertNull(Ayarlar().widgetIcin(1).first)
+        assertTrue("eski kayıtta saat açık gelir", JSON.decodeFromString(WidgetAyari.serializer(), """{"sehirId":"1","stil":"FENER"}""").saat)
     }
 
     @Test fun icerikVeEskiVeri() {
@@ -69,19 +76,24 @@ class WidgetTest {
     @OptIn(androidx.glance.ExperimentalGlanceApi::class)
     @Test fun gercekWidgetGorunumu() = runBlocking {
         c.uygulama.ayarlar.updateData { Ayarlar(sehirler = listOf(KADIKOY), seciliId = "1") }; c.uygulama.hava.let { d -> c.uygulama.ag = SahteAg { a, _ -> if ("//api.open-meteo" in a) Yanit(200, omYaniti(LocalDate.now(ZoneId.of("Europe/Istanbul")), java.time.LocalTime.now(ZoneId.of("Europe/Istanbul")).hour)) else Yanit(500, "") }; d.yenile(KADIKOY) }
+        val resimler = mutableListOf<Bitmap>()
         for ((w, b) in listOf(KucukWidget() to DpSize(170.dp, 180.dp), GenisWidget() to DpSize(340.dp, 170.dp), BuyukWidget() to DpSize(340.dp, 380.dp))) {
             val r = w.compose(c, size = b); val v = r.apply(c, android.widget.FrameLayout(c)); val l = mutableListOf<android.widget.ImageView>()
-            fun gez(x: android.view.View) { if (x is android.widget.ImageView && x.drawable != null) l += x; if (x is android.view.ViewGroup) for (i in 0 until x.childCount) gez(x.getChildAt(i)) }; gez(v)
+            fun gez(x: android.view.View) { if (x is android.widget.ImageView && x.drawable != null) l += x; if (x is android.view.ViewGroup) for (i in 0 until x.childCount) gez(x.getChildAt(i)) }; gez(v); org.robolectric.Robolectric.buildActivity(android.app.Activity::class.java).setup().get().setContentView(v); org.robolectric.shadows.ShadowLooper.idleMainLooper()
             val i = l.single { it.contentDescription != null }; assertTrue("${i.contentDescription}", i.contentDescription.startsWith("Kadıköy, 12 derece")); assertTrue(i.drawable.intrinsicWidth > 100)
+            val s = v.findViewById<android.widget.TextClock>(R.id.widget_saat); assertTrue("${s.text}", Regex("\\d\\d:\\d\\d").matches(s.text)); assertTrue(v.findViewById<android.widget.TextClock>(R.id.widget_tarih).text.isNotBlank())
+            val (en, boy) = (b.width.value * 2).toInt() to (b.height.value * 2).toInt(); fun ol(q: Int) = android.view.View.MeasureSpec.makeMeasureSpec(q, android.view.View.MeasureSpec.EXACTLY)
+            v.measure(ol(en), ol(boy)); v.layout(0, 0, en, boy); resimler += Bitmap.createBitmap(en, boy, Bitmap.Config.ARGB_8888).also { q -> v.draw(Canvas(q)) }
         }
+        dok("widget-canli", 1420, resimler)
         val n = sehirNiyeti(c, "konum"); assertEquals("konum", n.data!!.lastPathSegment); assertEquals("havadurumu", n.data!!.scheme)
     }
 
     @Test fun ayarEkrani() {
         val b = KADIKOY.copy(id = "2", ad = "Ankara", il = "Ankara"); val t = tahmin(13, 1, 9.0); var kayit: WidgetAyari? = null
         kural.setContent { WidgetAyarEkrani(Ayarlar(sehirler = listOf(KADIKOY, b), seciliId = "1"), mapOf("1" to t, "2" to t), 9, Tur.GENIS, an(13), {}, {}) { kayit = it } }
-        kural.onNodeWithText("Ankara").performScrollTo().performClick(); kural.onNodeWithText("Piksel köy").performScrollTo().performClick(); kural.waitForIdle()
+        kural.onNodeWithText("Ankara").performScrollTo().performClick(); kural.onNodeWithText("Piksel köy").performScrollTo().performClick(); kural.onNodeWithText("Saat ve tarih").performScrollTo().performClick(); kural.waitForIdle()
         kaydet(kural.onRoot().captureToImage().let { it.asAndroidBitmap() }, "widget-ayar")
-        kural.onNodeWithText("Kaydet").performClick(); assertEquals(WidgetAyari("2", Stil.PIKSEL), kayit)
+        kural.onNodeWithText("Kaydet").performClick(); assertEquals(WidgetAyari("2", Stil.PIKSEL, saat = false), kayit)
     }
 }

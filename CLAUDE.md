@@ -181,6 +181,7 @@ Kullanıcı tamamen Türkçe, reklamsız, gerçek bir Android hava durumu uygula
 - Veri birimleri hep °C, m/s, mm, hPa, epoch ms. Kaynak: Open-Meteo; hata/429'da MET Norway (Expires, If-Modified-Since, en çok 4 ondalık, tanıtıcı User-Agent; "Yr" adı yasak). MET'te yağış ihtimali/UV/görüş yok.
 - Arka plan işi yalnız widget ya da yağmur/sert hava bildirimi varken kurulur (MET koşulu). Konum arka planda alınmaz: konum şehri uygulama açılınca tazelenir.
 - Bildirimler listedeki ilk şehir için, başta kapalı; metinde "resmî uyarı değildir" kalmalı.
+- WIDGET SAATİ: resme yazılmaz; `res/layout/widget_saat_<stil>.xml` içindeki `TextClock` resmin üstüne oturur, dakikayı Android ilerletir (pil yemez). Yerini `WidgetResmi.saatYeri` verir (`kucukSaat/genisSaat/yassiSaat/buyuk`). Widget ayarında "Saat ve tarih" (`WidgetAyari.saat`, varsayılan açık). Görünüm değişince `drawable-nodpi/onizleme_*.webp` de yenilenir (`WidgetTest.onizlemeler`).
 - Çizim/renk/adlar `hava/referans/widget.js`'ten (kullanıcının claude.ai widget'ı) geldi.
 
 ## Kullanıcının telefonunda derleme (Termux + proot Ubuntu, ARM64) — 2026-11-30

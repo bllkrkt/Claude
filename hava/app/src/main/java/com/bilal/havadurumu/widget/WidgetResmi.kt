@@ -63,8 +63,16 @@ class YaziTipleri(val baslik: Typeface, val sayi: Typeface, val govde: Typeface,
     }
 }
 
+/** Saat ve tarihin yeri, dp. Saat resme yazılmaz: üstüne konan TextClock'u Android kendisi ilerletir, uygulama uyanmaz. */
+class SaatYeri(val x: Float, val saatTaban: Float, val saatBoy: Float, val tarihTaban: Float, val tarihBoy: Float, val kisa: Boolean) {
+    val tarihKalibi get() = if (kisa) "d MMMM EEE" else "d MMMM EEEE"
+}
+
 /** Referanstaki small/wide/large/flat yerleşimleri. Sahne ve yazı tek resme çizilir. */
-class WidgetResmi(private val d: WidgetVerisi, private val yt: YaziTipleri) {
+class WidgetResmi(private val d: WidgetVerisi, private val yt: YaziTipleri, private val saatli: Boolean = false, /** Önizlemede resme yazılacak saat. */ private val ornekAn: Long? = null) {
+    /** [ciz] sonrası dolar; saat kapalıysa boş. */
+    var saatYeri: SaatYeri? = null; private set
+    private var olcek = 1f
     private enum class Kalip(val en: Float, val boy: Float) { KUCUK(170f, 160f), GENIS(340f, 160f), BUYUK(340f, 300f), YASSI(260f, 96f) }
 
     private lateinit var c: Canvas
@@ -86,8 +94,9 @@ class WidgetResmi(private val d: WidgetVerisi, private val yt: YaziTipleri) {
         val k = min(en / kalip.en, boy / kalip.boy); val w = en / k; val h = boy / k
         c.scale(b.width / en, b.height / boy)
         if (koseDp > 0) c.clipPath(Path().apply { addRoundRect(RectF(0f, 0f, en, boy), koseDp, koseDp, Path.Direction.CW) })
-        c.scale(k, k)
-        when (kalip) { Kalip.KUCUK -> kucuk(w, h); Kalip.GENIS -> genis(w, h); Kalip.BUYUK -> buyuk(w, h); Kalip.YASSI -> yassi(w, h) }
+        c.scale(k, k); olcek = k
+        if (saatli) when (kalip) { Kalip.KUCUK -> kucukSaat(w, h); Kalip.GENIS -> genisSaat(w, h); Kalip.BUYUK -> buyuk(w, h); Kalip.YASSI -> yassiSaat(w, h) }
+        else when (kalip) { Kalip.KUCUK -> kucuk(w, h); Kalip.GENIS -> genis(w, h); Kalip.BUYUK -> buyuk(w, h); Kalip.YASSI -> yassi(w, h) }
         return b
     }
 
@@ -95,7 +104,10 @@ class WidgetResmi(private val d: WidgetVerisi, private val yt: YaziTipleri) {
         c.drawColor(d.isik.zemin.int()); Sahne.kur(w, h, d.isik, y).ciz(c); p.color = murekkep
         // Yazıların arkasına havanın renginden hafif bir örtü: her sahnede okunur.
         val ortu = karis(d.isik.gok[1], if (d.isik.gece) rgb(14, 22, 54) else KAGIT, if (d.isik.gece) .45f else .55f)
-        for (r in y.sakin) Cizer(c, 1, true).benek(r.left + r.width() * .42f, r.centerY(), r.width() * .62f, ortu, .5f, sq = (r.height() / r.width()).coerceIn(.3f, 1.2f))
+        // Saatliyken derece ufuk hizasına iner; koyu tepelerin önüne sabah sisi gibi daha yoğun örtü gerekir.
+        val sisli = saatli && !d.isik.gece && (d.isik.stil == Stil.VADI || d.isik.stil == Stil.PIKSEL)
+        if (sisli && h < 200) y.sakin.last().let { r -> Cizer(c, 1, true).benek(r.left + r.width() * .72f, r.top + 22, r.width() * .42f, ortu, .85f, sq = .5f) }
+        for (r in y.sakin) Cizer(c, 1, true).benek(r.left + r.width() * .42f, r.centerY(), r.width() * .62f, ortu, if (sisli && h < 200 && r === y.sakin.last()) .95f else .5f, sq = (r.height() / r.width()).coerceIn(.3f, 1.2f))
     }
 
     private fun kucuk(w: Float, h: Float) {
@@ -118,10 +130,12 @@ class WidgetResmi(private val d: WidgetVerisi, private val yt: YaziTipleri) {
     private fun buyuk(w: Float, h: Float) {
         val sa = if (d.saatler.isNotEmpty()) 62 else 0; val gu = if (d.gunler.isNotEmpty()) 60 else 0; val ara = ((h - 300) / 10).coerceIn(0f, 14f)
         val ust = h - 13 - sa - gu - ara; val s = min(1.5f, (ust - 14) / 142); val b = ust - 29 * s
-        sahne(w, h, Yerlesim(w - 104, b, s, w - 46, max(52f, b * .36f), 24 + s * 3, 158f, listOf(RectF(0f, 8f, 172f, 152f), RectF(0f, h - 24 - sa - gu - ara, w, h + 20)), 174f, 150f, 26000))
-        var y = yazi(d.sehir, 20f, 34f, 19f, 170f, 14f, 1, yt.baslik)
-        sayi(18f, y + 55, 64f, 146f)
-        y = yazi(d.durum, 20f, y + 77, 16f, 150f, 13f, 2, yt.kalin); yuksekDusuk(20f, y + 20, 14f)
+        sahne(w, h, Yerlesim(w - 104, b, s, w - 46, max(52f, b * .36f), 24 + s * 3, 158f, listOf(RectF(0f, 8f, 172f, if (saatli) 164f else 152f), RectF(0f, h - 24 - sa - gu - ara, w, h + 20)), 174f, if (saatli) 162f else 150f, 26000))
+        if (saatli) { saat(19f, 62f, 58f, 84f, 15.5f, 160f, false); havaSatiri(19f, 125f, 38f, 176f, 16f); yuksekDusuk(20f, 147f, 14f) } else {
+            var y = yazi(d.sehir, 20f, 34f, 19f, 170f, 14f, 1, yt.baslik)
+            sayi(18f, y + 55, 64f, 146f)
+            y = yazi(d.durum, 20f, y + 77, 16f, 150f, 13f, 2, yt.kalin); yuksekDusuk(20f, y + 20, 14f)
+        }
         satir(w, h - 58 - (if (gu > 0) 63 + ara else 0f), d.saatler.size) { i, x, yy, en -> d.saatler[i].let { q ->
             simge(x, yy, q.hava, q.ay); orta(q.ad, x, yy, 12.5f, en, yt.govde); orta(q.derece, x, yy + 43, 14.5f, en, yt.kalin) } }
         satir(w, h - 58, d.gunler.size) { i, x, yy, en -> d.gunler[i].let { q ->
@@ -136,6 +150,44 @@ class WidgetResmi(private val d: WidgetVerisi, private val yt: YaziTipleri) {
         val b = h - 20
         sahne(w, h, Yerlesim(w - 62, b, (b + 2) / 113, w - 26, 28f, 13f, 160f, listOf(RectF(0f, 0f, 150f, h)), 158f, 80f, 9000))
         yazi(d.sehir, 17f, 28f, 15f, 138f, 12f, 1, yt.baslik); sayi(17f, 76f, 50f, 120f)
+    }
+
+    private fun kucukSaat(w: Float, h: Float) {
+        p.typeface = yt.kalin; p.textSize = 14f
+        val iki = p.measureText(d.durum) > 130; val b = h - (if (iki) 60 else 48); val s = min(.9f, (b - 30) / 113)
+        sahne(w, h, Yerlesim(w - 38, b, s, w - 24, 40f, 17f, 50f, listOf(RectF(0f, 8f, 116f, 78f), RectF(0f, h - (if (iki) 78 else 62), 118f, h + 20)), 112f, 78f, 9000))
+        saat(17f, 47f, 42f, 66f, 13f, 100f, true)
+        val y = h - (if (iki) 53 else 37); val x = 17 + sayi(17f, y, 28f, 62f) + 7
+        yazi(d.sehir, x, y - 2, 14.5f, 116 - x, 11.5f, 1, yt.baslik)
+        yazi(d.durum, 17f, h - (if (iki) 33 else 17), 14f, 130f, 12f, 2, yt.kalin)
+    }
+
+    private fun genisSaat(w: Float, h: Float) {
+        val b = h - 46; val s = min(1.12f, (b - 12) / 113)
+        sahne(w, h, Yerlesim(w - 96, b, s, w - 46, 46f, 23f, 170f, listOf(RectF(0f, 6f, 166f, 84f), RectF(0f, h - 74, 200f, h + 20)), 166f, 86f, 16000))
+        saat(18f, 54f, 50f, 75f, 15f, 150f, false); havaSatiri(18f, h - 38, 34f, 176f, 14.5f); yuksekDusuk(18f, h - 15, 14f)
+    }
+
+    private fun yassiSaat(w: Float, h: Float) {
+        val b = h - 20
+        sahne(w, h, Yerlesim(w - 52, b, (b + 2) / 113, w - 26, 28f, 13f, 160f, listOf(RectF(0f, 0f, 156f, h)), 158f, 80f, 9000))
+        saat(17f, 42f, 38f, 59f, 13f, 126f, true); val x = 17 + sayi(17f, 83f, 23f, 60f) + 7; yazi(d.sehir, x, 82f, 14f, 150 - x, 11.5f, 1, yt.baslik)
+    }
+
+    /** Derece, sağında şehir ve durum. */
+    private fun havaSatiri(x: Float, y: Float, boy: Float, sag: Float, yaziBoyu: Float) {
+        val a = x + sayi(x, y, boy, 88f) + 9
+        yazi(d.sehir, a, y - boy * .5f + 1, yaziBoyu, sag - a, 12f, 1, yt.baslik); yazi(d.durum, a, y, yaziBoyu - 1, sag + 14 - a, 11.5f, 1, yt.kalin)
+    }
+
+    /** En geniş saat ve en uzun tarih sığacak boyu seçer ki yazı değiştikçe taşmasın. */
+    private fun saat(x: Float, y: Float, boy: Float, tarihY: Float, tarihBoy: Float, en: Float, kisa: Boolean) {
+        fun sigan(t: String, f: Typeface, b: Float): Float { p.typeface = f; p.textSize = b; val g = p.measureText(t); return if (g > en) b * en / g else b }
+        val sb = sigan("00:00", yt.sayi, boy); val tb = sigan(if (kisa) "30 Ağustos Paz" else "30 Ağustos Pazartesi", yt.kalin, tarihBoy); val k = olcek
+        val yer = SaatYeri(x * k, y * k, sb * k, tarihY * k, tb * k, kisa).also { saatYeri = it }
+        val z = java.time.Instant.ofEpochMilli(ornekAn ?: return).atZone(java.time.ZoneId.systemDefault())
+        fun yaz(kalip: String, f: Typeface, b: Float, yy: Float) { p.typeface = f; p.textSize = b; p.fontFeatureSettings = "lnum"; c.drawText(java.time.format.DateTimeFormatter.ofPattern(kalip, java.util.Locale.forLanguageTag("tr")).format(z), x, yy, p); p.fontFeatureSettings = null }
+        yaz("HH:mm", yt.sayi, sb, y); yaz(yer.tarihKalibi, yt.kalin, tb, tarihY)
     }
 
     private inline fun satir(w: Float, y: Float, n: Int, f: (Int, Float, Float, Float) -> Unit) { val en = (w - 24) / max(1, n); for (i in 0 until n) f(i, 12 + (i + .5f) * en, y, en) }
@@ -159,11 +211,12 @@ class WidgetResmi(private val d: WidgetVerisi, private val yt: YaziTipleri) {
         c.drawText(TextUtils.ellipsize(kalan, p, en, TextUtils.TruncateAt.END).toString(), x, yy, p); return yy
     }
 
-    private fun sayi(x: Float, y: Float, boy: Float, en: Float) {
+    /** Yazdığı genişliği döndürür. */
+    private fun sayi(x: Float, y: Float, boy: Float, en: Float): Float {
         if (d.isik.stil == Stil.PIKSEL && PikselRakam.olur(d.derece)) {
-            val q = min(boy * .711f / 7, en / PikselRakam.en(d.derece)); c.drawPath(PikselRakam.yol(d.derece, x + 1, y - 7 * q, q), p); return
+            val q = min(boy * .711f / 7, en / PikselRakam.en(d.derece)); c.drawPath(PikselRakam.yol(d.derece, x + 1, y - 7 * q, q), p); return PikselRakam.en(d.derece) * q
         }
         p.typeface = yt.sayi; p.textSize = boy; val g = p.measureText(d.derece); if (g > en) p.textSize = boy * en / g
-        c.drawText(d.derece, x - p.textSize * .03f, y, p)
+        c.drawText(d.derece, x - p.textSize * .03f, y, p); return p.measureText(d.derece)
     }
 }

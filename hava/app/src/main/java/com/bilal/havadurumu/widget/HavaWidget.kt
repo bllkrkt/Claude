@@ -4,8 +4,12 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
+import android.util.TypedValue
+import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -22,10 +26,12 @@ import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.layout.Box
 import androidx.glance.layout.ContentScale
 import androidx.glance.layout.fillMaxSize
+import com.bilal.havadurumu.R
 import com.bilal.havadurumu.alan.Sehir
 import com.bilal.havadurumu.alan.Tahmin
 import com.bilal.havadurumu.arayuz.MainActivity
 import com.bilal.havadurumu.arka.Planlayici
+import com.bilal.havadurumu.sahne.Stil
 import com.bilal.havadurumu.uygulama
 import com.bilal.havadurumu.veri.Ayarlar
 import com.bilal.havadurumu.veri.WidgetAyari
@@ -34,11 +40,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /** Widget'ın ayarı yoksa ya da şehri silindiyse uygulamada seçili şehir ve stil kullanılır. */
 fun Ayarlar.widgetIcin(id: Int): Pair<Sehir?, WidgetAyari> {
     val w = widgetlar[id]; val s = sehirler.firstOrNull { it.id == w?.sehirId } ?: sehirler.firstOrNull { it.id == seciliId } ?: sehirler.firstOrNull()
-    return s to WidgetAyari(s?.id ?: "", w?.stil ?: stil)
+    return s to WidgetAyari(s?.id ?: "", w?.stil ?: stil, w?.saat ?: true)
 }
 
 fun sehirNiyeti(c: Context, id: String?): Intent = Intent(c, MainActivity::class.java).setAction(Intent.ACTION_VIEW)
@@ -46,6 +53,20 @@ fun sehirNiyeti(c: Context, id: String?): Intent = Intent(c, MainActivity::class
 
 /** Aynı anda gösterilen resimlerin toplamı ekranın 1,5 katını geçemez; dikey ve yatay iki resim olduğundan her biri yarım ekranda tutulur. */
 fun Context.resimSiniri(): Float = resources.displayMetrics.let { it.widthPixels.toFloat() * it.heightPixels * .5f }.coerceIn(150_000f, 1_100_000f)
+
+/** Resmin üstüne oturan canlı saat ve tarih. */
+fun saatGorunumu(c: Context, s: SaatYeri, yt: YaziTipleri, stil: Stil, renk: Int): RemoteViews {
+    val duzen = when (stil) { Stil.FENER -> R.layout.widget_saat_fener; Stil.VADI -> R.layout.widget_saat_vadi; Stil.PIKSEL -> R.layout.widget_saat_piksel; Stil.SADE -> R.layout.widget_saat_sade }
+    val yog = c.resources.displayMetrics.density
+    return RemoteViews(c.packageName, duzen).apply {
+        fun koy(id: Int, f: Typeface, boy: Float, taban: Float) {
+            val ust = taban * yog + Paint().apply { typeface = f; textSize = boy * yog }.fontMetrics.ascent
+            setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_DIP, boy); setTextColor(id, renk); setViewPadding(id, (s.x * yog).roundToInt(), ust.roundToInt().coerceAtLeast(0), 0, 0)
+        }
+        koy(R.id.widget_saat, yt.sayi, s.saatBoy, s.saatTaban); koy(R.id.widget_tarih, yt.kalin, s.tarihBoy, s.tarihTaban)
+        setCharSequence(R.id.widget_tarih, "setFormat12Hour", s.tarihKalibi); setCharSequence(R.id.widget_tarih, "setFormat24Hour", s.tarihKalibi)
+    }
+}
 
 abstract class HavaWidget(private val tur: Tur) : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
@@ -62,13 +83,16 @@ abstract class HavaWidget(private val tur: Tur) : GlanceAppWidget() {
     @Composable
     private fun Icerik(s: Sehir?, t: Tahmin?, w: WidgetAyari, a: Ayarlar, an: Long) {
         val c = LocalContext.current; val b = LocalSize.current; val dakika = an / 60_000
-        val (resim, soyle) = remember(s, t, w, a.sicaklik, b, dakika) {
+        val (resim, soyle, yer) = remember(s, t, w, a.sicaklik, b, dakika) {
             val v = WidgetVerisi.kur(s, t, w.stil, a.sicaklik, an)
-            WidgetResmi(v, YaziTipleri.al(c, w.stil)).ciz(tur, b.width.value, b.height.value, c.resources.displayMetrics.density, c.resimSiniri(), if (Build.VERSION.SDK_INT < 31) 20f else 0f) to v.soyle
+            val yt = YaziTipleri.al(c, w.stil); val r = WidgetResmi(v, yt, w.saat)
+            val b2 = r.ciz(tur, b.width.value, b.height.value, c.resources.displayMetrics.density, c.resimSiniri(), if (Build.VERSION.SDK_INT < 31) 20f else 0f)
+            Triple(b2, v.soyle, r.saatYeri?.let { saatGorunumu(c, it, yt, w.stil, v.isik.murekkep.int()) })
         }
         val kose = if (Build.VERSION.SDK_INT >= 31) GlanceModifier.cornerRadius(android.R.dimen.system_app_widget_background_radius) else GlanceModifier
         Box(GlanceModifier.fillMaxSize().appWidgetBackground().then(kose).clickable(actionStartActivity(sehirNiyeti(c, s?.id)))) {
             Image(ImageProvider(resim), soyle, GlanceModifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+            if (yer != null) AndroidRemoteViews(yer, GlanceModifier.fillMaxSize())
         }
     }
 }
