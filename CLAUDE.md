@@ -11,7 +11,7 @@ Kullanıcı birçok ayrı oturumda çalıştı; her oturum kendi `ccr-…` dalı
 - **Bildirim Defteri** (`bildirim/`, v1.2, bildirim kaydedici) → bu dal (2026-11-30'da `ccr-0497fb75-9u8ulk`'ten ileri sarıldı).
 - **Demirci Ocağı** (dikey Android oyunu, Capacitor + Vite + TypeScript, v1.1) → BU DEPODA DEĞİL, ayrı depo **`bllkrkt/demirci-ocagi`** (dal `main`). Yeni oturumda o depoyu ekle (`add_repo` owner `bllkrkt`, repo `demirci-ocagi`, erişim `push`), klonla ve önce oradaki `CLAUDE.md`'yi (Güncel durum) ve `KURALLAR.md`'yi oku. APK'yı GitHub Actions `surum-<versionCode>` Release'ine koyar.
 - **Arşivim** (`arsiv/`, v1.0, Instagram ZIP görüntüleyici) → `ccr-a186df2d-81q5w5` (birleştirilmedi).
-- **Hava Durumu** (`hava/`, Kotlin + Compose, bağımsız Gradle projesi, 4 stil, widget, bildirim) → `claude/eloquent-mccarthy-7qecjs` (varsayılan dala henüz birleştirilmedi).
+- **Hava Durumu** (`hava/`, Kotlin + Compose, bağımsız Gradle projesi, 4 stil, widget, bildirim) → bu dal (2026-12-25'te `claude/eloquent-mccarthy-7qecjs`'ten ileri sarıldı).
 - Birleştirmeyen dallarda `CLAUDE.md` ve `settings.gradle` çakışır: ikisinde de bölümleri/`include` satırlarını yan yana tut, hiçbirini silme. Diğer `ccr-…` dalları bu dalın gerisinde kalmış eski kopyalar.
 - İş bitince kendi dalına gönder ve kullanıcı isterse varsayılan dala da ileri sar (`git push origin HEAD:claude/android-sdk-apk-setup-eckfhk`, sadece ileri sarma; zorla gönderme yok) ki bir sonraki oturum bulabilsin.
 
