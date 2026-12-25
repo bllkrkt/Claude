@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dönen fener ışığı: widget'ta kendiliğinden oynayan tek öğe ProgressBar. Ana ekran görünmezken durur. Yeri koddan verilir. -->
+<ProgressBar xmlns:android="http://schemas.android.com/apk/res/android" style="@android:style/Widget.ProgressBar" android:id="@+id/widget_huzme" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:indeterminateOnly="true" android:indeterminateDrawable="@drawable/huzme_sag" android:importantForAccessibility="no" />

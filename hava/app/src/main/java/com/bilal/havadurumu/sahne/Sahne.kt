@@ -35,10 +35,11 @@ abstract class Sahne(val w: Float, val h: Float, val l: Isik, val y: Yerlesim) {
     open fun yagis(c: Cizer) {}
     open fun yildiz(c: Cizer) {}
 
-    fun ciz(canvas: Canvas) {
+    /** [huzmeli] kapalıysa fener ışığı çizilmez: widget'ta üstüne dönen hâli konur. */
+    fun ciz(canvas: Canvas, huzmeli: Boolean = true) {
         fun c(t: Int) = Cizer(canvas, t, duz)
         arka(c(54)); yildiz(c(1)); bulutlar.forEach { bulut(c(it.tohum), it) }; on(c(21)); yagis(c(8))
-        fener?.let { f -> huzmeCiz(c(2), f.x, f.y, f.s, l, f.erim, 120 * f.s) }
+        if (huzmeli) fener?.let { f -> huzmeCiz(c(2), f.x, f.y, f.s, l, f.erim, 120 * f.s) }
     }
 
     companion object {

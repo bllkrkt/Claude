@@ -63,13 +63,17 @@ class YaziTipleri(val baslik: Typeface, val sayi: Typeface, val govde: Typeface,
     }
 }
 
+/** Dönen ışığın lambası (dp) ve ölçeği; [iki] değilse sol kol yazıya düşeceğinden yalnız sağ kol görünür. */
+class HuzmeYeri(val x: Float, val y: Float, val s: Float, val iki: Boolean)
+
 /** Saat ve tarihin yeri, dp. Saat resme yazılmaz: üstüne konan TextClock'u Android kendisi ilerletir, uygulama uyanmaz. */
 class SaatYeri(val x: Float, val saatTaban: Float, val saatBoy: Float, val tarihTaban: Float, val tarihBoy: Float, val kisa: Boolean) {
     val tarihKalibi get() = if (kisa) "d MMMM EEE" else "d MMMM EEEE"
 }
 
 /** Referanstaki small/wide/large/flat yerleşimleri. Sahne ve yazı tek resme çizilir. */
-class WidgetResmi(private val d: WidgetVerisi, private val yt: YaziTipleri, private val saatli: Boolean = false, /** Önizlemede resme yazılacak saat. */ private val ornekAn: Long? = null) {
+class WidgetResmi(private val d: WidgetVerisi, private val yt: YaziTipleri, private val saatli: Boolean = false, /** Önizlemede resme yazılacak saat. */ private val ornekAn: Long? = null, /** Gece feneri dönsün: ışık resme çizilmez, yeri [huzmeYeri]'ne yazılır. */ private val donen: Boolean = false) {
+    var huzmeYeri: HuzmeYeri? = null; private set
     /** [ciz] sonrası dolar; saat kapalıysa boş. */
     var saatYeri: SaatYeri? = null; private set
     private var olcek = 1f
@@ -101,7 +105,9 @@ class WidgetResmi(private val d: WidgetVerisi, private val yt: YaziTipleri, priv
     }
 
     private fun sahne(w: Float, h: Float, y: Yerlesim) {
-        c.drawColor(d.isik.zemin.int()); Sahne.kur(w, h, d.isik, y).ciz(c); p.color = murekkep
+        c.drawColor(d.isik.zemin.int()); val sh = Sahne.kur(w, h, d.isik, y)
+        huzmeYeri = sh.fener?.takeIf { donen && d.isik.gece }?.let { HuzmeYeri(it.x * olcek, it.y * olcek, it.s * olcek, it.erim > 35 * it.s) }
+        sh.ciz(c, huzmeYeri == null); p.color = murekkep
         // Yazıların arkasına havanın renginden hafif bir örtü: her sahnede okunur.
         val ortu = karis(d.isik.gok[1], if (d.isik.gece) rgb(14, 22, 54) else KAGIT, if (d.isik.gece) .45f else .55f)
         // Saatliyken derece ufuk hizasına iner; koyu tepelerin önüne sabah sisi gibi daha yoğun örtü gerekir.

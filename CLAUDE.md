@@ -182,6 +182,8 @@ Kullanıcı tamamen Türkçe, reklamsız, gerçek bir Android hava durumu uygula
 - Arka plan işi yalnız widget ya da yağmur/sert hava bildirimi varken kurulur (MET koşulu). Konum arka planda alınmaz: konum şehri uygulama açılınca tazelenir.
 - Bildirimler listedeki ilk şehir için, başta kapalı; metinde "resmî uyarı değildir" kalmalı.
 - WIDGET SAATİ: resme yazılmaz; `res/layout/widget_saat_<stil>.xml` içindeki `TextClock` resmin üstüne oturur, dakikayı Android ilerletir (pil yemez). Yerini `WidgetResmi.saatYeri` verir (`kucukSaat/genisSaat/yassiSaat/buyuk`). Widget ayarında "Saat ve tarih" (`WidgetAyari.saat`, varsayılan açık). Görünüm değişince `drawable-nodpi/onizleme_*.webp` de yenilenir (`WidgetTest.onizlemeler`).
+- Launcher widget yerleşimini kısıtlı bağlamda açar: `@font/` yazı tipleri orada YÜKLENMEZ, saat telefonun kendi yazı tipiyle çıkar (Robolectric'te yanıltıcı biçimde bizimki görünür).
+- WIDGET'TA DÖNEN FENER (gece, Deniz feneri): `ProgressBar` + `drawable/huzme_iki|sag.xml` (100 kare × 100 ms, `inset` şart), yeri `WidgetResmi.huzmeYeri` → `huzmeGorunumu` dolguyla. Kareler `WidgetTest.huzmeKareleri` ile çizilip webp yapılır. Küçük boyda yalnız sağ kol. Sistem animasyonları kapalıysa ışık durgun çizilir.
 - Çizim/renk/adlar `hava/referans/widget.js`'ten (kullanıcının claude.ai widget'ı) geldi.
 
 ## Kullanıcının telefonunda derleme (Termux + proot Ubuntu, ARM64) — 2026-11-30
