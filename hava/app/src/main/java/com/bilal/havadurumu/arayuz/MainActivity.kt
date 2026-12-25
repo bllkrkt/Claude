@@ -110,7 +110,7 @@ fun Kok(model: AnaModel, cubuklar: (Boolean) -> Unit) {
                             override fun konum() = konum()
                             override fun konumAyari() = konumAyari()
                         })
-                        e == AYARLAR -> AyarEkrani(v.ayarlar, isik, model::ayar, geri)
+                        e == AYARLAR -> AyarEkrani(v.ayarlar, isik, model::ayar, geri) { BildirimBolumu(v.ayarlar, model::ayar) }
                         e.startsWith("gun/") -> {
                             val (_, gun, id) = e.split("/", limit = 3); val s = v.ayarlar.sehirler.firstOrNull { it.id == id }; val t = v.tahminler[id]
                             if (s == null || t == null) LaunchedEffect(Unit) { ekran = ANA } else GunEkrani(s, t, gun.toLong(), v.ayarlar, an, geri)

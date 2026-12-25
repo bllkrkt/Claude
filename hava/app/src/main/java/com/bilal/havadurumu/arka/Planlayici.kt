@@ -26,18 +26,19 @@ object Planlayici {
 
     fun hemen(c: Context) { WorkManager.getInstance(c).enqueueUniqueWork(HEMEN, ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<YenileIsi>().setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES).build()) }
 
-    fun gerekli(c: Context, a: Ayarlar) = a.bildirimVar || Widgetlar.hepsi(c).isNotEmpty()
+    fun gerekli(c: Context, a: Ayarlar) = a.yagmur || a.sertHava || Widgetlar.hepsi(c).isNotEmpty()
 }
 
 class YenileIsi(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
     override suspend fun doWork(): Result {
         val c = applicationContext; val u = c.uygulama; val a = u.ayarlar.data.first()
         if (!Planlayici.gerekli(c, a)) { Planlayici.kur(c); return Result.success() }
-        val sehirler = (Widgetlar.hepsi(c).mapNotNull { a.widgetIcin(it.first).first } + listOfNotNull(a.sehirler.firstOrNull().takeIf { a.bildirimVar })).distinctBy { it.id }
+        val sehirler = (Widgetlar.hepsi(c).mapNotNull { a.widgetIcin(it.first).first } + listOfNotNull(a.sehirler.firstOrNull().takeIf { a.yagmur || a.sertHava })).distinctBy { it.id }
         var hata = false
         for (s in sehirler) try { u.hava.yenile(s, (a.siklik - 5).coerceIn(10, 60) * 60_000L) } catch (_: HavaHatasi) { hata = true }
         // İnternet yoksa da çizilir: "şimdi" eldeki saatlik tahminden ilerler.
         Widgetlar.tazele(c)
+        Bildirimler.denetle(c)
         return if (hata && runAttemptCount < 2) Result.retry() else Result.success()
     }
 }

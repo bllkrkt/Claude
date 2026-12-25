@@ -1,0 +1,87 @@
+# Hava Durumu: her push'ta testler çalışır, hep aynı anahtarla imzalı APK üretilir.
+# İmza anahtarı depoda değil, GitHub Secrets'tadır: HAVA_ANAHTAR_BASE64 ve HAVA_ANAHTAR_SIFRE
+name: Hava Durumu APK
+
+on:
+  push:
+    branches: ['**']
+    paths: ['hava/**', '.github/workflows/hava.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hava-apk
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    name: Test et ve APK üret
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: hava
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+
+      - name: Java kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Gradle önbelleği
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: hava-gradle-${{ hashFiles('hava/**/*.kts', 'hava/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: hava-gradle-
+
+      - name: Testler
+        run: bash gradlew --no-daemon :app:testDebugUnitTest
+
+      - name: İmza anahtarını hazırla
+        env:
+          ANAHTAR: ${{ secrets.HAVA_ANAHTAR_BASE64 }}
+          SIFRE: ${{ secrets.HAVA_ANAHTAR_SIFRE }}
+        run: |
+          if [ -z "$ANAHTAR" ] || [ -z "$SIFRE" ]; then
+            echo "::error title=İmza anahtarı eksik::Settings > Secrets and variables > Actions bölümüne HAVA_ANAHTAR_BASE64 ve HAVA_ANAHTAR_SIFRE eklenmeli. Sonra bu çalışmayı yeniden başlat."
+            exit 1
+          fi
+          printf '%s' "$ANAHTAR" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/hava.p12"
+
+      - name: APK üret
+        env:
+          HAVA_ANAHTAR_DOSYASI: ${{ runner.temp }}/hava.p12
+          HAVA_ANAHTAR_SIFRE: ${{ secrets.HAVA_ANAHTAR_SIFRE }}
+        run: |
+          export HAVA_SURUM_NO=$((100 + GITHUB_RUN_NUMBER))
+          bash gradlew --no-daemon :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/HavaDurumu.apk"
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$RUNNER_TEMP/HavaDurumu.apk"
+          echo "SURUM=1.0.$HAVA_SURUM_NO" >> "$GITHUB_ENV"
+
+      - name: Anahtarı sil
+        if: always()
+        run: rm -f "$RUNNER_TEMP/hava.p12"
+
+      - name: APK'yı çalışmaya ekle
+        uses: actions/upload-artifact@v4
+        with:
+          name: HavaDurumu-${{ env.SURUM }}
+          path: ${{ runner.temp }}/HavaDurumu.apk
+
+      - name: İndirme sayfasını güncelle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOT="Sürüm $SURUM. Telefonda aşağıdaki HavaDurumu.apk dosyasına dokunup indir ve kur. Yeni sürüm eskisinin üstüne kurulur, ayarların silinmez."
+          gh release view hava-durumu --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create hava-durumu --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Hava Durumu" --notes "$NOT" --latest=false
+          gh release upload hava-durumu "$RUNNER_TEMP/HavaDurumu.apk" --clobber --repo "$GITHUB_REPOSITORY"
+          gh release edit hava-durumu --repo "$GITHUB_REPOSITORY" --title "Hava Durumu $SURUM" --notes "$NOT"

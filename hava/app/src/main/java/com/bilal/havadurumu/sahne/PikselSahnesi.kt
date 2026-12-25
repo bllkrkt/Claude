@@ -75,7 +75,10 @@ class PikselSahnesi(w: Float, h: Float, l: Isik, y: Yerlesim) : Sahne(w, h, l, y
         // geniş ekranda köyün arka evleri, sonra çamlar ve ön ev
         if (h > 420) { ev(c, g(y.x - 96 * s), b - 2 * q, false); ev(c, g(w * .16f), b - q, false) }
         val zc = if (s > .85f) 1f else .8f; val buyuk = if (s > 1.4f) 1.5f else 1f
-        for ((o, k) in listOf(-36 to 3, 34 to 4, 48 to 3, -48 to 2, 62 to 4, -132 to 4, -150 to 3)) { val px = y.x + o * s; if (px > -10 && y.bos(px, b - 10, 10f)) cam(c, px, max(2, (k * zc * buyuk).roundToInt())) }
+        for ((o, k) in listOf(-36 to 3, 34 to 4, 48 to 3, -48 to 2, 62 to 4, -132 to 4, -150 to 3)) { val px = y.x + o * s; 
+            // Yazıların altına düşen çam, yazıya değmeyecek kadar kısa olur.
+            val enCok = if (px < yaziX + 12) (((b - y.yaziY - 4) / q - 2) / 4).toInt() else 9
+            if (px > -10 && enCok > 0 && y.bos(px, b - 10, 10f)) cam(c, px, min(enCok, max(2, (k * zc * buyuk).roundToInt()))) }
         ev(c, g(y.x - 4), b, true)
         if (l.hava == Hava.SIS) for (i in 0 until 12) { val a = g(yaziX * .3f + c.r() * (w - yaziX * .3f)); val v = g(b - 44 * s + i * 4 * s); val p = Path(); if (y.bos(a, v, 3f)) p.px(a - 24, v, 18f + (c.r() * 10).roundToInt()); c.boya(p, if (l.gece) rgb(150, 166, 210) else BEYAZ, .75f) }
     }
