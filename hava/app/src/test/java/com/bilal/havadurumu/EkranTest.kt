@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.Density
@@ -66,6 +67,23 @@ class EkranTest {
         fun yana(ms: Long, sola: Boolean) { k.onRoot().performTouchInput { val y = height * .4f; swipe(androidx.compose.ui.geometry.Offset(width * if (sola) .9f else .1f, y), androidx.compose.ui.geometry.Offset(width * if (sola) .1f else .9f, y), ms) }; k.waitForIdle() }
         yana(120, true); k.onNodeWithContentDescription("2. şehir, toplam 3").assertExists(); yana(700, true); k.onNodeWithContentDescription("3. şehir, toplam 3").assertExists(); yana(120, false); assertEquals(listOf("x", "y", "x"), secilen)
         k.runOnIdle { sec("1") }; k.waitForIdle(); k.onNodeWithContentDescription("1. şehir, toplam 3").assertExists()
+    }
+
+    /** Grafikte parmak gezdikçe saat değişir, şehir sayfası oynamaz; grafikten başlayan dikey kaydırma sayfayı yine kaydırır. */
+    @Test fun grafikteGezme() {
+        goster { AnaEkran(durum(Stil.FENER, 13, tahmin(13, 63)), Bos) }
+        val grafik = k.onNodeWithContentDescription("Sıcaklık ve yağış grafiği", substring = true); grafik.performScrollTo(); kaydir(.2f)
+        val okunan = SemanticsMatcher("okunan saat") { d -> d.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.any { Regex("^\\d\\d:\\d\\d  ·").containsMatchIn(it.text) } == true }
+        fun metin() = k.onNode(okunan, useUnmergedTree = true).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].first().text
+        k.onAllNodes(okunan, useUnmergedTree = true).assertCountEquals(0); val gorulen = mutableListOf<String>()
+        fun nokta(x: Float) = androidx.compose.ui.geometry.Offset(x, 0f)
+        grafik.performTouchInput { down(androidx.compose.ui.geometry.Offset(width * .15f, height * .5f)) }
+        repeat(7) { grafik.performTouchInput { moveBy(nokta(width * .1f), 40) }; k.waitForIdle(); gorulen += metin() }
+        cek("grafik"); repeat(4) { grafik.performTouchInput { moveBy(nokta(-width * .1f), 40) } }; k.waitForIdle(); val geri = metin(); grafik.performTouchInput { up() }; k.waitForIdle()
+        assertTrue("$gorulen", gorulen.distinct().size >= 6); assertTrue("$geri $gorulen", geri != gorulen.last()); assertEquals("parmak kalkınca seçim kalır", geri, metin())
+        k.onNodeWithContentDescription("1. şehir, toplam 3").assertExists()
+        val once = grafik.fetchSemanticsNode().positionInRoot.y; grafik.performTouchInput { swipe(center, center.copy(y = center.y - height * .6f), 500) }; k.waitForIdle()
+        assertTrue("dikey kaydırma", grafik.fetchSemanticsNode().positionInRoot.y < once - 50); assertEquals(geri, metin())
     }
 
     @Test fun internetsiz() { goster { AnaEkran(durum(Stil.FENER, 13, tahmin(13, 3), hata = Hata.INTERNET_YOK, an = an(16)), Bos) }; k.onNodeWithText("İnternet yok").assertExists(); k.onNodeWithText("Son güncelleme: 13:20").assertExists(); cek("internetsiz") }

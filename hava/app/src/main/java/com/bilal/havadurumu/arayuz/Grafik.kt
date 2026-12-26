@@ -1,7 +1,7 @@
 package com.bilal.havadurumu.arayuz
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
@@ -15,6 +15,7 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -32,7 +33,7 @@ import java.time.ZoneId
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-/** Aynı saat eksenini paylaşan iki ayrı grafik: üstte sıcaklık çizgisi, altta yağış çubukları. Dokununca o saatin değeri okunur. */
+/** Aynı saat eksenini paylaşan iki ayrı grafik: üstte sıcaklık çizgisi, altta yağış çubukları. Dokununca ya da parmak gezdirince o saatin değeri okunur. */
 @Composable
 fun SicaklikYagisGrafigi(saatler: List<Saat>, z: ZoneId, a: Ayarlar) {
     if (saatler.size < 2) return
@@ -45,14 +46,15 @@ fun SicaklikYagisGrafigi(saatler: List<Saat>, z: ZoneId, a: Ayarlar) {
         contentDescription = "Sıcaklık ve yağış grafiği. En yüksek ${Birim.derece(saatler[enSicak].sicaklik, a.sicaklik)} saat ${Zaman.saat(saatler[enSicak].an, z)}, en düşük ${Birim.derece(saatler[enSoguk].sicaklik, a.sicaklik)} saat ${Zaman.saat(saatler[enSoguk].an, z)}, toplam yağış ${Birim.yagis(toplam)}."
     }) {
         Text(
-            if (i == null) "Bir saate dokun, değerini gör" else "${Zaman.saat(saatler[i].an, z)}  ·  ${Birim.derece(saatler[i].sicaklik, a.sicaklik)}  ·  ${Birim.yagis(saatler[i].yagis ?: 0.0)}" + (saatler[i].yagisIhtimali?.let { "  ·  %$it" } ?: ""),
+            if (i == null) "Parmağını sağa sola kaydır, saatleri gör" else "${Zaman.saat(saatler[i].an, z)}  ·  ${Birim.derece(saatler[i].sicaklik, a.sicaklik)}  ·  ${Birim.yagis(saatler[i].yagis ?: 0.0)}" + (saatler[i].yagisIhtimali?.let { "  ·  %$it" } ?: ""),
             style = MaterialTheme.typography.bodyMedium, fontWeight = if (i == null) FontWeight.Normal else FontWeight.SemiBold, color = if (i == null) g.yaziSoluk else g.yazi,
         )
         Spacer(Modifier.height(8.dp))
         val etiket = TextStyle(fontFamily = Govde, fontSize = 12.sp, color = g.yaziSoluk); val deger = etiket.copy(color = g.yazi, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
         Canvas(Modifier.fillMaxWidth().height((190 + 40 * (yazi - 1)).dp)
-            .pointerInput(saatler) { detectTapGestures { o -> val n = ((o.x - 14.dp.toPx()) / (size.width - 28.dp.toPx()) * (saatler.size - 1)).roundToInt().coerceIn(saatler.indices); secili = if (secili == n) null else n } }
-            .pointerInput(saatler) { detectDragGesturesAfterLongPress { d, _ -> d.consume(); secili = ((d.position.x - 14.dp.toPx()) / (size.width - 28.dp.toPx()) * (saatler.size - 1)).roundToInt().coerceIn(saatler.indices) } }) {
+            .pointerInput(saatler) { detectTapGestures { o -> val n = saatNo(o.x, saatler.size); secili = if (secili == n) null else n } }
+            // Yalnız yatay sürükleme alınır: yukarı aşağı kaydırma sayfada kalır, şehir sayfası da yerinden oynamaz.
+            .pointerInput(saatler) { detectHorizontalDragGestures(onDragStart = { secili = saatNo(it.x, saatler.size) }) { d, _ -> d.consume(); secili = saatNo(d.position.x, saatler.size) } }) {
             val sol = 14.dp.toPx(); val en = size.width - 2 * sol; val satir = 17.sp.toPx(); val altYazi = size.height - satir
             val cubukUst = altYazi - 46.dp.toPx(); val cizUst = satir + 6.dp.toPx(); val cizAlt = cubukUst - satir - 14.dp.toPx()
             fun x(k: Int) = sol + en * k / (saatler.size - 1)
@@ -85,10 +87,12 @@ fun SicaklikYagisGrafigi(saatler: List<Saat>, z: ZoneId, a: Ayarlar) {
                 drawText(m, topLeft = Offset((p.x - m.size.width / 2).coerceIn(0f, size.width - m.size.width), p.y - m.size.height - 5.dp.toPx()))
             }
             if (i == null) { isaretle(enSicak); if (enSoguk != enSicak) isaretle(enSoguk) }
-            else { drawLine(g.yaziSoluk, Offset(x(i), cizUst), Offset(x(i), taban), 1.dp.toPx()); isaretle(i) }
+            else { drawLine(g.yaziSoluk, Offset(x(i), y(saatler[i].sicaklik)), Offset(x(i), taban), 1.dp.toPx()); isaretle(i) }
         }
     }
 }
+
+private fun PointerInputScope.saatNo(x: Float, adet: Int) = ((x - 14.dp.toPx()) / (size.width - 28.dp.toPx()) * (adet - 1)).roundToInt().coerceIn(0, adet - 1)
 
 /** 0-1 arası ölçek üzerinde tek işaretli ince gösterge. */
 @Composable
