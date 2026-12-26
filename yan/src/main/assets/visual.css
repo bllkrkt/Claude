@@ -1,0 +1,37 @@
+/* Efsane Yolu • gün ışığı ve gece mavisi */
+#load{background:linear-gradient(#04182dcc,#021325ed),url(art/title.webp) center/cover}
+#scr{background:radial-gradient(ellipse at top,#0f3f5088,#02121ee6)}
+#scr.clear{background:linear-gradient(90deg,#01151ecd,#04192570 39%,transparent 66%),linear-gradient(0deg,#04131f9e,transparent 30%),url(art/title.webp) 64% 48%/cover}
+#scr .pan{background:radial-gradient(ellipse at 50% -25%,#215262,#0b2837 54%,#071724);border:1px solid #f6cf84;border-radius:18px;box-shadow:inset 0 0 0 4px #091f2c,inset 0 0 0 5px #e9bc653e,0 10px 32px #0009}
+#scr .pan h2{color:#ffdf95;text-shadow:0 2px #341e0e}
+#scr .mut,#title.t20 .tsb{color:#bcdfde}
+#scr .btn:not(.gold):not(.red),#title.t20 .tgrid .btn,#title.t20 .tdock{
+ background:linear-gradient(155deg,#235064f7,#113348f7 60%,#0a2539fa);
+ border:1px solid #80c1bb85;box-shadow:inset 0 1px #e2fffa35,inset 0 -3px #05172d88,0 3px 5px #01061565;color:#f4faff;border-radius:12px}
+#title.t20 .tdock{background:#071d2eef;border-color:#e5c07a9c}
+#title.t20 .tdock .dc,#title.t20 .ti{background:radial-gradient(circle at 40% 20%,#387886,#11344c 75%);border:1px solid #e8c47e;box-shadow:0 2px 3px #031423}
+#title.t20 .tdock button{color:#fff2d6}
+#title.t20 .tgift{background:linear-gradient(#8cf5cc,#34c6a5);border:1px solid #d8fff4;color:#022e38;box-shadow:0 3px 0 #095859,0 4px 14px #021929aa}
+#title.t20 .tcta .btn.gold,#scr .btn.gold{background:linear-gradient(172deg,#fff2ae,#ffc557 45%,#ee942c);border:1px solid #ffe9a2;color:#36210f;box-shadow:inset 0 2px #fff8, inset 0 -3px #af5620,0 3px 6px #00111ba6}
+#title.t20 .tver{color:#cde4e3b3}
+#scr button:active{filter:brightness(1.22)}
+#scr :is(.it,.sk,.pt,.skc,.ch){background:linear-gradient(140deg,#21475a,#112e42)}
+#scr image[href^="spr/"]{filter:saturate(1.22) contrast(1.12)}
+#hud{background:linear-gradient(#02162795,transparent);padding-bottom:16px}
+#hpb,#enb,#bossbar div{outline:1px solid #ffe99a99;box-shadow:0 2px 4px #00182ec7}
+#hpb i{background:linear-gradient(#ffafa1,#ff504f 43%,#bf2446)}
+#hud .chip,#pbtn,#toast div,#hint{background:#061f32db;border:1px solid #acd6d678;color:#fff3cf}
+#ctl .cb{border:1.5px solid #bfe7deae;background:radial-gradient(circle at 42% 20%,#32788abb,#092039cc);box-shadow:inset 0 -4px #02112666,0 3px 6px #00162f60}
+#ctl #ba{background:radial-gradient(circle at 40% 20%,#ffca68de,#be5229d9);border-color:#ffedaf}
+#ctl .cb.on{filter:brightness(1.5);transform:scale(.95)}
+#scr .tabs button.on,#scr .tabs .x,#scr .bft button:not(.g2),#scr .bt button:not(.g),#scr .skc button:not(.g){background:linear-gradient(#266077,#12364c);color:#ffedbb}
+#scr .doll{background:linear-gradient(#071e3794,#06203ad9),url(art/5.webp) center/cover}
+#scr .hero>svg{width:70px;height:96px}
+@media(max-height:420px){#scr .hero>svg{width:56px;height:82px}}
+@media(max-width:720px){
+ #title.t20 .tcol{left:3vw;width:50vw}
+ #title.t20 .tdock{right:2vw;gap:4px;padding:6px}
+ #title.t20 .tdock button{width:clamp(44px,9vw,52px)}
+ #title.t20 .tgrid .btn{padding:4px 7px;gap:5px}
+ #title.t20 .thd{gap:6px}
+}
