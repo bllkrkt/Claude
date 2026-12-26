@@ -2,7 +2,7 @@
 
 Bu dosya claude.ai sohbetinden Claude Code'a aktarılan projenin tam bağlamıdır. Her oturumda önce bunu oku.
 
-## DAL HARİTASI — HER OTURUMDA İLK BUNA BAK (2026-11-26)
+## DAL HARİTASI — HER OTURUMDA İLK BUNA BAK (2026-11-26; son ileri sarma 2026-12-26: Efsane Yolu v33 + Hava Durumu)
 Kullanıcı birçok ayrı oturumda çalıştı; her oturum kendi `ccr-…` dalına yazıyor ve yeni oturum GitHub'daki **varsayılan dal** `claude/android-sdk-apk-setup-eckfhk`'dan başlıyor. Bir proje bu dosyada yoksa ya da eski görünüyorsa iş başka dalda kalmıştır: `git fetch origin <dal>` ile getir. Kullanıcı "şu sohbete devam" deyip dal adı verirse o dalı getir, kendi dalına `git merge` et.
 - **Efsane Avcısı (rpg/, v33) + Efsane Yolu (yan/, v32, yandan görünümlü oyun) + beceriler (.claude/skills)** → bu dosyanın olduğu dal. 2026-11-26'da `ccr-cd5beef9-ukzve4`'ten varsayılan dala da taşındı.
 - **Araç Kutusu** (`arac-kutusu/`, v8.0, belge tarayıcı vb.) → `ccr-9c1a038f-edj934` (bu dala henüz birleştirilmedi).
