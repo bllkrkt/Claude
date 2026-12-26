@@ -14,7 +14,7 @@ Buradaki metinleri Play Console'daki alanlara kopyala. `[KÖŞELİ PARANTEZ]` i�
 Efsane Yolu, internetsiz oynanan yandan görünümlü bir aksiyon ve platform oyunudur. Koş, zıpla, duvarlardan sıçra, düşmanlarını biç ve köyüne umut taşı!
 
 BEŞ KİTAPLIK MACERA
-Zümrüt Orman'dan Lav Kalesi'ne, Mercan Kıyısı'ndan Yıldız Tahtı'na uzanan 22 bölüm. Her bölümün kendi havası, tuzakları, canlıları ve gizli geçitleri var.
+Zümrüt Orman'dan Lav Kalesi'ne, Mercan Kıyısı'ndan Rüya Sarayı'na uzanan 25 bölüm. Her bölümün kendi havası, tuzakları, canlıları ve gizli geçitleri var.
 
 22 DEV BOSS
 Her boss'un kendine özgü saldırıları var. Duruşuna bak, saldırıyı önceden anla ve tam zamanında kaç.
@@ -38,7 +38,7 @@ Oyun internete bağlanmaz, reklam göstermez ve kişisel veri toplamaz. Türkçe
 Efsane Yolu ("Path of Legends") is a side-scrolling action platformer you can play fully offline. Run, jump, bounce off walls, cut through monsters and bring hope back to your village!
 
 AN ADVENTURE IN FIVE BOOKS
-22 chapters, from the Emerald Forest to the Lava Fortress, from the Coral Coast to the Star Throne. Every chapter has its own mood, traps, wildlife and secret passages.
+25 chapters, from the Emerald Forest to the Lava Fortress, from the Coral Coast to the Dream Palace. Every chapter has its own mood, traps, wildlife and secret passages.
 
 22 GIANT BOSSES
 Each boss has its own set of attacks. Watch the stance, read the attack and dodge at the right moment.
