@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dönen fener ışığı: sıra = lambanın widget genişliğindeki yüzdesi − 55. Dönme ekseni XML'de sabit olmak zorunda, o yüzden her yüzdenin kendi dosyası var. -->
+<resources>
+    <array name="huzme_duzenleri">
+        <item>@layout/widget_huzme_55</item>
+        <item>@layout/widget_huzme_56</item>
+        <item>@layout/widget_huzme_57</item>
+        <item>@layout/widget_huzme_58</item>
+        <item>@layout/widget_huzme_59</item>
+        <item>@layout/widget_huzme_60</item>
+        <item>@layout/widget_huzme_61</item>
+        <item>@layout/widget_huzme_62</item>
+        <item>@layout/widget_huzme_63</item>
+        <item>@layout/widget_huzme_64</item>
+        <item>@layout/widget_huzme_65</item>
+        <item>@layout/widget_huzme_66</item>
+        <item>@layout/widget_huzme_67</item>
+        <item>@layout/widget_huzme_68</item>
+        <item>@layout/widget_huzme_69</item>
+        <item>@layout/widget_huzme_70</item>
+        <item>@layout/widget_huzme_71</item>
+        <item>@layout/widget_huzme_72</item>
+        <item>@layout/widget_huzme_73</item>
+        <item>@layout/widget_huzme_74</item>
+        <item>@layout/widget_huzme_75</item>
+        <item>@layout/widget_huzme_76</item>
+        <item>@layout/widget_huzme_77</item>
+        <item>@layout/widget_huzme_78</item>
+        <item>@layout/widget_huzme_79</item>
+        <item>@layout/widget_huzme_80</item>
+        <item>@layout/widget_huzme_81</item>
+        <item>@layout/widget_huzme_82</item>
+        <item>@layout/widget_huzme_83</item>
+        <item>@layout/widget_huzme_84</item>
+        <item>@layout/widget_huzme_85</item>
+        <item>@layout/widget_huzme_86</item>
+        <item>@layout/widget_huzme_87</item>
+        <item>@layout/widget_huzme_88</item>
+        <item>@layout/widget_huzme_89</item>
+        <item>@layout/widget_huzme_90</item>
+    </array>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Yazı tipi RemoteViews ile değiştirilemediğinden her stilin kendi dosyası var. Yer ve boy koddan verilir. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
+    <TextClock android:id="@+id/widget_saat" android:layout_width="match_parent" android:layout_height="wrap_content" android:includeFontPadding="false" android:singleLine="true" android:fontFeatureSettings="lnum" android:format12Hour="HH:mm" android:format24Hour="HH:mm" android:fontFamily="@font/figtree_ince" />
+    <TextClock android:id="@+id/widget_tarih" android:layout_width="match_parent" android:layout_height="wrap_content" android:includeFontPadding="false" android:singleLine="true" android:format12Hour="d MMMM EEEE" android:format24Hour="d MMMM EEEE" android:fontFamily="@font/figtree_kalin" />
+</FrameLayout>

@@ -11,9 +11,10 @@ bas=$(date +%s)
 node rpg-e2e.mjs "$HTML" "$CIKTI" > "$CIKTI/ana.log" 2>&1 &
 node rpg-ilk-dakika.mjs "$HTML" "$CIKTI" > "$CIKTI/ilk-dakika.log" 2>&1 &
 node rpg-ingilizce.mjs "$HTML" "$CIKTI" > "$CIKTI/ingilizce.log" 2>&1 &
+node rpg-taht.mjs "$HTML" "$CIKTI" $([ -n "$TAM" ] && echo 3b) > "$CIKTI/taht.log" 2>&1 &
 wait
 sonuc=0
-for t in ana ilk-dakika ingilizce; do
+for t in ana ilk-dakika ingilizce taht; do
   satir=$(grep -m1 '^errors' "$CIKTI/$t.log")
   if [ "$satir" = "errors []" ]; then echo "✅ $t"; else sonuc=1; echo "❌ $t: ${satir:-çöktü, bkz. $CIKTI/$t.log}" | cut -c1-400; fi
 done
