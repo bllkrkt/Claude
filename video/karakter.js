@@ -56,6 +56,8 @@ const KAYIT={};export const insanYukle=async(...ad)=>{const L=new GLTFLoader();a
 const dW=V(0,0,0),dQ=Q();
 export const kisi=(p,ad,{renk={},boy=1,ton=0}={})=>{const K=KAYIT[ad],g=G(p),m=clone(K.scene);g.add(m);m.scale.setScalar(boy);const kb={};m.traverse(o=>{if(o.isBone)kb[o.name.replace('.','')]=o;if(o.isMesh){if(/Pistol|Sword|Gun/i.test(o.name)||/Pistol|Sword|Gun/i.test(o.parent.name))o.visible=false;const c=o.material.name;o.material=o.material.clone();o.material.metalness=0;o.material.roughness=/Skin/.test(c)?.62:.85;o.material.envMapIntensity=.8;if(c in renk)o.material.color.set(renk[c]);else if(ton&&!/Skin|Eye|White|Hair|Brown$|Earr/.test(c))o.material.color.offsetHSL(ton,.05,.04*Math.sin(ton*40));else if(/Skin/.test(c)&&renk.Skin&&c=='Skin_Darker')o.material.color.set(renk.Skin).multiplyScalar(.85)}});
  const mx=new T.AnimationMixer(m),ac={};for(const c of K.animations){const a=mx.clipAction(c);a.play();a.enabled=true;a.setEffectiveWeight(0);ac[c.name]=a}
+ // karıştırıcı değişmeyen kemiği yeniden yazmaz: elle bükülen kemikler her karede son temiz hâle döndürülür, yoksa duruşlar birikir
+ const temiz=Object.values(kb).map(b=>[b,b.position.clone(),b.quaternion.clone(),b.scale.clone()]);
  const wp=b=>{b.updateWorldMatrix(true,false);return V(0,0,0).setFromMatrixPosition(b.matrixWorld)},wq=b=>{b.updateWorldMatrix(true,false);return b.getWorldQuaternion(Q())};
  const setQ=(b,q)=>{b.quaternion.copy(wq(b.parent).invert().multiply(q));b.updateMatrixWorld(true)},don=(b,k,h)=>{const o=wp(b);setQ(b,qMin(wp(k).sub(o),h.clone().sub(o)).multiply(wq(b)))};
  const dunya=(x,y,z)=>{g.updateWorldMatrix(true,false);return g.localToWorld(V(x,y,z))},yonD=(x,y,z)=>V(x,y,z).applyQuaternion(g.getWorldQuaternion(Q()));
@@ -68,7 +70,7 @@ export const kisi=(p,ad,{renk={},boy=1,ton=0}={})=>{const K=KAYIT[ad],g=G(p),m=c
  const o={g,kb,ag,yuz,wp:s=>wp(kb[s]),
   yer(x,y,z,ry=0){g.visible=true;g.position.set(x,y,z);g.rotation.set(0,ry,0);return o},
   // oyna([ad,t,ağırlık],…): hareket kayıtlarını karıştırır
-  oyna(...L){for(const k in ac)ac[k].setEffectiveWeight(0);for(const[k,t,w=1]of L){const a=ac[k],D=a.getClip().duration;a.setEffectiveWeight(w);a.time=((t%D)+D)%D}mx.update(0);g.updateMatrixWorld(true);return o},
+  oyna(...L){for(const k in ac)ac[k].setEffectiveWeight(0);for(const[k,t,w=1]of L){const a=ac[k],D=a.getClip().duration;a.setEffectiveWeight(w);a.time=((t%D)+D)%D}for(const[b,p,q,c]of temiz){b.position.copy(p);b.quaternion.copy(q);b.scale.copy(c)}mx.update(0);for(const[b,p,q,c]of temiz){p.copy(b.position);q.copy(b.quaternion);c.copy(b.scale)}g.updateMatrixWorld(true);return o},
   don(b,x,y,z){const q=wq(kb[b]),G0=g.getWorldQuaternion(Q()),r=Q().setFromEuler(new T.Euler(x,y,z,'YXZ'));setQ(kb[b],G0.clone().multiply(r).multiply(G0.clone().invert()).multiply(q));return o},
   // el hedefi (kişinin kendi uzayında); parmak yönü f, el sırtı yönü y verilirse bilek de döner
   el(s,h,{kutup,f,y,k=1}={}){const x=s=='L'?1:-1,W=kb['Wrist'+s];let t=dunya(...h);if(k<1)t=wp(W).lerp(t,k);const q0=wq(W);uz(kb['UpperArm'+s],kb['LowerArm'+s],W,t,yonD(...(kutup||[x*.6,-1,-.3])));if(f){const z=yonD(...f).normalize().negate(),yy=yonD(...y),xx=yy.clone().cross(z).normalize();setQ(W,q0.clone().slerp(taban(xx,z.clone().cross(xx),z).multiply(ek[s]),k))}return o},
