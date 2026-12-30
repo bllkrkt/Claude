@@ -1,0 +1,14 @@
+Bu klasördeki modellerin kaynakları
+
+Kollar ve el hareketleri (el.json, el.jpg, el-n.jpg):
+  "Fists (2025) | First Person Animations" — 1Matzh
+  https://sketchfab.com/3d-models/c7e8f959c4094be991b02213d4e66c20
+  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+  Değişiklik: yalnız kollar alındı, kumaş kol ve manşet eklendi, duruşlar yeniden düzenlendi.
+  BU MODELİ KULLANAN HER VİDEONUN AÇIKLAMASINA YAZILMALI:
+  El modeli: "Fists (2025)" 1Matzh (Sketchfab), CC BY 4.0
+
+İnsanlar (*.glb):
+  Ultimate Modular Men / Women — Quaternius (https://quaternius.com)
+  Lisans: CC0 1.0 (kaynak yazmak zorunlu değil)
+  Değişiklik: küçültüldü, renkler değişti, göz ve ağız eklendi.
