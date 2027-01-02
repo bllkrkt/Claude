@@ -41,6 +41,7 @@ import androidx.webkit.WebViewAssetLoader;
 /** Oyunun tamamı assets/index.html içinde; bu sınıf onu yatay tam ekranda gösteren kabuk + küçük bir JS köprüsü. */
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
+    private static final String PRIVACY_URL = "https://bllkrkt.github.io/Claude/efsane-yolu/";
     private static final long RECREATE_GAP_MS = 10000;
     private static long lastRecreate = 0;
     private WebView web;
@@ -117,7 +118,13 @@ public class MainActivity extends Activity {
             }
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
-                return !HOST.equals(req.getUrl().getHost());
+                Uri u = req.getUrl();
+                if (HOST.equals(u.getHost())) return false;
+                // Yalnızca oyunun gizlilik sayfası telefonun tarayıcısında açılır; başka hiçbir adres açılmaz
+                if (PRIVACY_URL.equals(u.toString())) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException ignored) { }
+                }
+                return true;
             }
             // Ekran süreci çökerse uygulama kapanmasın: baştan kur (kayıt localStorage'da kalır)
             @Override

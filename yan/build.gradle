@@ -1,13 +1,13 @@
 plugins { id 'com.android.application' }
 android {
     namespace 'com.bilal.efsaneyolu'
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId 'com.bilal.efsaneyolu'
         minSdk 24
-        targetSdk 35
-        versionCode 39
-        versionName "33.2"
+        targetSdk 36
+        versionCode 41
+        versionName "33.4"
     }
     // Aynı imza = güncellemeler eskisinin üzerine kurulur, kayıt silinmez. Bu anahtarı değiştirme.
     signingConfigs {
@@ -21,7 +21,8 @@ android {
     buildTypes {
         debug { signingConfig signingConfigs.debug }
         release {
-            signingConfig signingConfigs.debug
+            // -Pplay: Google Play paketi imzasız çıkar, kullanıcı kendi yükleme anahtarıyla imzalar (anahtar depoya konmaz)
+            signingConfig project.hasProperty("play") ? null : signingConfigs.debug
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
