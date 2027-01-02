@@ -11,7 +11,7 @@ const pg = await (await b.newContext({ viewport: { width: 844, height: 390 }, de
 pg.on('pageerror', e => errors.push('pageerror: ' + e.message));
 const wait = ms => pg.waitForTimeout(ms), ev = (f, a) => pg.evaluate(f, a);
 const check = (ok, msg) => { if (!ok) errors.push('KONTROL: ' + msg); };
-await pg.goto('file://' + html); await wait(800);
+await pg.goto('file://' + html); await wait(800); if (await pg.$('[data-a=dil]')) await pg.click('[data-a=dil][data-v=tr]'); await pg.waitForTimeout(300);
 
 // 1) Veri: her boss 4 an, her düşman türü atışma, sınıf ve yoldaş lafları, EN eksiksiz
 const r = await ev(() => {

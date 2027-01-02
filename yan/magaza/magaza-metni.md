@@ -35,7 +35,7 @@ Yoldaşlar, kostümler, günlük meydan okuma, Boss Arenası, Sonsuz Yol, Altın
 Oyun internete bağlanmaz, reklam göstermez ve kişisel veri toplamaz. Türkçe ve İngilizce oynanır.
 
 ## Long description — English
-Efsane Yolu ("Path of Legends") is a side-scrolling action platformer you can play fully offline. Run, jump, bounce off walls, cut through monsters and bring hope back to your village!
+Efsane Yolu ("Legend Road") is a side-scrolling action platformer you can play fully offline. Run, jump, bounce off walls, cut through monsters and bring hope back to your village!
 
 AN ADVENTURE IN SIX BOOKS
 25 chapters, from the Emerald Forest to the Lava Fortress, from the Coral Coast to the Dream Palace. Every chapter has its own mood, traps, wildlife and secret passages.

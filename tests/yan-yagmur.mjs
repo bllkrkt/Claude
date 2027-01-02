@@ -9,7 +9,7 @@ const errors = [];
 const b = await chromium.launch();
 const pg = await (await b.newContext({ viewport: { width: 720, height: 360 }, deviceScaleFactor: 1, locale: 'tr-TR' })).newPage();
 pg.on('pageerror', e => errors.push('pageerror: ' + e.message));
-await pg.goto('file://' + html); await pg.waitForTimeout(800);
+await pg.goto('file://' + html); await pg.waitForTimeout(800); if (await pg.$('[data-a=dil]')) await pg.click('[data-a=dil][data-v=tr]'); await pg.waitForTimeout(300);
 const r = await pg.evaluate(() => {
   if (typeof rainPts !== 'function') return { yok: 1 };
   let kotu = 0, enKotu = 0;

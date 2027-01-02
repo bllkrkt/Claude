@@ -240,6 +240,16 @@ button{font-family:inherit;cursor:pointer}
 #title.t20 h1{font-size:clamp(28px,11vh,64px)!important;line-height:.95;letter-spacing:2px;background:linear-gradient(180deg,#fff6cc,#f5c242 50%,#c47e1c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 #4a2806) drop-shadow(0 8px 16px #000)}
 #title.t20 .tsb{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:clamp(10px,3vh,13px);font-weight:700;color:#e9dff5;letter-spacing:2px;text-transform:uppercase;text-shadow:0 2px 4px #000}
 #title.t20 .tsb::before{content:"";width:26px;height:2px;background:linear-gradient(90deg,transparent,#f5c242)}
+#title.t20 .tdil{position:absolute;right:max(14px,3vw);top:calc(max(8px,2vh) + 36px);min-height:44px;padding:6px 14px;border-radius:22px;border:1px solid #f5c24266;background:linear-gradient(#1d1629e6,#0d0a14e6);color:#ffe9a6;font-weight:800;font-size:13px;display:flex;align-items:center;gap:7px}
+#title.t20 .tdil svg{width:20px;height:20px}
+.dilp{text-align:center;width:min(560px,88vw)}
+.dilp h2 span span{background:none;-webkit-text-fill-color:#ffe08a;color:#ffe08a;text-shadow:0 2px 4px #000}
+.dilp .crest{width:clamp(44px,15vh,76px);height:clamp(44px,15vh,76px)}
+.dilp .dils{display:flex;gap:14px;margin:clamp(8px,3vh,18px) 0}
+.dilp .dils .btn{flex:1;margin:0;min-height:clamp(64px,22vh,92px);display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(17px,6vh,24px);text-align:left}
+.dilp .dils b{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:15px;background:#0004;border:2px solid currentColor}
+.dilp .dils small{display:block;font-size:12px;opacity:.8}
+.dilp p{margin:0;font-size:12.5px;line-height:1.5;opacity:.85}
 #title.t20 .tst{display:flex;align-items:center;gap:8px;font-size:clamp(11px,3.1vh,13px);font-weight:800;color:var(--g1);text-shadow:0 1px 3px #000}
 #title.t20 .tst svg{width:18px;height:18px;flex:none}
 #title.t20 .tbar{flex:1;height:7px;border-radius:5px;background:#0009;border:1px solid #f5c24244;overflow:hidden;max-width:180px}
@@ -272,7 +282,7 @@ button{font-family:inherit;cursor:pointer}
 #title.t20 .tver{position:absolute;left:max(16px,5vw);bottom:6px;font-size:10px;color:#ffffff55;font-weight:700;letter-spacing:1px}
 #title.t20 .walr{position:absolute;top:max(8px,2vh);right:max(14px,3vw);margin:0}
 #title.t20 h1{white-space:nowrap;font-size:clamp(26px,min(11vh,6.2vw),64px)!important}
-@media (min-height:560px) and (min-width:900px){#title.t20 .tcol,#title.t20 .tdock,#title.t20 .tgift,#title.t20 .walr{zoom:1.3}}
+@media (min-height:560px) and (min-width:900px){#title.t20 .tcol,#title.t20 .tdock,#title.t20 .tgift,#title.t20 .tdil,#title.t20 .walr{zoom:1.3}}
 @media (prefers-reduced-motion:reduce){#title.t20 *{animation:none!important}}
 
 /* v21: Ezeli ve İlahi nadirlikleri */
@@ -319,15 +329,16 @@ button{font-family:inherit;cursor:pointer}
    Tek dosya: Canvas 2D çizim + sabit adımlı (60/sn) fizik + dokunmatik kontroller.
    Kayıt: localStorage 'efsane-yolu-v1'. Yeni alan eklerken fresh() içine varsayılan koy.
    ============================================================ */
-const VER='33.4';
+const VER='33.5';
 const BR=window.AndroidBridge||null;
 const SKEY='efsane-yolu-v1';
-function fresh(){return{v:1,lang:'tr',snd:1,mus:1,vib:1,spr:1,gold:0,uid:2,
+/* dil: ilk açılışta telefonun dili önerilir, oyuncu SCR.dil ekranında seçer (SV.dil=1); eski kayıtlarda sorulmaz */
+function fresh(){return{v:1,lang:/^tr/i.test(navigator.language||'tr')?'tr':'en',dil:0,snd:1,mus:1,vib:1,spr:1,gold:0,uid:2,
   inv:[{id:1,s:'w',r:0,b:0,p:0,atk:3,hp:0,crit:0,u:0}],eq:{w:1,h:0,a:0,b:0,r:0,c:0},plv:1,xp:0,dif:1,cls:'war',skin:'',skins:{},ach:{},cnt:{},sk:{},oz:0,bagX:0,pets:{},pet:'',tro:{},
   lvs:Array.from({length:30},lvF),cur:0,kills:0,seen:{},pages:[],fl:{},endl:{floor:1,best:0,seed:(Math.random()*1e6)|0}}}
 function lvF(){return{cp:-1,done:0,best:0,chest:[],coin:[],star:0,dth:0,rt:0,sk:0,sf:0}}
 let SV=fresh();
-try{const o=JSON.parse(localStorage.getItem(SKEY)||'null');if(o&&typeof o==='object'){const f=fresh();SV=Object.assign(f,o);if(o.lv&&!o.lvs)SV.lvs=[o.lv];delete SV.lv;SV.lvs=Array.from({length:30},(_,i)=>i).map(i=>Object.assign(lvF(),(SV.lvs||[])[i]||{}));SV.eq=Object.assign({w:0,h:0,a:0,b:0,r:0,c:0},o.eq||{});if(!Array.isArray(SV.inv))SV.inv=f.inv;if(o.plv==null){let x=(SV.kills|0)*6,l=1;while(l<60&&x>=Math.round(40+25*l+6*l*l)){x-=Math.round(40+25*l+6*l*l);l++}SV.plv=l;SV.xp=x}if(!o.pets){const pm={peri:0,baykus:1,ejder:2};for(const k in pm)if(SV.lvs[pm[k]].done)SV.pets[k]=1;if(SV.lvs[9].done)SV.pets.golgek=1;if(SV.pets.peri)SV.pet='peri'}if(!SV.sk||typeof SV.sk!=='object')SV.sk={};if(!SV.pets||typeof SV.pets!=='object')SV.pets={}}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(SKEY)||'null');if(o&&typeof o==='object'){const f=fresh();SV=Object.assign(f,o);if(o.dil==null){SV.dil=1;if(!o.lang)SV.lang='tr'}if(o.lv&&!o.lvs)SV.lvs=[o.lv];delete SV.lv;SV.lvs=Array.from({length:30},(_,i)=>i).map(i=>Object.assign(lvF(),(SV.lvs||[])[i]||{}));SV.eq=Object.assign({w:0,h:0,a:0,b:0,r:0,c:0},o.eq||{});if(!Array.isArray(SV.inv))SV.inv=f.inv;if(o.plv==null){let x=(SV.kills|0)*6,l=1;while(l<60&&x>=Math.round(40+25*l+6*l*l)){x-=Math.round(40+25*l+6*l*l);l++}SV.plv=l;SV.xp=x}if(!o.pets){const pm={peri:0,baykus:1,ejder:2};for(const k in pm)if(SV.lvs[pm[k]].done)SV.pets[k]=1;if(SV.lvs[9].done)SV.pets.golgek=1;if(SV.pets.peri)SV.pet='peri'}if(!SV.sk||typeof SV.sk!=='object')SV.sk={};if(!SV.pets||typeof SV.pets!=='object')SV.pets={}}}catch(e){}
 let CH=(SV.cur|0)>=0&&(SV.cur|0)<=29&&(SV.cur|0)!==25&&(SV.cur|0)!==26?SV.cur|0:0,LV=SV.lvs[CH];
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(SV))}catch(e){}}
 const LANG=SV.lang==='en'?'en':'tr';
@@ -1799,7 +1810,7 @@ function hint(){let h='';const px=P.x+9;for(const s of L.signs)if(Math.abs(s.x-p
 const GCI='<svg viewBox="0 0 24 24"><image href="spr/i_coin.webp" x="-2" y="-2" width="28" height="28"/></svg>';
 function walH(){return'<span class="wal"><b>'+GCI+fmtN(SV.gold|0)+'</b><b class="woz">'+OZI+fmtN(SV.oz|0)+'</b></span>'}
 function fmtN(n){return n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e4?(n/1e3).toFixed(n>=1e5?0:1)+'K':String(n)}
-function walPut(s,k){if(k==='story')return;const pn=s.querySelector('.pan')||s.querySelector('#title');if(!pn)return;const x=pn.querySelector('.tabs .x,.mh .x');
+function walPut(s,k){if(k==='story'||k==='dil')return;const pn=s.querySelector('.pan')||s.querySelector('#title');if(!pn)return;const x=pn.querySelector('.tabs .x,.mh .x');
   if(x){x.insertAdjacentHTML('beforebegin',walH());return}pn.insertAdjacentHTML('afterbegin','<div class="walr">'+walH()+'</div>')}
 function walUpd(){if(!menu)return;for(const w of $('scr').querySelectorAll('.wal'))w.outerHTML=walH()}
 function showScr(k){const s=$('scr'),eskiM=menu;menu=k||null;if(!k){s.style.display='none';s.innerHTML='';s.className='';return}
@@ -2652,7 +2663,7 @@ Object.assign(ACT,{gizl:()=>showScr('gizl'),gizw:()=>{if(BR)location.href=GIZW;e
 const VOLN=['Düşük','Orta','Yüksek'];
 Object.assign(EN,{"Kusursuz kaçış!": "Perfect dodge!"});
 Object.assign(EN,{"Müzik seviyesi": "Music volume", "Efekt seviyesi": "Effects volume", "Düşük": "Low", "Orta": "Medium", "Yüksek": "High", "Kar": "Snow", "Tipi": "Blizzard", "Kum fırtınası": "Sandstorm"});
-function goTitle(){if($('mtm'))$('mtm').style.display='none';if(L&&L.sec)secRestore();state='title';$('talk').style.display='none';G.npc=null;$('hud').style.display='none';$('ctl').style.display='none';$('bossbar').style.display='none';$('hint').classList.remove('on');hintCur='';MUS.on=false;spawnAll();cam.x=0;showScr('title')}
+function goTitle(){if($('mtm'))$('mtm').style.display='none';if(L&&L.sec)secRestore();state='title';$('talk').style.display='none';G.npc=null;$('hud').style.display='none';$('ctl').style.display='none';$('bossbar').style.display='none';$('hint').classList.remove('on');hintCur='';MUS.on=false;spawnAll();cam.x=0;showScr(SV.dil?'title':'dil')}
 $('talk').onclick=e=>{e.stopPropagation();au();ACT.talk()};
 $('pbtn').onclick=e=>{e.stopPropagation();au();ACT.pause()};
 window.__onBack=()=>{if(state==='story'){storyEnd();return true}if(menu==='talk'){ACT.tclose();return true}if(menu==='jour'){ACT.back();return true}if(state==='play'&&!menu){ACT.pause();return true}if(menu==='bag'||menu==='set'||menu==='confirm'||menu==='dq'||menu==='login'||menu==='chap'){ACT.back();return true}if(menu==='gizl'||menu==='cred'){ACT.credb();return true}if(menu==='pause'){ACT.resume();return true}if(state!=='title'){goTitle();return true}return false};
@@ -3079,8 +3090,13 @@ function titleH20(){const tot=ORD.map(i=>SV.lvs[i]).reduce((a,l)=>a+((l.star&1)+
   '<div class="tgrid">'+tile('town','town','Köy',twReady())+tile('daily','daily','Meydan Okuma',dcReady())+tile('shop','shop','Mağaza')+tile('modes','modes','Modlar')+'</div></div>'+
   (dlReady()?'<button class="tgift" data-a="login">'+TIC.gift+T('Günlük ödül hazır!')+'</button>':'')+
   '<div class="tdock">'+dk('bag','bag','Çanta',bagDot())+dk('dq','dq','Görevler',dot(dqReady()||achReady()))+dk('jour','jour','Günlük')+dk('set','set','Ayarlar')+'</div>'+
+  '<button class="tdil" data-a="lang" lang="'+(LANG==='en'?'tr':'en')+'"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#ffe9a6" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>'+(LANG==='en'?'Türkçe':'English')+'</button>'+
   '<div class="tver">'+T('Sürüm {0}',VER)+'</div></div>'}
 SCR.title=titleH20;
+/* ===== v33.5: ilk açılışta dil seçimi; iki dil de aynı ekranda yazar, T() kullanılmaz ===== */
+SCR.dil=()=>{const d=(k,n,a)=>'<button class="btn'+(LANG===k?' gold':'')+'" lang="'+k+'" data-a="dil" data-v="'+k+'"><b aria-hidden="true">'+k.toUpperCase()+'</b><span>'+n+'<small>'+a+'</small></span></button>';
+ return'<div class="pan dilp">'+CREST+'<h2><span><span lang="tr">Dilini seç</span><br><span lang="en">Choose your language</span></span></h2><div class="dils">'+d('tr','Türkçe','Türkçe oyna')+d('en','English','Play in English')+'</div><p><span lang="tr">Sonra ana ekrandan değiştirebilirsin.</span><br><span lang="en">You can change it later on the main screen.</span></p></div>'};
+ACT.dil=v=>{SV.lang=v==='en'?'en':'tr';SV.dil=1;save();if(SV.lang!==LANG)location.reload();else showScr('title')};
 
 /* ===== v22 SOHBET: absürt + laf sokan konuşmalar (TR|EN çiftleri Z() ile EN'e yazılır) ===== */
 const Z=s=>{const i=s.indexOf('|'),t=s.slice(0,i),e=s.slice(i+1);EN[t]=e;return t},ZA=a=>a.map(Z),X=(a,b)=>[Z(a),Z(b)];

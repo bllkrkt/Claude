@@ -5,12 +5,12 @@ import path from 'path'; import fs from 'fs';
 const html = path.resolve(process.argv[2] || '../yan/src/main/assets/index.html');
 const out = process.argv[3] || '/tmp/yan-canta'; fs.mkdirSync(out, { recursive: true });
 const errors = [], b = await chromium.launch();
-const pg = await (await b.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 1 })).newPage();
+const pg = await (await b.newContext({ viewport: { width: 844, height: 390 }, locale: 'tr-TR', deviceScaleFactor: 1 })).newPage();
 pg.on('pageerror', e => errors.push('pageerror: ' + e.message));
 pg.on('console', m => { if (m.type() === 'error' && !/favicon/.test(m.text())) errors.push('console: ' + m.text()); });
 const wait = ms => pg.waitForTimeout(ms), ev = (f, a) => pg.evaluate(f, a), check = (ok, msg) => { if (!ok) errors.push('KONTROL: ' + msg); };
 await pg.goto('file://' + html); await wait(500);
-await ev(() => localStorage.clear()); await pg.reload(); await wait(500);
+await ev(() => localStorage.clear()); await pg.reload(); await wait(500); if (await pg.$('[data-a=dil]')) await pg.click('[data-a=dil][data-v=tr]'); await pg.waitForTimeout(300);
 // oyuna gir, eşya ver
 await pg.click('[data-a=chap]'); await wait(150); await pg.click('[data-a=go][data-v="0"]'); await wait(500);
 if (await ev(() => __T.state) === 'story') { await pg.click('#sskip'); await wait(300); }

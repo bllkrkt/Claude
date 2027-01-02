@@ -1,8 +1,8 @@
 // Efsane Yolu v19 testi: köy, mağaza, Altın Avı, Hayatta Kalma. node yan-mod.mjs <index.html> <çıktı klasörü> → son satır errors []
 import { createRequire } from 'module';const { chromium } = createRequire(import.meta.url)('playwright');
-const [h,out]=process.argv.slice(2);(await import('fs')).mkdirSync(out,{recursive:true});const b=await chromium.launch();const pg=await b.newPage({viewport:{width:844,height:390}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+const [h,out]=process.argv.slice(2);(await import('fs')).mkdirSync(out,{recursive:true});const b=await chromium.launch();const pg=await b.newPage({viewport:{width:844,height:390}, locale: 'tr-TR'});const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
 const ev=(f,a)=>pg.evaluate(f,a),w=ms=>pg.waitForTimeout(ms),shot=n=>pg.screenshot({path:out+'/'+n+'.png'});
-await pg.goto('file://'+h);await w(800);
+await pg.goto('file://'+h);await w(800); if (await pg.$('[data-a=dil]')) await pg.click('[data-a=dil][data-v=tr]'); await pg.waitForTimeout(300);
 await ev(()=>{const S=__T.SV;for(const i of [0,1,2,4,5,6])S.lvs[i].done=1;S.gold=20000;S.oz=300;S.town={d:5,a:3,t:1,h:4,m:0};save();__T.ACT.home()});await w(300);
 await shot('0-baslik');await ev(()=>__T.ACT.town());await w(500);await shot('1-koy');
 await ev(()=>__T.ACT.shop());await w(400);await shot('2-magaza');
